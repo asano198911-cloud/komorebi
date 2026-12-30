@@ -1,5 +1,5 @@
 /* ===== 物語・案内・章ごとの機能 =====  game.js より先に読み込む。S や draw など game.js のものは、動くときに使う */
-const EX={scn:[],fg:[],skip:false,day:null,shelf:[null,null,null,null,null],ct:null,sp:0,ph:'room',bgm:2};   /* セーブに足す項目 */
+const EX={scn:[],fg:[],skip:false,day:null,shelf:[null,null,null,null,null],ct:null,sp:0,ph:'room',bgm:2,news:[]};   /* セーブに足す項目 */
 const chapNo=()=>chapter()<0?5:chapter();
 const has=id=>chapNo()>=FEAT.findIndex(f=>f?.id===id);
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
@@ -62,7 +62,7 @@ const EXI={album:I(r(6,10,52,44,'#8a63c4',6)+r(11,15,42,34,'#fff',3)+c(23,27,5,'
  contest:I(p('M22 38L14 60L24 56L31 62L34 42ZM42 38L50 60L40 56L33 62L30 42Z','#e2513f')+c(32,26,21,'#ffc845')+p('M32 12L36.5 21.5L47 23L39.5 30L41 40.500L32 35.500L23 40.500L24.500 30L17 23L27.500 21.500Z','#fff')),
  order:I(p('M10 8H46L56 18V58H10Z','#fff6df')+p('M46 8V18H56','#ecd6b4')+p('M18 26H46M18 34H46M18 42H34','none',W(3.4,'#b98a5a'))+c(45,47,10,'#d8415f')+p('M45 41L47 45L51 46L48 49L49 53L45 51L41 53L42 49L39 46L43 45Z','#ffd34d',NS)),
  photo:I(r(4,18,56,38,'#5b6fb8',7)+p('M20 18L24 9H40L44 18Z','#7f92d6')+c(32,37,14,'#fff')+c(32,37,9.500,'#35c3ea')+c(28.500,33.500,2.800,'#fff',NS)+c(52,26,2.600,'#ffd34d',NS))};
-function side(){const B=[['album','思い出',0],...FEAT.filter(f=>f&&f.id!=='shelf').map(f=>[f.id,f.id==='day'?'おねがい':f.name,FEAT.indexOf(f)])],n=chapNo();$('side').hidden=!!S.pick;
+function side(){$('bCloset').querySelector('.dot').classList.toggle('on',fresh_().length>0);const B=[['album','思い出',0],...FEAT.filter(f=>f&&f.id!=='shelf').map(f=>[f.id,f.id==='day'?'おねがい':f.name,FEAT.indexOf(f)])],n=chapNo();$('side').hidden=!!S.pick;
  $('side').innerHTML=B.map(([id,t,k])=>{const ok=n>=k;return`<button data-f="${id}" class="${ok?'':'lock'}"><i>${EXI[id]}</i><span>${ok?t:k===5?'クリア後':`第${k+1}章で`}</span>${ok&&dotOf(id)?'<b class="dot on"></b>':''}</button>`}).join('')}
 const dotOf=id=>id==='day'?ensureDay().list.some(w=>!w.got&&w.n>=w.goal):id==='contest'?ensureCt().best===0:id==='order'?spReady(curSp()):false;
 function openSide(id){const k=FEAT.findIndex(f=>f?.id===id);if(k>chapNo()){beep(180);talk(k===5?`物語をクリアすると「${FEAT[k].name}」が使えるよ。`:`第${k+1}章になると「${FEAT[k].name}」が使えるよ。`);return}({album,day:wishes,contest,order:special,photo})[id]()}
@@ -115,7 +115,10 @@ function photo(){const put=()=>{$('pback').innerHTML=backArt(S.ph);$('pdoll').in
 const cover=n=>`<div class="cover" data-bg="${STORY['a'+n].bg}"><div>${backArt(STORY['a'+n].bg)}</div><i class="cm">${bust(S.wear)}</i><i class="cy">${face([0,0,1,4,7][n])}</i></div>`;
 const nextFeat=n=>FEAT[n+1]?`<div class="row gift"><i>${FEAT[n+1].id==='shelf'?SHELFI:EXI[FEAT[n+1].id]}</i><p>${FEAT[n+1].name}<small>この章をクリアすると使えるよ</small></p></div>`:'';
 const SHELFI=I(r(5,8,54,50,'#a86a45',4)+r(10,13,44,18,'#5c3524',2)+r(10,35,44,18,'#5c3524',2)+c(20,24,6,'#ff7d68')+r(31,18,12,13,'#ffd34d',2)+c(42,46,6,'#6cc0e8')+r(16,41,14,12,'#ff9fb6',2));
-const unlocked=m=>{const f=FEAT[m];return f?`<div class="row gift"><i>${f.id==='shelf'?SHELFI:EXI[f.id]}</i><p><em>新しく使える！</em> ${f.name}<small>${f.text}</small></p></div>`:''};
+/* 新作の服 */
+const shopOpen=id=>!!SHOP[id]&&chapNo()>=SHOP[id][0];
+const fresh_=()=>Object.keys(SHOP).filter(id=>shopOpen(id)&&!S.own.includes(id)&&!S.news.includes(id));
+const unlocked=m=>{const f=FEAT[m],L=Object.keys(SHOP).filter(id=>SHOP[id][0]===m);return(L.length?`<div class="row gift"><i>${thumb(L.find(i=>i[0]==='t'||i[0]==='d')||L[0])}</i><p><em>新作の服が${L.length}点！</em>${L.slice(0,3).map(i=>NAME[i]).join('、')}など<small>「きがえ」で買えるよ</small></p></div>`:'')+(f?`<div class="row gift"><i>${f.id==='shelf'?SHELFI:EXI[f.id]}</i><p><em>新しく使える！</em> ${f.name}<small>${f.text}</small></p></div>`:'')};
 
 /* 起動 */
 function bootExtra(){$('tale').onclick=e=>{if(e.target.closest('#tskip'))endTale();else nextLine()};$('side').onclick=e=>{const b=e.target.closest('[data-f]');if(b)openSide(b.dataset.f)};$('shelf').onclick=e=>{const b=e.target.closest('[data-h]');if(b)takeShelf(+b.dataset.h)};

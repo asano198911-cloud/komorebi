@@ -57,3 +57,9 @@
 /* 下のボタンは、いつも見えるように */
 .two{position:sticky;bottom:-14px;margin:10px -14px -14px;padding:8px 14px 14px;background:var(--cream)}
 .snds{flex-wrap:nowrap}.snds button{flex:1;font-size:16px}
+/* 新作の服 */
+.opt{position:relative}.new{position:absolute;left:4px;top:4px;background:#e2557f;color:#fff;font-size:12px;line-height:20px;padding:0 7px;border-radius:10px}
+.tabs button{position:relative}.tabs .dot{right:2px;top:-2px}
+.row1{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;margin:0 -14px 6px;padding:6px 14px 4px;position:relative}.row1 button{flex:none}
+.row1::-webkit-scrollbar{display:none}.tabs b.dot.on{background:#f0323c;width:16px;height:16px;right:0;top:-4px}
+@media(max-height:620px){#look{height:170px}}

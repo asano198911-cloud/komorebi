@@ -133,17 +133,17 @@ const head=(h,o)=>ears()+face0(o)+h.front;
 const pic1=n=>`img/${n}.webp`;
 const img=n=>{const[x,y,w,h]=BB[n];return`<image href="${pic1(n)}" x="${x}" y="${y}" width="${w}" height="${h}"/>`};
 /* 長い髪は、肩の前にかかる束だけ服の上に重ねる */
-const LONG={h0:1,h1:1,h4:1,h5:1},MIDI={b2:1,b3:1,b5:1},SNEAKER={s1:1,s5:1};
+const LONG={h0:1,h1:1,h4:1,h5:1},MIDI={b2:1,b3:1,b5:1,b9:1,ba:1,bb:1},SNEAKER={s1:1,s5:1,s8:1,sc:1};
 function layers(w){const k=w.top[0],gown=k==='g',one=gown||k==='d',b=w.bottom,o=w.outer,s=w.shoes||'feet';
  /* 帽子のときは、帽子に押さえられた形の髪を使う */
- return[/^a[123]$/.test(w.acc)?w.hair+'c':w.hair,o&&o+'u',!gown&&(one||MIDI[b]?'shin':'ankle'),!one&&b==='b0'&&b,!gown&&SNEAKER[s]&&'sock',!gown&&s,!one&&b!=='b0'&&b,!o&&'arms',w.top,o,w.bag,o?(o==='o1'?'hc1':'hc2'):'hand',w.jewel,LONG[w.hair]&&w.hair+'f',w.acc].filter(Boolean)}
+ return[/^a[123567]$/.test(w.acc)?w.hair+'c':w.hair,o&&o+'u',!gown&&(one||MIDI[b]?'shin':'ankle'),!one&&b==='b0'&&b,!gown&&SNEAKER[s]&&'sock',!gown&&s,!one&&b!=='b0'&&b,!o&&'arms',w.top,o,w.bag,o?(o==='o1'?'hc1':o==='o5'?'hc3':'hc2'):'hand',w.jewel,LONG[w.hair]&&w.hair+'f',w.acc].filter(Boolean)}
 /* はおりを着ているときは、そでが外にはみ出さないように上半身だけ切りぬく */
 const doll=w=>`<g transform="translate(-54 3) scale(.4)">${layers(w).map(n=>{const c=w.outer&&/^[tdg]/.test(n)?'coatclip':'';return c?`<g clip-path="url(#${c})">${img(n)}</g>`:img(n)}).join('')}</g>`;
 /* 先に読みこんでから表示して、ちらつきを防ぐ */
 const got={};
 const fetchImg=n=>got[n]||(got[n]=new Promise(r=>{const i=new Image();i.onload=()=>{got[n].ok=true;(i.decode?i.decode():Promise.resolve()).then(r,r)};i.onerror=r;i.src=pic1(n);setTimeout(()=>got[n].i=i)}));
 const parts=id=>id[0]==='o'?[id+'u',id]:LONG[id]?[id,id+'f']:[id];
-function thumb(id){if(id[0]==='r')return roomThumb(id);if(id[0]==='h')return`<svg viewBox="340 0 350 350" aria-hidden="true">${[id,'t5',LONG[id]&&id+'f'].filter(Boolean).map(img).join('')}</svg>`;const L=parts(id),q=L.map(n=>BB[n]),x=Math.min(...q.map(a=>a[0])),y=Math.max(Math.min(...q.map(a=>a[1])),/^b[146]/.test(id)?690:id[0]==='b'?660:-120),X=Math.max(...q.map(a=>a[0]+a[2])),Y=Math.max(...q.map(a=>a[1]+a[3])),m=(X-x)*.05+4;return`<svg viewBox="${x-m} ${y-m} ${X-x+2*m} ${Y-y+2*m}" aria-hidden="true">${L.map(img).join('')}</svg>`}
+function thumb(id){if(id[0]==='r')return roomThumb(id);if(id[0]==='h')return`<svg viewBox="340 0 350 350" aria-hidden="true">${[id,'t5',LONG[id]&&id+'f'].filter(Boolean).map(img).join('')}</svg>`;const L=parts(id),q=L.map(n=>BB[n]),x=Math.min(...q.map(a=>a[0])),y=Math.max(Math.min(...q.map(a=>a[1])),/^b[14678c]$/.test(id)?690:id[0]==='b'?660:-120),X=Math.max(...q.map(a=>a[0]+a[2])),Y=Math.max(...q.map(a=>a[1]+a[3])),m=(X-x)*.05+4;return`<svg viewBox="${x-m} ${y-m} ${X-x+2*m} ${Y-y+2*m}" aria-hidden="true">${L.map(img).join('')}</svg>`}
 
 /* ----- お客さん ----- */
 const WHO=[['ハルさん','#f3c4a8','#cfc9d6','up','#6d9160',{old:1,glass:1,brow:'#a9a0b0',eye:'#5a7a9a'}],['レンさん','#dba27c','#33262a','short','#355d8a',{man:1,brow:'#2a1c20',eye:'#6b4a2f'}],['ユズさん','#f7cdb4','#d98d38','bob','#f2b632',{eye:'#4a8a4a'}],['ダンさん','#c08a62','#2a2024','short','#97303f',{man:1,beard:'#2a2024',brow:'#241a1e',eye:'#5a3a24'}],['リタさん','#8d5a3e','#2a1c22','curly','#9a72cc',{brow:'#24161a',eye:'#5a3420'}],['モモさん','#f7cdb4','#a8492f','wave','#7fcab1',{eye:'#3f7fc0'}],['ゲンさん','#ecbb98','#ece6e6','bald','#b98448',{man:1,old:1,beard:'#ece6e6',brow:'#d5cdd0',eye:'#5a7a9a'}],['サラさん','#d69a74','#3f2830','straight','#cf3f45',{glass:1,brow:'#2f1c22',eye:'#5a3a24'}]];

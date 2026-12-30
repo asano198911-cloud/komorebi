@@ -87,7 +87,7 @@ const WISH=[['merge','アイテムを20回重ねる',20,'gem',2],['merge','ア�
 
 /* コーデ大会: 服の感じ  k=きれいめ c=カジュアル s=かわいい q=クール */
 const MOOD={k:'きれいめ',c:'カジュアル',s:'かわいい',q:'クール'};
-const TAG={h0:'c',h1:'kc',h2:'qs',h3:'cs',h4:'ks',h5:'qk',h6:'kq',h7:'sc',t0:'',t1:'cq',t2:'cs',t3:'kc',t4:'sk',t5:'qc',t6:'cs',d1:'kc',d2:'sk',d3:'qk',g1:'qk',g2:'kq',g3:'ks',g4:'qk',b0:'',b1:'cs',b2:'ks',b3:'sk',b4:'qc',b5:'kq',b6:'cq',s0:'',s1:'cs',s2:'qk',s3:'sk',s4:'kq',s5:'qc',s6:'cq',s7:'ks',o1:'kc',o2:'qk',o3:'kq',k1:'qk',k2:'cs',k3:'kc',a0:'kq',a1:'cq',a2:'cs',a3:'sc',a4:'ks',j1:'ks',j2:'qk',j3:'sc'};
+const TAG={h0:'c',h1:'kc',h2:'qs',h3:'cs',h4:'ks',h5:'qk',h6:'kq',h7:'sc',t0:'',t1:'cq',t2:'cs',t3:'kc',t4:'sk',t5:'qc',t6:'cs',d1:'kc',d2:'sk',d3:'qk',g1:'qk',g2:'kq',g3:'ks',g4:'qk',b0:'',b1:'cs',b2:'ks',b3:'sk',b4:'qc',b5:'kq',b6:'cq',s0:'',s1:'cs',s2:'qk',s3:'sk',s4:'kq',s5:'qc',s6:'cq',s7:'ks',o1:'kc',o2:'qk',o3:'kq',k1:'qk',k2:'cs',k3:'kc',a0:'kq',a1:'cq',a2:'cs',a3:'sc',a4:'ks',j1:'ks',j2:'qk',j3:'sc',t7:'cq',t8:'ks',t9:'ks',ta:'sk',tb:'kq',tc:'sc',td:'cs',te:'cq',d4:'c',d5:'ks',d6:'s',g5:'k',g6:'k',g7:'s',g8:'kq',b7:'ck',b8:'cq',b9:'ks',ba:'q',bb:'k',bc:'cq',s8:'cs',s9:'sk',sa:'q',sb:'kq',sc:'c',o4:'kq',o5:'q',o6:'k',k4:'kq',k5:'c',k6:'kc',k7:'q',a5:'c',a6:'q',a7:'s',a8:'q'};
 const THEME=[['海辺のおさんぽ','c'],['カフェで待ち合わせ','s'],['美術館へおでかけ','k'],['夜のライブ','q'],['お花のピクニック','s'],['町のマーケット','c'],['大切な人との食事','k'],['新しい仕事の初日','q']];
 
 /* 特別注文: [お客さん, お願い, ほしいもの, コイン, ジュエル, お礼のことば] */
