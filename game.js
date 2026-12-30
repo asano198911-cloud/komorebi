@@ -42,7 +42,7 @@ function wear(id){if(id[0]==='r'){const[,s,n]=id.split('-');S.room[s]=+n}else S.
 function choose(id){const t=TASKS.find(t=>t[0]===S.pick);S.pick=null;S.done.push(t[0]);S.own.push(id);wear(id);return{t,ups:addXp(8+Math.round(t[2]/8))}}
 
 /* ===== 音・光 ===== */
-let ac;function beep(f,d=.09,type='triangle',v=.07,at=0){if(!S.snd)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+let ac;function beep(f,d=.09,type='triangle',v=.07,at=0){if(!S.snd)return;try{audio();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
 const jingle=(...n)=>n.forEach((f,i)=>beep(f,.22,'triangle',.07,i*.09));
 function burst(e,text,n=9){const a=$('app').getBoundingClientRect(),q=e.getBoundingClientRect(),x=q.left+q.width/2-a.left,y=q.top+q.height/2-a.top;
  for(let i=0;i<n;i++){const s=document.createElement('i'),t=i/n*6.283;s.style.cssText=`left:${x}px;top:${y}px;background:${['#ffc845','#fff','#ff7d68'][i%3]};--x:${Math.cos(t)*46}px;--y:${Math.sin(t)*46}px`;$('fx').append(s);setTimeout(()=>s.remove(),600)}
@@ -52,7 +52,7 @@ function burst(e,text,n=9){const a=$('app').getBoundingClientRect(),q=e.getBound
 let sel=-1,screen='home',try_=null,msg='',hintAt=0,hintPair=[];
 const pic=q=>I(q.g?GEN[q.g]:ITEM[q.f][q.l-1]);
 function hud(){$('lv').firstChild.textContent=S.lv;$('lv').style.setProperty('--p',S.xp/need()*75+'%');$('coin').textContent=S.coin.toLocaleString();$('gem').textContent=S.gem;$('ene').textContent=S.e;
- const s=Math.max(0,Math.ceil((ETICK-(Date.now()-S.et))/1000));$('etime').textContent=S.e>=EMAX?'':`+1 ${s}秒`;$('snd').innerHTML=UI.snd(S.snd)}
+ const s=Math.max(0,Math.ceil((ETICK-(Date.now()-S.et))/1000));$('etime').textContent=S.e>=EMAX?'':`+1 ${s}秒`;$('snd').innerHTML=UI.snd(S.snd||S.bgm>0)}
 let shown=0;
 function home(){const w={...S.wear},m={...S.room};if(try_){if(try_[0]==='r'){const[,s,n]=try_.split('-');m[s]=+n}else w[SLOTOF[try_[0]]]=try_;if('bs'.includes(try_[0])&&try_[0]==='b'&&/^[dg]/.test(w.top))w.top=S.own.filter(i=>i[0]==='t').at(-1)}
  const turn=++shown,L=layers(w),put=()=>{if(turn===shown)$('room').innerHTML=roomArt(m,w)};if(L.every(n=>fetchImg(n).ok))put();else Promise.all(L.map(fetchImg)).then(put);
@@ -124,7 +124,7 @@ $('itext').onclick=e=>{const q=S.cells[sel];if(e.target.closest('#sell')){S.coin
 $('bBox').onclick=()=>{if(!S.inbox.length){msg='とどけものは、レベルが上がるとやってくるよ。';info();return}const i=S.cells.findIndex(q=>!q);if(i<0){msg='あいているマスを1つ作ってね。';info();return}const q=S.inbox.shift();S.cells[i]=q;sel=i;msg='';const nw=!q.g&&see(q.f,q.l);jingle(659,880);draw(i);nw?found(i):burst($('mat').children[i],q.g?FAM[q.g].gen:'')};
 $('bBack').onclick=()=>{go('home');talk(S.coin>=10&&!S.done.length?'コインがたまった！「やること」から変身しよう。':rnd(LINES))};
 $('bWork').onclick=()=>go('work');$('bTask').onclick=tasks;$('bCloset').onclick=()=>closet();$('bBook').onclick=book;$('lv').onclick=levels;$('en').onclick=energy;
-$('snd').onclick=()=>{S.snd=!S.snd;hud();save();beep(660)};$('cx').onclick=()=>{if(fromCt&&$('ctitle').textContent==='クローゼット'){fromCt=false;contest();return}shut()};$('veil').onclick=e=>{if(e.target===$('veil'))shut()};
+$('snd').onclick=sound;$('cx').onclick=()=>{if(fromCt&&$('ctitle').textContent==='クローゼット'){fromCt=false;contest();return}shut()};$('veil').onclick=e=>{if(e.target===$('veil'))shut()};
 $('poke').onclick=()=>{if(!S.pick){talk(rnd(LINES));beep(620)}};
 $('popts').onclick=e=>{const b=e.target.closest('[data-id]');if(!b)return;try_=b.dataset.id;beep(600);home()};
 $('pok').onclick=()=>{if(!try_)return beep(180);calm=Date.now()+2600;const n=chapter(),k=choose(try_);try_=null;jingle(523,659,784,1046);draw();talk(k.t[4]);burst($('poke'),NAME[S.own.at(-1)],18);

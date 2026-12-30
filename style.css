@@ -82,5 +82,5 @@ section{position:absolute;inset:0;display:flex;flex-direction:column}
 #fx i{position:absolute;width:12px;height:12px;margin:-6px;border-radius:50%;animation:burst .55s ease-out forwards}@keyframes burst{to{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
 #fx b{position:absolute;transform:translate(-50%,-50%);font-weight:900;font-size:18px;color:#fff;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;white-space:nowrap;animation:rise 1s forwards}@keyframes rise{70%{opacity:1}to{margin-top:-46px;opacity:0}}
 @media(max-height:700px){#orders,#street{height:182px}.ord{height:124px}.ord>.who{width:86px;height:104px;margin-left:-43px}.pay{top:32px}#info{height:88px;padding:12px 10px 4px}#say{bottom:112px}#itext{height:62px}#popts{margin:4px 0 8px}.opt i{height:62px}}
-@media(max-width:350px){.pill{font-size:13px}.pill i{width:22px}#snd{display:none}}
+@media(max-width:350px){.pill{font-size:13px}.pill i{width:22px}#snd{width:32px;height:32px}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important}}

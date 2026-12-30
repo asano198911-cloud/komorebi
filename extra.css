@@ -56,3 +56,4 @@
 #app:has(#guide:not([hidden])) #say{visibility:hidden}
 /* 下のボタンは、いつも見えるように */
 .two{position:sticky;bottom:-14px;margin:10px -14px -14px;padding:8px 14px 14px;background:var(--cream)}
+.snds{flex-wrap:nowrap}.snds button{flex:1;font-size:16px}

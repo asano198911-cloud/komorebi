@@ -1,11 +1,11 @@
 /* ===== 物語・案内・章ごとの機能 =====  game.js より先に読み込む。S や draw など game.js のものは、動くときに使う */
-const EX={scn:[],fg:[],skip:false,day:null,shelf:[null,null,null,null,null],ct:null,sp:0,ph:'room'};   /* セーブに足す項目 */
+const EX={scn:[],fg:[],skip:false,day:null,shelf:[null,null,null,null,null],ct:null,sp:0,ph:'room',bgm:2};   /* セーブに足す項目 */
 const chapNo=()=>chapter()<0?5:chapter();
 const has=id=>chapNo()>=FEAT.findIndex(f=>f?.id===id);
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const dayNo=()=>{const d=new Date();return Math.floor((d-d.getTimezoneOffset()*6e4)/864e5)};
 /* 前の版のセーブには物語の記録がない。終わった章は見たことにする */
-function migrate(q){if(!q||q.scn)return;const n=chapNo();S.scn=[];for(let i=0;i<n;i++)S.scn.push('a'+i,'b'+i);if(chapter()<0)S.scn.push('z');if(S.done.length)S.skip=true}
+function migrate(q){if(q&&q.bgm===undefined&&q.snd===false)S.bgm=0;if(!q||q.scn)return;const n=chapNo();S.scn=[];for(let i=0;i<n;i++)S.scn.push('a'+i,'b'+i);if(chapter()<0)S.scn.push('z');if(S.done.length)S.skip=true}
 
 /* ----- 背景と肖像 ----- */
 const nightArt=()=>svg('0 0 480 700',r(0,0,480,700,'#1d2358',0,NS)+c(372,110,44,'#ffeeb5',NS)+c(356,100,40,'#1d2358','stroke="none" opacity=".25"')+Array.from({length:34},(_,i)=>c((i*137)%480,(i*71)%300,1+i%3*.7,'#fff',`stroke="none" opacity="${.4+i%4*.15}"`)).join('')
@@ -52,7 +52,7 @@ function guide(){aim=target();const g=$('guide');if(!aim||aim.el.some(e=>!e||!e.
  $('gtext').innerHTML=aim.t;$('gava').innerHTML=mini();$('gok').hidden=!aim.ok;$('gskip').hidden=!!aim.ok;
  const b=$('gsay'),low=(y+Y)/2-A.top>A.height/2;b.style.top=low?'auto':Math.min(Y-A.top+56,A.height-190)+'px';b.style.bottom=low?A.bottom-y+26+'px':'auto'}
 /* 照らした所のほかは、さわっても動かない */
-function gate(e){if(!aim||$('guide').hidden||e.target.closest?.('#gsay'))return;const[x,y,X,Y]=aim.box,inn=e.type==='click'&&e.detail===0?aim.el.some(q=>q.contains(e.target)):e.clientX>=x&&e.clientX<=X&&e.clientY>=y&&e.clientY<=Y;
+function gate(e){if(!aim||$('guide').hidden||e.target.closest?.('#gsay,#snd'))return;const[x,y,X,Y]=aim.box,inn=e.type==='click'&&e.detail===0?aim.el.some(q=>q.contains(e.target)):e.clientX>=x&&e.clientX<=X&&e.clientY>=y&&e.clientY<=Y;
  if(inn){if(aim.ok&&e.type==='click'){S.fg.push(aim.ok);save();setTimeout(guide)}return}e.stopPropagation();e.preventDefault();if(e.type==='pointerdown'){const b=$('gsay');b.classList.remove('nudge');void b.offsetWidth;b.classList.add('nudge')}}
 for(const t of['pointerdown','click'])document.addEventListener(t,gate,true);
 
