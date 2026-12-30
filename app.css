@@ -1,0 +1,17 @@
+/* アプリ用の追加。もとの style.css はそのまま */
+@font-face{font-family:"Zen Maru Gothic";font-weight:500;src:url(fonts/zen-500.woff2) format("woff2")}
+@font-face{font-family:"Zen Maru Gothic";font-weight:700;src:url(fonts/zen-700.woff2) format("woff2")}
+@font-face{font-family:"Zen Maru Gothic";font-weight:900;src:url(fonts/zen-900.woff2) format("woff2")}
+/* 画面上のカメラ部分と、下の横棒をよける */
+:root{--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--st:206px;--in:96px}
+html,body{height:100%;overscroll-behavior:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
+#hud{padding-top:calc(8px + var(--t))}
+#street,#orders{height:calc(var(--st) + var(--t))}
+#street svg{position:absolute;bottom:0;height:var(--st)}
+#street{background:#58bdf0}
+#info{height:calc(var(--in) + var(--b));padding-bottom:calc(12px + var(--b))}
+#menu{padding-bottom:max(14px,var(--b))}
+#say{bottom:calc(114px + max(14px,var(--b)))}
+#picker{padding-bottom:max(16px,var(--b))}
+#veil{padding-top:calc(14px + var(--t));padding-bottom:calc(14px + var(--b))}
+@media(max-height:700px){:root{--st:182px;--in:88px}#info{padding-bottom:calc(4px + var(--b))}#say{bottom:calc(98px + max(14px,var(--b)))}}

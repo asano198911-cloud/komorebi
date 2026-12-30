@@ -1,0 +1,142 @@
+const $=id=>document.getElementById(id),COLS=7,ROWS=8,KEY='komorebi-shitateya',EMAX=100,ETICK=15000;
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+function fresh(){const cells=Array(COLS*ROWS).fill(null).map((_,i)=>{const x=i%COLS,y=i/COLS|0,d=Math.abs(x-3)+Math.abs(y-3);
+  const free=[[3,3],[2,3],[4,3],[3,2],[2,4],[3,4],[4,4]].some(q=>q[0]===x&&q[1]===y);if(free)return null;
+  const near=[[1,0],[-1,0],[0,1],[0,-1]].some(q=>[[3,3],[2,3],[4,3],[3,2],[2,4],[3,4],[4,4]].some(f=>f[0]===x+q[0]&&f[1]===y+q[1]));
+  const f=d<=3?'sew':d===4?rnd(['sew','cafe']):d===5?rnd(['sew','cafe','flower']):rnd(['cafe','flower','jewel']);
+  return{f,l:d<=2?rnd([1,2]):d===3?rnd([1,2,2,3]):d===4?rnd([2,3]):rnd([3,4,4,5]),s:near?1:2}});
+ cells[3*COLS+3]={g:'sew',l:1,s:0};cells[4*COLS+2]={f:'sew',l:1,s:0};cells[4*COLS+4]={f:'sew',l:1,s:0};
+ return{v:1,lv:1,xp:0,coin:0,gem:10,e:EMAX,et:Date.now(),cells,inbox:[],orders:[{w:0,need:[{f:'sew',l:2}],coin:6,xp:4}],done:[],pick:null,own:['h0','t0','b0','s0','a0'],
+  wear:{hair:'h0',top:'t0',bottom:'b0',shoes:'s0',outer:'',bag:'',acc:'a0',jewel:''},room:{wall:0,window:0,rug:0,lamp:0,table:0,plant:0,show:0},seen:['sew1'],tut:0,snd:true,served:0,...structuredClone(EX)}}
+let S;
+function load(){let q=null;try{q=JSON.parse(localStorage.getItem(KEY))}catch(e){}q=q||window.claude?.hot?.data;S=q&&q.v===1?Object.assign(fresh(),q):fresh();if(q&&q.v===1)migrate(q)}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* ===== ルール（画面にさわらない） ===== */
+const need=()=>Math.round(12+9*S.lv+S.lv*S.lv*.8);
+const val=l=>Math.round(2**(l-1)*1.3)+3, sell=l=>Math.floor(2**(l-1)/3);
+const around4=i=>[[i%COLS>0,i-1],[i%COLS<COLS-1,i+1],[i>=COLS,i-COLS],[i<COLS*(ROWS-1),i+COLS]].filter(q=>q[0]).map(q=>q[1]);
+function tick(){const n=Math.floor((Date.now()-S.et)/ETICK);if(S.e>=EMAX||n<0){S.et=Date.now();return}if(n>0){S.e=Math.min(EMAX,S.e+n);S.et+=n*ETICK}}
+const same=(a,b)=>a&&b&&!a.g&&!b.g&&a.f===b.f&&a.l===b.l&&a.l<8&&b.s<2&&a.s===0;
+function see(f,l){const k=f+l;if(S.seen.includes(k))return false;S.seen.push(k);S.gem++;return true}
+/* 動かす: 'merge' | 'move' | null */
+function drop(a,b){const A=S.cells[a],B=S.cells[b];if(a===b||!A||A.s)return null;
+ if(same(A,B)){S.cells[b]={f:A.f,l:A.l+1,s:0};S.cells[a]=null;for(const n of around4(b))if(S.cells[n]?.s===2)S.cells[n].s=1;return'merge'}
+ if(B&&B.s)return null;S.cells[b]=A;S.cells[a]=B;return'move'}
+function spawn(i){const G=S.cells[i];if(S.e<1)return'noenergy';const free=S.cells.map((q,k)=>q?-1:k).filter(k=>k>=0);if(!free.length)return'full';
+ const dist=k=>Math.hypot(k%COLS-i%COLS,(k/COLS|0)-(i/COLS|0));free.sort((a,b)=>dist(a)-dist(b));
+ const x=Math.random(),[p2,p3]=GP[G.l-1],l=x<p3?3:x<p3+p2?2:1;if(S.e>=EMAX)S.et=Date.now();S.e--;S.cells[free[0]]={f:G.g,l,s:0};return free[0]}
+const fams=()=>Object.keys(FAM).filter(f=>S.cells.some(q=>q?.g===f));
+function newOrder(){const two=S.lv>=4&&Math.random()<.4,used=S.orders.map(o=>o.w),lo=2+Math.floor(S.lv/6),hi=Math.min(8,3+Math.floor(S.lv/3)),nd=[];
+ for(let k=0;k<(two?2:1);k++){const f=rnd(fams()),young=S.lv-FAM[f].lv<2&&f!=='sew';let l=lo+Math.floor(Math.random()*(hi-lo+1));if(young)l=Math.min(l,3);if(two)l=Math.max(2,l-1);if(S.served<3)l=S.served<2?2:3;if(!nd.some(q=>q.f===f&&q.l===l))nd.push({f,l})}
+ return{w:rnd(WHO.map((_,i)=>i).filter(i=>!used.includes(i))),need:nd,coin:nd.reduce((a,q)=>a+val(q.l),0),xp:nd.reduce((a,q)=>a+q.l*2,0)}}
+const slots=()=>S.served<2?1:S.lv<3?2:3;
+const refill=()=>{while(S.orders.length<slots())S.orders.push(newOrder())};
+const find=q=>S.cells.findIndex(k=>k&&!k.s&&!k.g&&k.f===q.f&&k.l===q.l);
+const ready=o=>o.need.every(q=>find(q)>=0);
+function deliver(k){const o=S.orders[k];if(!o||!ready(o))return null;for(const q of o.need)S.cells[find(q)]=null;S.orders.splice(k,1);S.coin+=o.coin;S.served++;const ups=addXp(o.xp);refill();return{o,ups}}
+function addXp(n){S.xp+=n;const ups=[];while(S.xp>=need()){S.xp-=need();S.lv++;S.gem+=3;S.e+=30;const f=Object.keys(FAM).find(f=>FAM[f].lv===S.lv);if(f)S.inbox.push({g:f,l:1,s:0});else S.inbox.push({f:rnd(fams()),l:Math.min(5,2+Math.floor(S.lv/4)),s:0});ups.push({lv:S.lv,f})}return ups}
+const chapter=()=>CH.findIndex(q=>q[2].some(t=>!S.done.includes(t[0])));
+function buy(id){const t=TASKS.find(t=>t[0]===id);if(S.pick||S.done.includes(id)||S.coin<t[2])return false;S.coin-=t[2];S.pick=id;return true}
+function wear(id){if(id[0]==='r'){const[,s,n]=id.split('-');S.room[s]=+n}else S.wear[SLOTOF[id[0]]]=id}
+function choose(id){const t=TASKS.find(t=>t[0]===S.pick);S.pick=null;S.done.push(t[0]);S.own.push(id);wear(id);return{t,ups:addXp(8+Math.round(t[2]/8))}}
+
+/* ===== 音・光 ===== */
+let ac;function beep(f,d=.09,type='triangle',v=.07,at=0){if(!S.snd)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const jingle=(...n)=>n.forEach((f,i)=>beep(f,.22,'triangle',.07,i*.09));
+function burst(e,text,n=9){const a=$('app').getBoundingClientRect(),q=e.getBoundingClientRect(),x=q.left+q.width/2-a.left,y=q.top+q.height/2-a.top;
+ for(let i=0;i<n;i++){const s=document.createElement('i'),t=i/n*6.283;s.style.cssText=`left:${x}px;top:${y}px;background:${['#ffc845','#fff','#ff7d68'][i%3]};--x:${Math.cos(t)*46}px;--y:${Math.sin(t)*46}px`;$('fx').append(s);setTimeout(()=>s.remove(),600)}
+ if(text){const b=document.createElement('b');b.textContent=text;b.style.cssText=`left:${Math.min(a.width-80,Math.max(80,x))}px;top:${y-24}px`;$('fx').append(b);setTimeout(()=>b.remove(),1100)}}
+
+/* ===== 画面 ===== */
+let sel=-1,screen='home',try_=null,msg='',hintAt=0,hintPair=[];
+const pic=q=>I(q.g?GEN[q.g]:ITEM[q.f][q.l-1]);
+function hud(){$('lv').firstChild.textContent=S.lv;$('lv').style.setProperty('--p',S.xp/need()*75+'%');$('coin').textContent=S.coin.toLocaleString();$('gem').textContent=S.gem;$('ene').textContent=S.e;
+ const s=Math.max(0,Math.ceil((ETICK-(Date.now()-S.et))/1000));$('etime').textContent=S.e>=EMAX?'':`+1 ${s}秒`;$('snd').innerHTML=UI.snd(S.snd)}
+let shown=0;
+function home(){const w={...S.wear},m={...S.room};if(try_){if(try_[0]==='r'){const[,s,n]=try_.split('-');m[s]=+n}else w[SLOTOF[try_[0]]]=try_;if('bs'.includes(try_[0])&&try_[0]==='b'&&/^[dg]/.test(w.top))w.top=S.own.filter(i=>i[0]==='t').at(-1)}
+ const turn=++shown,L=layers(w),put=()=>{if(turn===shown)$('room').innerHTML=roomArt(m,w)};if(L.every(n=>fetchImg(n).ok))put();else Promise.all(L.map(fetchImg)).then(put);
+ const n=chapter(),can=n>=0&&!S.pick&&CH[n][2].some(t=>!S.done.includes(t[0])&&S.coin>=t[2]);$('bTask').querySelector('.dot').classList.toggle('on',can);$('bWork').querySelector('.dot').classList.toggle('on',S.orders.some(ready)||S.inbox.length>0);
+ $('picker').hidden=!S.pick;$('room').style.bottom=S.pick?'196px':'';$('menu').hidden=!!S.pick;$('say').hidden=!!S.pick||!$('bubble').textContent;$('ava').innerHTML=svg('99 2 98 98',doll(w));
+ if(S.pick){const t=TASKS.find(t=>t[0]===S.pick);$('ptitle').textContent=t[1]+'　好きなものを試してね';t[3].filter(id=>id[0]!=='r').flatMap(parts).forEach(fetchImg);$('popts').innerHTML=t[3].map(id=>`<button class="opt ${try_===id?'on':''}" data-id="${id}" aria-pressed="${try_===id}"><i>${thumb(id)}</i>${NAME[id]}</button>`).join('');$('pok').classList.toggle('off',!try_)}side()}
+let hush;function talk(t){$('bubble').textContent=t;$('say').hidden=!!S.pick;clearTimeout(hush);hush=setTimeout(()=>{$('say').hidden=true;$('bubble').textContent=''},9000)}
+function matSize(){drawShelf();const s=$('shelf').hidden?0:$('shelf').offsetHeight+4,b0=$('bench').getBoundingClientRect(),b={width:b0.width,height:b0.height-s},z=Math.floor(Math.min((b.width-22)/COLS,(b.height-32)/ROWS));$('mat').style.width=z*COLS+10+'px';$('mat').style.gridAutoRows=z+'px'}
+function board(born=-1){const want=new Set(S.orders.flatMap(o=>o.need.map(find)));
+ $('mat').innerHTML=S.cells.map((q,i)=>{const k=!q?'':q.s===2?' box':q.s?' dust':'';return`<div class="cell${k}${i===sel?' sel':''}${hintPair.includes(i)?' hint':''}" data-i="${i}">${!q?'':`<div class="it${i===born?' new':''}">${q.s===2?BOX:pic(q)}${q.s===1?`<div class="heap">${HEAP}</div>`:''}${q.g?`<span class="glv">${q.l}</span>`:''}</div>${want.has(i)?'<span class="want"></span>':''}`}</div>`}).join('');drawShelf()}
+let okey='';
+function orders(){const k=JSON.stringify([S.orders,S.orders.map(o=>o.need.map(q=>find(q)>=0))]);if(k===okey)return;okey=k;
+ $('orders').innerHTML=S.orders.map((o,i)=>`<div class="ord"><button class="who" data-w="${i}" aria-label="${WHO[o.w][0]}">${face(o.w)}</button><span class="pay"><i>${UI.coin}</i>${o.coin}</span>${ready(o)?`<button class="btn green" data-o="${i}">わたす</button>`:''}<div class="need">${o.need.map(q=>`<span class="${find(q)>=0?'ok':''}">${pic(q)}</span>`).join('')}</div></div>`).join('')}
+const TUT=['<em>ボタンを指で動かして</em>、もうひとつに重ねてみよう。','ほしいものができた！お客さんの<em>「わたす」</em>をタップ。','赤い<em>さいほう箱</em>をタップすると、材料が出てくるよ。','注文にこたえて10コインためよう。茶色いマスは、同じものを重ねると使えるよ。','コインがたまった！左下の家のボタンで<em>お店にもどって</em>、「やること」を見てみよう。'];
+function info(){$('itext').className='';const q=S.cells[sel];let h='';
+ if(msg)h=`<p>${msg}</p>`;
+ else if(q&&!q.s&&q.g){const u=GUP[q.l];h=`<p><strong>${FAM[q.g].gen} Lv.${q.l}</strong>${u?'強くすると、育ったものが出やすい':'いちばん強くなったよ'}</p>`+(u?`<button class="btn ${S.coin<u?'off':''}" id="up">強化<br><i>${UI.coin}</i>${u}</button>`:'')}
+ else if(q&&q.s<2&&!q.g){h=`<p><strong>${FAM[q.f].items[q.l-1]} Lv.${q.l}</strong>${q.s?'同じものを重ねると、ここが使えるよ':q.l<8?'同じものを重ねて育てよう':'いちばん育ったよ'}</p>`+(q.s?'':`<button class="btn" id="sell">かたづけ<br><i>${UI.coin}</i>${sell(q.l)}</button>`)}
+ else h=`<p>${S.tut<5?TUT[S.tut]:'同じものを重ねて、お客さんの注文をそろえよう。'}</p>`;
+ $('itext').innerHTML=h;$('bBox').classList.toggle('none',!S.inbox.length);$('bBox').lastElementChild.textContent=S.inbox.length}
+function step(){if(S.tut===0&&find({f:'sew',l:2})>=0)S.tut=1;if(S.tut===1&&S.served>0)S.tut=2;if(S.tut===2&&S.e<EMAX-1)S.tut=3;if(S.tut===3&&S.coin>=10)S.tut=4;if(S.done.length)S.tut=5}
+function draw(born){step();hud();if(screen==='home')home();else{board(born);orders();info()}save()}
+function go(s){screen=s;sel=-1;msg='';hintPair=[];hintAt=Date.now();$('home').hidden=s!=='home';$('work').hidden=s==='home';if(s==='work'){matSize()}draw()}
+function modal(t,h){$('ctitle').textContent=t;$('cbody').innerHTML=h;$('veil').hidden=false;$('cbody').scrollTop=0;$('cx').focus({preventScroll:true})}
+let queue=[];
+function shut(){fromCt=false;$('veil').hidden=true;$('cbody').onclick=null;const f=queue.shift();if(f)f()}
+const later=f=>$('veil').hidden?f():queue.push(f);
+function levelUp(ups){for(const u of ups)later(()=>{jingle(523,659,784,1046);modal('レベル '+u.lv+' になった！',`<div class="big">${u.f?I(GEN[u.f]):UI.parcel}</div><p>${u.f?`<b>${FAM[u.f].gen}</b>がとどきました。<br>${FAM[u.f].name}のアイテム8種類が作れるようになります。`:'ごほうびのアイテムがとどきました。'}</p><p>元気 +30　ジュエル +3</p><p><small>作業台の右下の荷物から取り出せます。</small></p><br><button class="btn green" id="okk">うれしい！</button>`);$('okk').onclick=shut})}
+
+function tasks(){const n=chapter();if(n<0){modal('物語は大成功！',`<div class="big">${I(ITEM.sew[7])}</div><p>夜会は大成功。こもれび仕立て屋は、町じゅうの人に愛されるお店になりました。</p><br><p>これからも注文にこたえて、クローゼットの服をぜんぶ集めよう！</p>`);return}
+ const q=CH[n],d=q[2].filter(t=>S.done.includes(t[0])).length;
+ modal(`第${n+1}章　${q[0]}`,cover(n)+`<p>${q[1]}</p><div class="bar"><i style="width:${d/q[2].length*100}%"></i></div>`+q[2].map(t=>{const ok=S.done.includes(t[0]);return`<div class="row ${ok?'done':''}"><i>${thumb(t[3][ok?Math.max(0,t[3].findIndex(i=>S.own.includes(i))):0])}</i><p>${t[1]}<small>${ok?'できた！':'3つから選べる'}</small></p>${ok?'':`<button class="btn green ${S.coin<t[2]?'off':''}" data-buy="${t[0]}"><i>${UI.coin}</i>${t[2]}</button>`}</div>`}).join('')+nextFeat(n));
+ $('cbody').onclick=e=>{const b=e.target.closest('[data-buy]');if(!b)return;if(buy(b.dataset.buy)){jingle(659,880);try_=null;shut();draw()}else{shut();go('work');msg='コインがたりないよ。注文にこたえてためよう！';info()}}}
+let tab='hair';
+function closet(k=tab){tab=k;const rm=k==='room',open=id=>S.own.includes(id)||GEMITEM[id]||TASKS.some(t=>S.done.includes(t[0])&&t[3].includes(id));
+ const ids=Object.keys(NAME).filter(id=>(rm?id[0]==='r':id[0]!=='r'&&SLOTOF[id[0]]===k)&&open(id)),none=['outer','bag','acc','jewel'].includes(k),worn=id=>rm?S.room[id.split('-')[1]]===+id.split('-')[2]:S.wear[k]===id;
+ const total=Object.keys(NAME).length,top=$('cbody').scrollTop;
+ modal('クローゼット',(rm?'':`<div id="look">${svg('40 -14 220 634',doll(S.wear))}</div>`)+`<div class="tabs">${Object.entries({...SLOTS,room:'お店'}).map(([a,b])=>`<button data-t="${a}" class="${a===k?'on':''}">${b}</button>`).join('')}</div><div class="grid">${none?`<button class="opt ${S.wear[k]?'':'on'}" data-id=""><i></i>なし</button>`:''}${ids.map(id=>{const own=S.own.includes(id),g=GEMITEM[id];return`<button class="opt ${worn(id)?'on':''}" data-id="${id}"><i>${thumb(id)}</i>${NAME[id]}${own?'':`<span class="price"><i>${g?UI.gem:UI.coin}</i>${g||COSTOF(id)}</span>`}</button>`}).join('')}</div>${ids.length||none?'':'<p>物語を進めると、ここに増えていくよ。</p>'}<br><p id="cmsg">あつめたもの ${S.own.length} / ${total}</p>`);
+ $('cbody').onclick=e=>{const t=e.target.closest('[data-t]'),o=e.target.closest('[data-id]');if(t)return closet(t.dataset.t);if(!o)return;const id=o.dataset.id;
+  if(!id)S.wear[k]='';else{if(!S.own.includes(id)){const g=GEMITEM[id],p=g||COSTOF(id),cur=g?'gem':'coin';if(S[cur]<p){$('cmsg').textContent=(g?'ジュエル':'コイン')+'がたりないよ。';beep(180);return}
+   if(o.dataset.sure!=='1'){o.dataset.sure='1';o.querySelector('.price').textContent='もう一度で買う';return}S[cur]-=p;S.own.push(id);jingle(659,784,988)}
+   wear(id);if(id[0]==='b'&&/^[dg]/.test(S.wear.top))S.wear.top=S.own.filter(i=>i[0]==='t').at(-1)}
+  count('wear');beep(700);draw();closet(k);$('cbody').scrollTop=top||$('cbody').scrollTop}}
+function book(){modal('アイテム図鑑',`<p>${S.seen.length} / 32 種類　はじめて作るとジュエル +1</p>`+Object.entries(FAM).map(([f,q])=>`<h3>${q.name}${S.lv<q.lv?`（レベル${q.lv}で登場）`:''}</h3><div class="book">${q.items.map((n,i)=>{const s=S.seen.includes(f+(i+1));return`<div class="${s?'':'no'}"><i>${I(ITEM[f][i])}</i>${s?n:'？'}</div>`}).join('')}</div>`).join(''))}
+function levels(){modal('レベル '+S.lv,`<p>注文にこたえたり、お店を変えたりすると成長します。</p><div class="bar"><i style="width:${S.xp/need()*100}%"></i></div><p>次のレベルまで あと ${need()-S.xp}</p>`+Object.entries(FAM).map(([f,q])=>`<div class="row ${S.lv>=q.lv?'done':''}"><i>${I(GEN[f])}</i><p>${q.gen}<small>${S.lv>=q.lv?'とどいたよ':'レベル '+q.lv+' でとどく'}</small></p></div>`).join('')+`<div class="row"><i>${UI.ene}</i><p>元気 +30 と ジュエル +3<small>レベルが上がるたび、かならずもらえる</small></p></div><br><button class="btn" id="reset">はじめからやり直す</button>`);
+ $('reset').onclick=e=>{if(e.target.dataset.s){S=fresh();try_=null;shut();go('home');talk('おばあちゃんのお店……ほこりだらけ。まずは作業台を見てみよう。')}else{e.target.dataset.s=1;e.target.textContent='本当に消す（もう一度おす）'}}}
+function energy(){modal('ひとやすみ',`<div class="big">${UI.ene}</div><p>箱から材料を出すと、元気を1つ使います。<br>15秒ごとに1つ、100まで自然に回復します。</p><br><button class="btn green ${S.gem<10?'off':''}" id="ebuy"><i>${UI.gem}</i>10 で 元気 +50</button>`);$('ebuy').onclick=()=>{if(S.gem<10)return beep(180);S.gem-=10;S.e+=50;jingle(523,784);shut();draw()}}
+
+/* ===== 作業台の操作 ===== */
+let drag=null;
+const cellAt=(x,y)=>{const e=document.elementsFromPoint(x,y).find(e=>e.classList?.contains('cell'));return e?+e.dataset.i:-1};
+$('mat').onpointerdown=e=>{if(drag)return;const i=cellAt(e.clientX,e.clientY);if(i<0)return;msg='';hintPair=[];hintAt=Date.now();const q=S.cells[i];if(!q||q.s){sel=i;if(q?.s===2)msg='となりのマスを使えるようにすると、箱が開くよ。';board();info();return}
+ drag={i,x:e.clientX,y:e.clientY,id:e.pointerId,el:$('mat').children[i].firstElementChild,mv:false};$('mat').setPointerCapture(e.pointerId)};
+$('mat').onpointermove=e=>{if(!drag||e.pointerId!==drag.id)return;const x=e.clientX-drag.x,y=e.clientY-drag.y;if(!drag.mv&&Math.hypot(x,y)<8)return;if(!drag.mv){drag.mv=true;drag.el.classList.add('drag');drag.el.parentNode.style.zIndex=5}drag.el.style.transform=`translate(${x}px,${y}px) scale(1.15)`};
+$('mat').onpointercancel=()=>{drag=null;board()};
+$('mat').onpointerup=e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;
+ if(!d.mv){const was=sel===d.i;sel=d.i;const q=S.cells[d.i];if(!q.g){beep(520,.05);draw();return}
+  const n=spawn(d.i);if(n==='noenergy'){draw();energy();return}if(n==='full'){msg='作業台がいっぱい！重ねるか、かたづけよう。';beep(180);draw();return}
+  count('spawn');beep(430,.07);const nw=see(S.cells[n].f,S.cells[n].l);draw(n);if(nw)found(n);return}
+ const b=cellAt(e.clientX,e.clientY);if(b<0){const h=has('shelf')?slotAt(e.clientX,e.clientY):-1;if(h>=0){sel=-1;msg='';putShelf(d.i,h)?beep(500):beep(180)}draw();msg='';return}
+ const k=drop(d.i,b);if(!k){beep(200,.07);draw();return}sel=b;
+ if(k==='merge'){const q=S.cells[b];count('merge');if(q.l>=5)count('big');const nw=see(q.f,q.l);[0,4,7].forEach((s,j)=>beep(330*2**((q.l*2+s)/12),.16,'triangle',.07,j*.05));draw(b);if(nw)found(b);else burst($('mat').children[b])}else draw()};
+function found(i){const q=S.cells[i];burst($('mat').children[i],'新アイテム！'+FAM[q.f].items[q.l-1],14)}
+$('orders').onclick=e=>{const o=e.target.closest('[data-o]')||e.target.closest('.ord')?.querySelector('[data-o]'),w=e.target.closest('[data-w]');
+ if(o){const at=o.closest('.ord'),k=deliver(+o.dataset.o);if(!k)return;burst(at,'+'+k.o.coin+' コイン',12);count('serve');jingle(784,1046);sel=-1;msg='';draw();levelUp(k.ups)}
+ else if(w){const q=S.orders[+w.dataset.w];$('itext').innerHTML=`<p><strong>${WHO[q.w][0]}</strong>${q.need.map(n=>FAM[n.f].items[n.l-1]).join('と')}がほしいな</p>`+(S.served<3?'':`<button class="btn" id="skip">ほかの<br>注文に</button>`);if($('skip'))$('skip').onclick=()=>{S.orders.splice(S.orders.indexOf(q),1);refill();draw()}}};
+$('itext').onclick=e=>{const q=S.cells[sel];if(e.target.closest('#sell')){S.coin+=sell(q.l);S.cells[sel]=null;sel=-1;count('sell');beep(300);draw()}
+ else if(e.target.closest('#up')){const u=GUP[q.l];if(S.coin<u){msg='コインがたりないよ。注文にこたえてためよう！';info();msg='';beep(180);return}S.coin-=u;q.l++;jingle(523,659,784);const i=sel;draw(i);burst($('mat').children[i],'パワーアップ！',14)}};
+$('bBox').onclick=()=>{if(!S.inbox.length){msg='とどけものは、レベルが上がるとやってくるよ。';info();return}const i=S.cells.findIndex(q=>!q);if(i<0){msg='あいているマスを1つ作ってね。';info();return}const q=S.inbox.shift();S.cells[i]=q;sel=i;msg='';const nw=!q.g&&see(q.f,q.l);jingle(659,880);draw(i);nw?found(i):burst($('mat').children[i],q.g?FAM[q.g].gen:'')};
+$('bBack').onclick=()=>{go('home');talk(S.coin>=10&&!S.done.length?'コインがたまった！「やること」から変身しよう。':rnd(LINES))};
+$('bWork').onclick=()=>go('work');$('bTask').onclick=tasks;$('bCloset').onclick=()=>closet();$('bBook').onclick=book;$('lv').onclick=levels;$('en').onclick=energy;
+$('snd').onclick=()=>{S.snd=!S.snd;hud();save();beep(660)};$('cx').onclick=()=>{if(fromCt&&$('ctitle').textContent==='クローゼット'){fromCt=false;contest();return}shut()};$('veil').onclick=e=>{if(e.target===$('veil'))shut()};
+$('poke').onclick=()=>{if(!S.pick){talk(rnd(LINES));beep(620)}};
+$('popts').onclick=e=>{const b=e.target.closest('[data-id]');if(!b)return;try_=b.dataset.id;beep(600);home()};
+$('pok').onclick=()=>{if(!try_)return beep(180);calm=Date.now()+2600;const n=chapter(),k=choose(try_);try_=null;jingle(523,659,784,1046);draw();talk(k.t[4]);burst($('poke'),NAME[S.own.at(-1)],18);
+ if(chapter()!==n)later(()=>{const m=chapter();modal(m<0?'夜会は大成功！':`第${n+1}章 クリア！`,`<div class="big">${I(ITEM.flower[6])}</div><p>${m<0?'満場の拍手のなか、ミオのドレスがきらめきます。こもれび仕立て屋の物語は、まだまだ続きます。':`次は第${m+1}章「${CH[m][0]}」。`}</p><p>ジュエル +5</p>${unlocked(m<0?5:m)}<br><button class="btn green" id="okk">つづける</button>`);S.gem+=5;hud();save();$('okk').onclick=shut});levelUp(k.ups)};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('veil').hidden)shut()});
+addEventListener('resize',()=>{if(screen==='work')matSize()});
+/* 5秒さわらないと、重ねられる組を教える */
+function findPair(){for(let a=0;a<S.cells.length;a++)for(let b=0;b<S.cells.length;b++)if(a!==b&&same(S.cells[a],S.cells[b]))return[a,b];return[]}
+setInterval(()=>{tick();hud();if(screen==='work'&&!drag&&!hintPair.length&&Date.now()-hintAt>5000&&$('veil').hidden){hintPair=findPair();if(!hintPair.length&&S.tut===2)hintPair=[S.cells.findIndex(q=>q?.g)];if(hintPair.length)board()}},1000);
+
+for(const[i,k]of[['ic','coin'],['ig','gem'],['ie','ene']])$(i).innerHTML=UI[k];
+for(const[i,k]of[['bTask','task'],['bCloset','closet'],['bBook','book'],['bWork','go'],['bBack','back'],['bBox','parcel']])$(i).querySelector('i').innerHTML=UI[k];
+$('street').innerHTML=streetArt();
+load();tick();refill();window.claude?.hot?.snapshot?.(()=>S);bootExtra();
+talk(S.done.length?'おかえり！今日も仕立て屋を開けよう。':'おばあちゃんのお店……ほこりだらけ。まずは作業台を見てみよう。');go('home');
