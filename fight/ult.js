@@ -1,0 +1,72 @@
+/* ===== 必殺技の動き・闘志・専用武器 ===== */
+/* ----- 必殺技の動き ----- 左から順に演じる。「!」が最後の一撃、「+」は一緒に出す演出
+ 移動：far=下がる up=宙に浮く bk=背後へ瞬間移動 fr=正面へ瞬間移動 chg=気をためる
+ 打撃：型の名前（straight など）。j.型=跳びかかり x=駆け抜け dn=宙からの落下
+ 飛ばす：shot=1発 fan=扇 rain=降らせる ring=囲む gey=地面から噴く orb=巨大な形 swl=渦 quake=地割れ beam=光線（型:飛ばす で構えを指定） */
+const PLAY={
+ ren:'jab straight hook chg !upper+gey',yuki:'far palm:shot rain chg !ring+orb',gonzo:'lariat j.hammer quake !j.hammer+gey',raika:'fr low back round bk spin back axe !x',hayate:'x x bk slash up !dn',
+ mei:'swl !rain',max:'hook straight chg !hook+gey',rosa:'spin back swl rise !swl+ring',balga:'up dn j.hammer !j.hammer+gey',sayo:'far fan bk palm fr slash !orb+ring',
+ jin:'x bk slash slash chg !rise+fan',kai:'straight round chg quake up rain !dn+gey',zeon:'up raise:orb fan ring !beam',thug:'hook low hook !tackle',shade:'bk slash fan !x',
+ guard:'hook tackle !quake',dolga:'lariat quake !j.hammer',weiss:'far slash:fan rain !ring',
+ taiga:'tackle hook tackle far chg !x+quake',konatsu:'fly back spin swl !axe+gey',tetsu:'hammer j.hammer chg !hammer+gey',ruri:'far straight:shot up straight:fan far straight:shot chg !straight:beam',kofi:'axe low spin quake j.axe !quake+ring',
+ sumire:'far slash:fan slash:orb bk slash !rain+ring',gorota:'lariat !lariat+quake',pico:'jab jab straight jab low hook jab !upper+ring',shun:'up fly fr low back knee x !fly+swl',marin:'straight palm far straight:shot !gey',
+ kanta:'far chg quake palm palm !palm+orb',rio:'low back up spin axe !dn+swl',ako:'fr hook back low bk upper back tackle !j.hook+gey',genji:'far slash:swl gey !swl+rain',nina:'j.hammer quake !rain+quake',
+ touma:'bk palm:shot up raise:fan chg !rain+orb',karin:'gey !ring',ryuji:'hook j.hammer chg !hook+ring',shion:'bk slash fr palm far fan ring !x+orb',elsa:'straight straight slash straight x back !straight+fan',
+ gatto:'x x j.tackle !tackle+quake',tsubaki:'back spin back rise rain !spin+swl',gantz:'straight far chg cast:shot !beam+quake',ouka:'jab straight jab hook jab straight chg !straight+swl',kagerou:'bk knee fr slash bk axe up fan !dn+orb',
+ isolde:'far back:gey back:ring back !gey+ring',hachi:'j.hammer quake !j.hammer+ring',amina:'spin palm swl spin !swl+fan',viktor:'palm chg !hammer+orb',amane:'up ring !rain',
+ bakuen:'hammer hook quake gey chg !quake+rain',nocturna:'far fan bk back fr slash swl rain bk back !orb+fan',ryuga:'slash rise up ring !dn+gey',shizuku:'x bk knee x fr knee up fly !x+ring',hakuun:'far palm:orb swl ring up !palm:beam+swl'};
+/* 1人ぶんを演じる。blow(型,最後か) がダメージ */
+async function perform(u,sp,ts,blow,aim){const el=u.f.el,mk=NORMAL[u.id][3],rand=sp.kind==='rand',toks=PLAY[u.id].split(' '),MOVE=/^(far|up|bk|fr|chg)$/,hits=toks.filter(t=>!MOVE.test(t)&&t[0]!=='!').length,n=Math.max(0,sp.hits-1);
+ const cx=ts.reduce((s,t)=>s+t.x,0)/ts.length,cy=ts.reduce((s,t)=>s+t.y,0)/ts.length,heal=sp.kind==='heal',C=x=>Math.max(26,Math.min(W-26,x));let sd=u.dir,near=0,hi=0,foe=null;
+ const pickFoe=()=>{if(rand)foe=aim();return foe||{x:cx,y:cy,sc:ts.length===1?ts[0].sc:1}},spot2=f=>({x:C(f.x-sd*(reach(u)+4)*f.sc**.6),y:f.y+1}),turn=()=>u.face=sd===u.dir?0:sd;
+ const come=async()=>{const f=pickFoe();if(near&&!rand)return;turn();sfx('whoosh');play(u,'run');const p=spot2(f);await tween(u,p,Math.min(150,40+Math.abs(p.x-u.x)*.35));near=1};
+ const fly=(x,y,tx,ty,r,o={})=>{fx('fly',x,y,el,{ms:150,tx,ty,r,m:mk,...o});fxs.at(-1).t=-(o.wait||0)};
+ const some=k=>{const p=rand&&foe?[foe]:ts.filter(t=>heal||t.hp>0);return(p.length?p:ts).slice(0,k)};
+ /* 形を飛ばす演出。戻り値は当たるまでの長さ */
+ const PAT={
+  shot(b){for(const t of some(3))fly(u.x+u.dir*46,mid(u)-4,t.x,mid(t),b?30:22,{ms:130});return 130},
+  fan(b){const p=some(6),m=Math.max(3,p.length);for(let i=0;i<m;i++){const t=p[i%p.length];fly(u.x+u.dir*30,mid(u)-10,t.x+(i-(m-1)/2)*(p.length>1?0:22),mid(t)+(p.length>1?0:(i-(m-1)/2)*20),b?26:18,{ms:150,arc:(i-(m-1)/2)*46})}return 150},
+  rain(b){for(const t of some(6))for(let i=0;i<(b?3:2);i++)fly(t.x-u.dir*70+rnd(30,-30),t.y-H*.8,t.x+rnd(22,-22),t.y-20,b?28:20,{ms:190,wait:i*45});return 190},
+  ring(b){const f=pickFoe(),m=b?10:7,R=b?150:110;for(let i=0;i<m;i++){const a=i/m*Math.PI*2;fly(f.x+Math.cos(a)*R,f.y-44+Math.sin(a)*R*.62,f.x,f.y-44,b?24:18,{ms:230,arc:40})}return 230},
+  gey(b){for(const t of some(6)){for(let i=0;i<(b?4:2);i++)fly(t.x+rnd(16,-16),t.y+4,t.x+(i-(b?1.5:.5))*34,t.y-(b?170:110)-rnd(30),b?26:18,{ms:320,wait:i*30});fx('crack',t.x,t.y+3,el,{ms:360,r:b?1.1:.6})}return 60},
+  orb(b){const f=pickFoe();fx('fly',f.x,f.y-150,el,{ms:280,tx:f.x,ty:f.y-46,r:b?104:62,m:mk,grow:1});return 280},
+  swl(b){const f=pickFoe();for(let i=0;i<(b?3:2);i++)fx('swirl',f.x,f.y-24-i*34,el,{ms:460,r:(b?150:96)-i*22});for(let i=0;i<5;i++)fly(f.x-60+i*30,f.y,f.x+60-i*30,f.y-120,16,{ms:380,arc:(i-2)*40});return 90},
+  quake(b){const l=heal?ts:some(6);l.forEach((t,i)=>fx('crack',t.x,t.y+4,el,{ms:b?700:420,r:b?1.4:.9}));for(const t of l)fly(t.x,t.y,t.x+rnd(30,-30),t.y-80,20,{ms:260});shake(b?15:9);return 30}};
+ const POSEOF={shot:'palm',fan:'slash',rain:'raise',ring:'cast',gey:'raise',orb:'raise',swl:'spin',quake:'hammer',beam:'cast'};
+ const step=async(tk,c,last,nx='')=>{const j=tk.startsWith('j.'),[a,b]=tk.split(':'),pat=b||(PAT[a]||a==='beam'?a:''),k=Math.max(1,c);
+  if(a==='far'){near=0;sd=u.dir;turn();play(u,'hop');u.ghost=200;await tween(u,{x:W/2-u.dir*W*.17,y:HZ+(H-HZ)*.34},170)}
+  else if(a==='up'){play(u,'rise');sfx('whoosh');u.ghost=260;u.air=1;u.vz=0;if(MV[nx]&&!heal)for(const t of ts)if(t.hp>0){t.air=1;t.vz=0;play(t,'air');tween(t,{lift:t.boss?40:74},210)}await tween(u,{lift:88},210);await wait(40)}
+  else if(a==='bk'||a==='fr'){fx('blink',u.x,mid(u),el,{ms:220});u.gh=[];sd=a==='bk'?-u.dir:u.dir;turn();const f=pickFoe();Object.assign(u,spot2(f));near=1;sfx('whoosh');fx('blink',u.x,mid(u),el,{ms:220});await wait(60)}
+  else if(a==='chg'){play(u,'power');fx('aura',u.x,u.y,el,{ms:320,u});fx('charge',u.x,mid(u),el,{ms:300});await wait(290)}
+  else if(a==='x'){for(let i=0;i<k;i++){await come();sfx('whoosh');play(u,'tackle');u.at=110;u.ghost=220;const f=foe||{x:cx,y:cy};fx('dash',f.x,f.y-50,el,{ms:last?420:260,d:sd});await tween(u,{x:C(f.x+sd*(last?120:96))},90,x=>x);blow('slash',last,i<c);sd=-sd;turn();near=0;await wait(last?90:50)}}
+  else if(a==='dn'){if(!u.air)await step('up',0);await come();for(let i=0;i<k;i++){play(u,'hammer');u.ghost=200;await wait(70);await tween(u,{lift:i<k-1?30:0},100,x=>x*x);u.at=170;fx('crack',cx,cy+4,el,{ms:last?700:360,r:last?1.6:.9});shake(last?14:7);blow('hammer',last,i<c);await wait(60)}u.air=0;u.lift=0}
+  else if(j){const mv=a.slice(2);for(let i=0;i<k;i++){const T=last?320:210,p=spot2(pickFoe());turn();play(u,mv);u.rate=MV[mv].at/T;u.ghost=T+60;sfx('whoosh');u.hop=last?125:64;u.hopT=0;u.hopMs=T;near=1;await tween(u,p,T,x=>x);u.rate=1;fx('crack',p.x+sd*50,p.y+3,el,{ms:last?700:360,r:last?1.6:.9});shake(last?14:7);blow(mv,last,i<c);await wait(last?80:70)}}
+  else if(pat==='beam'){sd=u.dir;turn();if(near){near=0;await tween(u,{x:W/2-u.dir*W*.2,y:cy},160)}play(u,'cast');u.rate=.4;fx('charge',u.x+u.dir*4,mid(u),el,{ms:300});await wait(290);u.rate=1;play(u,a==='beam'?'cast':a);u.at=a==='beam'?190:MV[a].at;u.hold=1;sfx('heavy');const m=6,ty=cy-42,y0=mid(u)-2;fx('beam',u.x+u.dir*46,y0,el,{ms:m*70+240,d:u.dir,w:sp.kind==='all'?42:30,tilt:Math.atan2(ty-y0,Math.abs(cx-u.x))*u.dir});for(let i=0;i<m;i++){shake(5);await wait(70);if(i===m-1)blow('palm',last,1)}u.hold=0}
+  else if(pat){for(let i=0;i<k;i++){pickFoe();const po=b?a:POSEOF[pat];if(near)turn();play(u,po);const at=MV[po]?.at||150;u.rate=2;await wait(at/2);if(pat==='shot'||pat==='fan')sfx('whoosh');const d=PAT[pat](last);await wait(d);u.rate=1;blow(pat==='quake'?'hammer':'palm',last,i<c);await wait(k>2?30:60)}}
+  else for(let i=0;i<k;i++){await come();u.ghost=140;await strike(u,a,last?1:k>1?2.5:2.1);blow(a,last,i<c);u.x=C(u.x+sd*3);await wait(k>1?26:44)}};
+ const drop=()=>{for(const t of ts)if(t.air){t.air=0;t.vz=0}};
+ for(const[i,t]of toks.entries()){if(MOVE.test(t))await step(t,0,false,toks[i+1]);else if(t[0]!=='!'){const c=Math.floor(n/hits)+(hi<n%hits?1:0);hi++;await step(t,c)}
+  else{const[m,ex]=t.slice(1).split('+');if(ex){pickFoe();PAT[ex](1)}if(m!=='dn')drop();await step(m,1,true)}}
+ drop();await wait(230);u.air=0;u.hold=0;u.face=0;if(u.lift>0)tween(u,{lift:0},160)}
+/* ----- 闘志 ----- 怒りのたまり方。敵は効果が小さい */
+const SPIRIT={先陣:{k:'先',c:'#ff5a3c',d:'怒りが満タンで始まる。ウェーブが変わるたび +40'},仇討ち:{k:'仇',c:'#b25cff',d:'敵か味方が倒れるたび、怒り +15'},猛攻:{k:'猛',c:'#ffb52e',d:'通常攻撃をするたび、怒りがさらに +20'},不屈:{k:'屈',c:'#3fbcff',d:'攻撃を受けるたび、怒りがさらに +12'}};
+const SPOF={};for(const[k,l]of Object.entries({先陣:'yuki max jin weiss taiga shun touma konatsu rosa hachi shizuku viktor ryuji',仇討ち:'kai hayate raika sayo sumire ako shion nocturna tsubaki kagerou hakuun karin kofi',猛攻:'ren pico ruri rio elsa ouka bakuen marin amane gatto genji amina',不屈:'gonzo mei balga zeon dolga tetsu gorota kanta nina gantz isolde ryuga'}))for(const i of l.split(' '))SPOF[i]=k;
+const sBadge=id=>SPOF[id]?`<span class="tb" style="--c:${SPIRIT[SPOF[id]].c}">${SPIRIT[SPOF[id]].k}</span>`:'';
+function rageUp(u,v,label){if(u.hp<=0||u.rage>=100)return;u.rage=Math.min(100,u.rage+v);B.dirty=1;if(label&&!u.side)say(u.x,mid(u)-58,`${label} 怒り+${v}`,{col:SPIRIT[label].c,size:15,ms:800})}
+/* ----- 専用武器 ----- id:[武器, 覚醒した必殺技, 新しく付く効果] */
+const WEP={
+ ren:['紅蓮の篭手','紅蓮天昇・極','d'],yuki:['白夜の扇','永久氷華・白夜','d'],gonzo:['岩神の化粧回し','天地大山崩し','s'],raika:['雷鳴ブーツ','雷華百連脚','s'],hayate:['双牙のくない','神速・疾風十文字','b'],
+ mei:['蓮の腕輪','蓮華気功・満開','h'],max:['稲妻グローブ','ギガサンダーハンマー','d'],rosa:['翠玉の扇','翠嵐の大円舞','l'],balga:['溶岩の仮面','大火山落とし','s'],sayo:['新月の針','影縫い・朔','d'],
+ jin:['冥狼の爪','冥府爆砕・無明','d'],kai:['獅子王の籠手','天獅子大咆哮','s'],zeon:['黒陽の冠','黒陽終焉・皆既','d'],
+ taiga:['猪牙の拳当て','猪突大爆進・岩砕','d'],konatsu:['波乗りアンクル','ビッグウェーブターン','s'],tetsu:['名工の大槌','灼鉄打ち・千度','d'],ruri:['瑠璃の弓','万里一矢','s'],kofi:['祖霊の太鼓','大地のグランドビート','r'],
+ sumire:['夜色の万年筆','筆禍の夜・最終章','l'],gorota:['山神の斧','万年杉倒し','h'],pico:['8ビットグローブ','超・無限コンボ','a'],shun:['風切りシューズ','屋上超特急','a'],marin:['救命ホイッスル','救命大水柱','r'],
+ kanta:['金剛の数珠','金剛掌・大梵鐘','s'],rio:['サンバのアンクレット','カーニバルオーバーヘッド','a'],ako:['百年ものの中華鍋','激辛千烈拳','a'],genji:['大漁旗の羽織','大漁の大渦潮','h'],nina:['頂のピッケル','大落石警報','s'],
+ touma:['花火師の火縄','十尺玉・夜空一輪','a'],karin:['黄金のマイク','アンコール大合唱','a'],ryuji:['高圧大レンチ','超高圧レンチ','b'],shion:['奇術師の手袋','完全消失マジック','s'],elsa:['銀氷のサーベル','氷刃十三連突','d'],
+ gatto:['闘牛王の角','猛牛グランドスタンピード','a'],tsubaki:['紅椿のかんざし','紅椿・千本舞','a'],gantz:['零式炉心','零式超電磁砲','d'],ouka:['桜吹雪のグローブ','千本桜ラッシュ','l'],kagerou:['朧月の面','幻影百変化','s'],
+ isolde:['黒薔薇の茨鞭','茨の大晩餐会','d'],hachi:['雷神の撥','雷神大太鼓・乱れ打ち','r'],amina:['砂漠の星飾り','砂塵大嵐の帳','l'],viktor:['極北の王駒','極北の完全詰み','d'],amane:['日輪の神楽鈴','天照の大祓','h'],
+ bakuen:['火口の腕甲','超大噴火','d'],nocturna:['終幕の黒薔薇','終幕のアリア・喝采','d'],ryuga:['蒼竜の宝珠','蒼竜天昇・九天','d'],shizuku:['迅雷の足甲','迅雷一閃・零','a'],hakuun:['雲海の払子','雲海無限掌・悟','r']};
+/* 覚醒：威力1.35倍・2連撃追加・もとの効果を強化・新しい効果を1つ */
+const AWP={b:['burn',2],s:['stun',.3],d:['defdn',2],a:['atkup',1],h:['shield',.12],l:['leech',.2],r:['rally',20]},AWUP={burn:1,defdn:1,atkup:1,stun:.15,shield:.06,leech:.1,drain:15};
+const spOf=(id,aw)=>{const sp=FIGHTERS[id].sp;if(!aw||!WEP[id])return sp;const r={...sp,name:WEP[id][1],mul:sp.mul*1.35,hits:sp.kind==='heal'?1:sp.hits+2,aw:1};for(const k in AWUP)if(r[k])r[k]=Math.round(Math.min(k==='stun'?.9:99,r[k]+AWUP[k])*100)/100;const[k,v]=AWP[WEP[id][2]];r[k]=Math.max(r[k]||0,v);r.note=noteOf(r);return r};
+const noteOf=s=>[{one:'敵1体に大ダメージ',all:'敵全体を攻撃',front:'敵の前列を攻撃',lane:'敵の縦1列を攻撃',rand:`ランダムな敵に${s.hits}連撃`,heal:'味方全員のHPを回復し、怒りも少し増やす'}[s.kind],s.burn&&`${s.burn}ターン炎上`,s.stun&&`${Math.round(s.stun*100)}%で行動不能`,s.defdn&&`${s.defdn}ターン防御を下げる`,s.leech&&`与えた${Math.round(s.leech*100)}%を吸収`,s.drain&&`当たるたび怒りを${s.drain}奪う`,s.shield&&'味方全員にシールド',s.atkup&&`味方の攻撃を${s.atkup}ターン上げる`,s.rally&&`味方全員の怒り+${s.rally}`].filter(Boolean).join('。');
+const AWC={SR:10,SSR:15,UR:20},AWLV=20,AWST=3,AWCOIN=30000,awOk=id=>{const o=S.own[id];return o&&!o.aw&&o.lv>=AWLV&&o.star>=AWST&&S.ore>=AWC[FIGHTERS[id].rar]&&S.coin>=AWCOIN};

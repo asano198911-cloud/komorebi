@@ -22,6 +22,8 @@ const MARK=(()=>{const T=Math.PI*2,rep=(n,f)=>Array.from({length:n},(_,i)=>f(i*T
   cross:['M-1,-1Q.1,-.12 1,1Q-.1,.12 -1,-1ZM1,-1Q.12,.1 -1,1Q-.12,-.1 1,-1Z'],note:['M-.35,.6A.32,.25 0 1 1 -.36,.59L-.36,-.8L.75,-1L.75,.35A.32,.25 0 1 1 .55,.22L.55,-.55L-.16,-.42L-.16,.7Z'],
   /* 線 */snow:[rep(6,a=>`M0,0L${p(a,1)}M${p(a-.32,.8)}L${p(a,.55)}L${p(a+.32,.8)}`),1],wind:['M-.9,.1Q-.8,-.8 .1,-.8Q.9,-.75 .85,0Q.75,.6 .1,.55Q-.4,.45 -.3,0Q-.15,-.35 .2,-.2M-1,.6Q-.2,1.15 .8,.75',1]};
  for(const k in m)m[k][0]=new Path2D(m[k][0]);return m})();
-/* 技ごとの形を、白ふちつきで大きく弾けさせる */
-function drawMark(c,f,k,a,b){const[P,line]=MARK[f.m],r=f.r*(k<.3?.45+k/.3*.75:1.2+(k-.3)*.35);c.globalAlpha=k<.55?1:(1-k)/.45;c.rotate((f.m==='note'||f.m==='flame'||f.m==='bolt'?0:(f.seed%7)/7-.5)+(f.m==='gear'||f.m==='petal'||f.m==='leaf'?k*1.4:0));c.scale(r*(f.m==='claw'||f.m==='moon'?f.d:1),r);c.lineJoin=c.lineCap='round';
+/* 形を1つ描く。白ふちつき */
+function drawShape(c,m,r,d,a,b,rot){const[P,line]=MARK[m];c.rotate(rot);c.scale(r*(m==='claw'||m==='moon'?d:1),r);c.lineJoin=c.lineCap='round';
  for(const[w,col]of line?[[.42,INK],[.28,a],[.12,'#fff']]:[[.3,INK],[.17,'#fff']]){c.lineWidth=w;c.strokeStyle=col;c.stroke(P)}if(!line){c.fillStyle=a;c.fill(P);c.save();c.scale(.55,.55);c.globalAlpha*=.75;c.fillStyle=b;c.fill(P);c.restore()}}
+/* 当たった瞬間に大きく弾けさせる */
+function drawMark(c,f,k,a,b){c.globalAlpha=f.al?f.al*(k<.3?1:(1-k)/.7):k<.55?1:(1-k)/.45;drawShape(c,f.m,f.r*(k<.3?.45+k/.3*.75:1.2+(k-.3)*.35),f.d,a,b,(f.m==='note'||f.m==='flame'||f.m==='bolt'?0:(f.seed%7)/7-.5)+(f.m==='gear'||f.m==='petal'||f.m==='leaf'?k*1.4:0))}

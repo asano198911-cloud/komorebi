@@ -42,6 +42,7 @@ h1,h2,h3,p{margin:0}h2,h3{font-family:var(--disp);font-weight:400}
 .fc{position:relative;aspect-ratio:1;border:3px solid var(--c);background:#0d0630;display:block;width:100%;overflow:hidden}.fc img{width:100%;height:100%;display:block}
 .fc .ty{position:absolute;top:0;left:0;width:22px;height:22px;display:grid;place-items:center;font:900 13px/1 "M PLUS 1p";background:var(--tc);color:#fff}
 .fc .lv{position:absolute;right:4px;top:1px;font:900 13px "M PLUS 1p";text-shadow:0 0 3px #000,0 0 3px #000}.fc .st{position:absolute;left:0;right:0;bottom:0;text-align:center;color:var(--sun);font-size:13px;line-height:1.35;letter-spacing:-1px;background:#0d0630bb}
+.fc .tb{position:absolute;left:0;top:22px}.tb{display:grid;place-items:center;width:20px;height:20px;background:var(--c);color:#fff;font:900 13px/1 "M PLUS 1p";text-shadow:0 0 3px #000}.tb.in{display:inline-grid;vertical-align:-4px}.fc.aw{border-color:#ffe03a;box-shadow:0 0 0 2px #ff7a1f,0 0 12px #ffb52e}
 .fc.off img{filter:grayscale(1) brightness(.4)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}.cell{text-align:center;font-size:13px;font-weight:800;line-height:1.3}.cell p{margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* 編成 */
@@ -91,7 +92,7 @@ h1,h2,h3,p{margin:0}h2,h3{font-family:var(--disp);font-weight:400}
 @media(max-height:430px){.gz .hero h3{right:auto;left:14px;top:10px;bottom:auto;font-size:26px}.det .btn{padding:4px 12px;font-size:14px}.det .row{gap:6px}#nav button{height:58px}#hint{bottom:calc(var(--b) + 76px);font-size:13px}.wc{flex-basis:62px}#bGo{bottom:calc(var(--b) + 86px)}.det .pic{height:calc(100vh - 130px)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* 追加機能 */
-#nav2{position:absolute;right:var(--r);top:calc(var(--t) + 58px);display:grid;grid-template-columns:repeat(4,62px);gap:8px}
+#nav2{position:absolute;right:var(--r);top:calc(var(--t) + 58px);display:grid;grid-template-columns:repeat(5,62px);gap:8px}
 #nav2 button{position:relative;height:60px;background:linear-gradient(#ff8a3a,#c9301a);border:2px solid #fff;font-weight:900;font-size:13px;line-height:1.1;display:grid;place-content:center;justify-items:center;gap:3px}#nav2 svg{width:25px;height:25px;fill:#fff}
 #nav .lock,#nav2 .lock{background:#3a3358;color:#b8b0d8;border-color:#7a70a0}#nav .lock svg,#nav2 .lock svg{fill:#b8b0d8}
 .tabs .el{background:#7a1230}.tabs .lock{opacity:.55}
@@ -110,3 +111,8 @@ h1,h2,h3,p{margin:0}h2,h3{font-family:var(--disp);font-weight:400}
 
 /* スカウトの目玉 */
 .star{position:relative;height:clamp(170px,46vh,min(300px,50vw));overflow:hidden;margin-bottom:10px;background:linear-gradient(100deg,var(--a),#150a3c 80%)}.star canvas{position:absolute;left:2%;top:0;height:auto;width:min(58%,330px);animation:pop .4s backwards}.star .nm{position:absolute;right:4%;bottom:10px;max-width:52%;text-align:right;font:400 clamp(20px,4.4vw,34px)/1.2 var(--disp);color:#fff;-webkit-text-stroke:6px #150a3c;paint-order:stroke fill}.star small{display:block;font-size:1.1em}.star p{font:800 14px/1.4 "M PLUS 1p",sans-serif;-webkit-text-stroke:4px #150a3c;paint-order:stroke fill}
+/* 武器覚醒・お手本 */
+.ore{background:linear-gradient(135deg,#fff 0 25%,#ffb0f0 26% 55%,#c02ad0 56%);clip-path:polygon(50% 0,85% 30%,72% 100%,28% 100%,15% 30%)}
+.sk small{display:block;font-weight:800;color:#c9beff}.sk .see{float:right;padding:6px 12px;font-size:13px;margin-left:8px}.sk small+b{display:block}.wp{border-left:4px solid #6a58c8}.wp.on,.wp:has(.see){border-color:#ffb52e;background:linear-gradient(90deg,#a3240f99,#0d0630aa)}.dimd{opacity:.55}
+#war.demo #wtop,#war.demo #cards,#war.demo #bAuto,#war.demo #bSpd,#war.demo #wv,#war.demo #bGo{display:none}#war.demo #wctl{top:var(--t)}
+.strip .fc .ty{width:19px;height:18px;font-size:12px}.strip .fc .tb{top:18px;width:19px;height:17px;font-size:12px}.strip .fc .lv{font-size:12px}
