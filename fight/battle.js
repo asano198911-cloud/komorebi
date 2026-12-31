@@ -67,7 +67,7 @@ const hopTo=(u,x,y,ms,h=26)=>{tween(u,{x,y},ms,k=>k);const o={k:0};u.hop=h;u.hop
 
 /* ----- 必殺技 ----- q:タイミング倍率。体の動きは ult.js の PLAY */
 async function special(u,q=1){const sp=u.sp,el=u.f.el,mul=sp.mul*(1+(u.sk-1)*.08)*q,hx=u.x,hy=u.y,set=SET[u.f.mv];u.rage=0;u.z=2;u.busy=1;u.rate=1;B.dirty=1;
- tween(cam,{dim:.62},150);play(u,sheets.get(u.id)?.x?'xcharge':'power');fx('aura',u.x,u.y,el,{ms:700,u});sfx('cut');if(sp.aw)fx('ring',u.x,mid(u),el,{ms:600,r:150});B.cut={id:u.id,name:sp.name,aw:sp.aw,el,side:u.side,t:0,ms:760};await wait(740);
+ tween(cam,{dim:.62},150);play(u,sheets.get(u.id)?.x?XOPEN[u.id]||'xcharge':'power');fx('aura',u.x,u.y,el,{ms:700,u});sfx('cut');if(sp.aw)fx('ring',u.x,mid(u),el,{ms:600,r:150});B.cut={id:u.id,name:sp.name,aw:sp.aw,el,side:u.side,t:0,ms:760};await wait(740);
  if(sp.kind==='heal'){await perform(u,sp,live(u.side),()=>{},()=>null);play(u,'raise');sfx('heal');for(const a of live(u.side)){fx('pillar',a.x,a.y,el,{ms:700,w:34});heal(a,u.atk*mul*1.15);a.rage=Math.min(100,a.rage+12)}cam.flash=CALM?.1:.35;cam.flashCol=EL[el][1];await wait(480)}
  else{const ts=targets(u);if(ts.length){const cx=ts.reduce((s,t)=>s+t.x,0)/ts.length,cy=ts.reduce((s,t)=>s+t.y,0)/ts.length,n=sp.hits,mx=cx,my=cy;let k=0;
    const pool=()=>ts.filter(t=>t.hp>0),blow=(mv,last)=>{const p=pool(),vs=sp.kind==='rand'?(p.length?[u.aim&&u.aim.hp>0?u.aim:pick(p)]:[]):p;for(const t of vs){skillFx(el,t,last,mv);hit(u,t,mul*(last?.36:.64/Math.max(1,n-1)),{big:last,rage:3,...moveOpt(mv),pop:last?.46:mv==='palm'?.1:k%3===2?.2:0});if(sp.leech)B.leech=(B.leech||0)+u.atk*mul/n*sp.leech;if(sp.drain)t.rage=Math.max(0,t.rage-sp.drain)}k++;

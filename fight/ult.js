@@ -27,8 +27,23 @@ async function performX(u,sp,ts,blow,aim){const el=u.f.el,d=u.dir,cx=ts.reduce((
  play(u,'xtop');for(let i=0;i<3;i++){await wait(75);flame(70,112,22,340)}
  for(let i=0;i<60&&u.lift>4;i++)await wait(16);
  u.lift=0;u.vz=0;play(u,'xland');sfx('heavy');fx('dust',u.x+d*40,u.y,'地',{ms:360});shake(6);await wait(430);u.front=0;u.face=0}
+/* キャラごとの専用の演じ方。書いていない人は performX */
+const XOPEN={yuki:'xcalm'},XPLAY={
+ /* 氷：目を閉じて冷気をまとう → すべり出る → 手のひらと腕の一振りで氷を放つ → 地面にふれて霜を走らせる → 氷の柱に閉じこめる → こぶしを握ると砕ける */
+ async yuki(u,sp,ts,blow){const el=u.f.el,d=u.dir,n=sp.hits-1,on=()=>ts.filter(t=>t.hp>0),hand=y=>[u.x+d*50*u.sc,u.y-u.lift-y*u.sc],fly=(x,y,tx,ty,r,ms,arc=0)=>fx('fly',x,y,el,{ms,tx,ty,r,arc,m:'snow'});
+  play(u,'xcalm');fx('charge',u.x,mid(u),el,{ms:420});fx('ring',u.x,u.y,el,{ms:520,r:90});await wait(270);
+  play(u,'xglide');sfx('whoosh');u.ghost=300;fx('dust',u.x,u.y,'氷',{ms:320});await tween(u,{x:W/2-d*W*.15,y:HZ+(H-HZ)*.36},260);
+  for(let i=0;i<n;i++){const a=i%2?'xsweep':'xpalm',v=i<2?1:1.35;await strike(u,a,v);sfx('whoosh');const p=on();if(p.length)for(let j=0,m=Math.max(3,p.length);j<m;j++){const t=p[j%p.length],o=j-(m-1)/2;fly(...hand(84),t.x+o*8,mid(t)+o*10,i%2?17:21,130,i%2?o*40:o*12)}await wait(130);blow('palm',0);for(const f of fxs)if(f.k==='ice'&&f.ms===380){f.r=.42;f.ms=300}await wait(i<2?60:24)}
+  await wait(60);play(u,'xkneel');cam.stop=50;fx('ring',u.x+d*24,u.y,el,{ms:460,r:80});sfx('heavy');await wait(150);
+  for(let i=1;i<=5;i++){for(const t of ts){const k=i/6,x=u.x+d*30+(t.x-u.x-d*30)*k,y=u.y+(t.y-u.y)*k;fx('ice',x,y,el,{ms:520,r:.26+i*.05})}await wait(48)}
+  u.front=1;await strike(u,'xlift',1);sfx('heavy');shake(9);for(const t of on()){play(t,'hurt');t.at=90;t.hold=1;fx('ice',t.x,t.y+2,el,{ms:1500,r:1.35})}await wait(190);
+  play(u,'xfloat');fx('ring',u.x,u.y,el,{ms:600,r:110});tween(u,{lift:30},260);for(let i=0;i<5;i++){for(const t of on()){const x=t.x+rnd(46,-46);fly(x-d*20,t.y-190,x+d*16,t.y-16,11,420)}await wait(64)}
+  await tween(u,{lift:0},130,x=>x*x);play(u,'xclose');await wait(170);
+  const at=on().map(t=>[t.x,t.y]);for(const t of ts)t.hold=0;blow('palm',1);
+  /* 氷の柱を消して、かけらを飛び散らせる */for(let i=fxs.length;i--;)if(fxs[i].k==='ice')fxs.splice(i,1);
+  for(const[x,y]of at){fx('dust',x,y,'氷',{ms:420});for(let i=0;i<7;i++){const a=-Math.PI*(.05+i*.15),r=rnd(150,90);fly(x+rnd(14,-14),y-46+rnd(30,-30),x+Math.cos(a)*r,y-30+Math.sin(a)*r*.8,rnd(20,11),rnd(430,300),14)}}await wait(480);u.front=0;u.face=0}};
 /* 1人ぶんを演じる。blow(型,最後か) がダメージ */
-async function perform(u,sp,ts,blow,aim){if(sheets.get(u.id)?.x&&sp.kind!=='heal')return performX(u,sp,ts,blow,aim);const el=u.f.el,mk=NORMAL[u.id][3],rand=sp.kind==='rand',toks=PLAY[u.id].split(' '),MOVE=/^(far|up|bk|fr|chg)$/,hits=toks.filter(t=>!MOVE.test(t)&&t[0]!=='!').length,n=Math.max(0,sp.hits-1);
+async function perform(u,sp,ts,blow,aim){if(sheets.get(u.id)?.x&&sp.kind!=='heal')return(XPLAY[u.id]||performX)(u,sp,ts,blow,aim);const el=u.f.el,mk=NORMAL[u.id][3],rand=sp.kind==='rand',toks=PLAY[u.id].split(' '),MOVE=/^(far|up|bk|fr|chg)$/,hits=toks.filter(t=>!MOVE.test(t)&&t[0]!=='!').length,n=Math.max(0,sp.hits-1);
  const cx=ts.reduce((s,t)=>s+t.x,0)/ts.length,cy=ts.reduce((s,t)=>s+t.y,0)/ts.length,heal=sp.kind==='heal',C=x=>Math.max(26,Math.min(W-26,x));let sd=u.dir,near=0,hi=0,foe=null;
  const pickFoe=()=>{if(rand)foe=aim();return foe||{x:cx,y:cy,sc:ts.length===1?ts[0].sc:1}},spot2=f=>({x:C(f.x-sd*(reach(u)+4)*f.sc**.6),y:f.y+1}),turn=()=>u.face=sd===u.dir?0:sd;
  const come=async()=>{const f=pickFoe();if(near&&!rand)return;turn();sfx('whoosh');play(u,'run');const p=spot2(f);await tween(u,p,Math.min(150,40+Math.abs(p.x-u.x)*.35));near=1};

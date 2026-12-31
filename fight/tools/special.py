@@ -7,6 +7,8 @@ from PIL import Image
 here = pathlib.Path(__file__).resolve().parent; root = here.parent
 spec = importlib.util.spec_from_file_location('sheets', here / 'sheets.py'); T = importlib.util.module_from_spec(spec); spec.loader.exec_module(T)
 js = lambda p: json.loads(p.read_text().split('=', 1)[1].rstrip().rstrip(';')) if p.exists() else {}
+# 宙に浮いているコマ（0から数える）。書いていないキャラは6・7番目
+AIR = {'yuki': (6,)}
 base = js(root / 'sheets.js'); out = js(root / 'specials.js')
 
 def one(p):
@@ -14,11 +16,11 @@ def one(p):
     if i not in base: return print('ふだんの絵がありません:', i)
     r = T.cut(p)[1]
     if not r: return print('8人に分けられません:', i)
-    cells = []
+    cells = []; air = AIR.get(i, (5, 6))
     for k, (q, *_r) in enumerate(r[0]):
         h, w = q.shape[:2]; m = q[..., 3] > 100; y, x = np.where(m)
         # 立っているコマは両足のまん中、宙にいるコマは腰を中心にする
-        f = np.where(m[int(h * (.42 if k in (5, 6) else .94)):int(h * .62) if k in (5, 6) else h].any(0))[0]
+        f = np.where(m[int(h * (.42 if k in air else .94)):int(h * .62) if k in air else h].any(0))[0]
         j = y.argmin() if k in (5, 6) else x.argmax()
         cells.append((q, (f[0] + f[-1]) / 2, h, x[j], y[j]))
     # 一撃目のコマと、ふだんのパンチの面積をくらべて、体の大きさをそろえる
