@@ -26,6 +26,6 @@ const ARTS={ren:['燃える闘志','atk',.08],yuki:['凍てつく集中','crit',
 for(const k in MORE)ARTS[k]=MORE[k].art;
 const ARTCOST={SR:4,SSR:8,UR:14},artText=([n,k,v])=>k==='rage'?`開始時の怒り +${v}`:k==='leech'?`通常攻撃で与えたダメージの${v*100}%を回復`:`${STATJP[k]} +${Math.round(v*100)}%`;
 /* 装備 */
-const SLOT={wep:{n:'拳具',s:'atk',v:.05,p:'M4 9q0-5 5-5h7q5 0 5 5v5q0 4-4 4v3H8v-3q-4-1-4-5zM8 8v4M12 8v4M16 8v4'},body:{n:'道着',s:'def',v:.07,p:'M8 2l4 4 4-4 6 4-2 6-3-1v11H7V11l-3 1-2-6z'},belt:{n:'帯',s:'hp',v:.05,p:'M1 8h22v5h-9l4 8-4 1-3-7-3 7-4-1 4-8H1z'},charm:{n:'お守り',s:'crit',v:.018,p:'M9 1h6v4h3v17H6V5h3zM11 9v9h2V9z'}};
+const SLOT={wep:{n:'武器',s:'atk',v:.05,p:'M4 9q0-5 5-5h7q5 0 5 5v5q0 4-4 4v3H8v-3q-4-1-4-5zM8 8v4M12 8v4M16 8v4'},body:{n:'衣装',s:'def',v:.07,p:'M8 2l4 4 4-4 6 4-2 6-3-1v11H7V11l-3 1-2-6z'},belt:{n:'ズボン',s:'hp',v:.05,p:'M5 2h14l2 20h-7l-2-12-2 12H3z'},shoes:{n:'靴',s:'def',v:.05,p:'M3 4h8v7l9 4q2 1 2 5H3z'},charm:{n:'バッジ',s:'crit',v:.018,p:'M12 1l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z'},book:{n:'攻略本',s:'atk',v:.035,p:'M3 3h8l1 1 1-1h8v17h-8l-1 1-1-1H3zM6 7v2h4V7zM6 11v2h4v-2zM14 7v2h4V7z'}};
 const SETS=[{n:'火花',s:'atk',v:.12,c:'#ff5a1f'},{n:'氷晶',s:'hp',v:.15,c:'#3fbcff'},{n:'黒陽',s:'crit',v:.1,c:'#a24bff'}];
 const TIER=[{n:'並',m:1,c:'#9aa0b8'},{n:'良',m:1.7,c:'#4be38a'},{n:'極',m:2.6,c:'#b25cff'},{n:'神',m:4,c:'#ffb52e'}];

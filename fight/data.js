@@ -58,7 +58,7 @@ const CHAPTERS=[
   ['冥皇ゼオン',37,['guard@0 guard@1 guard@2 shade@3 shade@5','dolga@1 weiss@4','!zeon@1 shade@0 shade@2 guard@4'],'日食が満ちた。町の夜明けは、この拳にかかっている。']]}];
 const STAGES=CHAPTERS.flatMap((c,i)=>c.st.map((s,j)=>({ch:i,no:j,id:i*6+j,name:s[0],lv:s[1],waves:s[2],text:s[3],bg:c.bg,boss:s[2][2].includes('!')})));
 /* エリート：同じ場所・番号は100から */
-const ELITE=STAGES.map(s=>({...s,id:100+s.id,elite:1,lv:Math.round(38+s.id*2.7)})),stageBy=i=>i>=100?ELITE[i-100]:STAGES[i];
+const ELITE=STAGES.map(s=>({...s,id:100+s.id,elite:1,lv:Math.round(38+s.id*3.2)})),stageBy=i=>i>=100?ELITE[i-100]:STAGES[i];
 const MISSIONS=[
  ['win','クエストに勝つ',[1,5,15,30,60],i=>({gem:150+i*50})],['sp','必殺技を決める',[5,30,100,250],i=>({gem:150,scroll:3+i*2})],
  ['perfect','PERFECTを出す',[1,10,40,100],i=>({gem:200+i*50})],['up','格闘家を強化する',[3,20,60,150],i=>({coin:5000*(i+1)**2})],

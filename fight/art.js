@@ -149,7 +149,7 @@ function rim(q,a,b,w){const c=q.getContext('2d'),W=q.width,H=q.height;for(const[
 /* 四角い顔アイコン。dataURLで返す */
 /* 描いてもらった立ち絵。顔は起動時に全員分、大きい絵は必要になった人だけ読む。読めなければコードの絵を使う */
 const pics={},fpics={},wait4={},hasPic=new Set(PICS);
-const getImg=u=>new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=u});
+const getImg=u=>new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=window.IMGS?.[u]??u});
 const loadFaces=()=>Promise.all(PICS.map(async id=>{const im=await getImg(`img/f_${id}.webp`);if(im){fpics[id]=im;delete faces[id]}}));
 function needPic(id){if(!hasPic.has(id)||pics[id])return Promise.resolve();return wait4[id]??=getImg(`img/${id}.webp`).then(im=>{if(im)pics[id]=im;else hasPic.delete(id)})}
 const needPics=ids=>Promise.all([...new Set(ids)].filter(Boolean).map(needPic));
