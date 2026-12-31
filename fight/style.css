@@ -59,7 +59,7 @@ h1,h2,h3,p{margin:0}h2,h3{font-family:var(--disp);font-weight:400}
 @keyframes pulse{to{box-shadow:0 0 0 6px #ffc93c,0 0 24px #ffc93c}}
 /* ミッション */
 .mi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;background:#0d0630aa;padding:8px 12px;margin-bottom:8px}.mi b{font-weight:800}.bar2{height:8px;background:#0008}.bar2 i{display:block;height:100%;background:var(--sun)}
-.gz{height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:10px;text-align:center}.gz canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%}
+.gz{height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:10px;text-align:center}.gz canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 4%}
 .gz .hero{position:relative;min-height:0;overflow:hidden;background:conic-gradient(from 10deg at 50% 60%,#ff5a1f 0 8%,#ffc93c 0 16%,#ff5a1f 0 25%,#ffc93c 0 33%,#ff5a1f 0 41%,#ffc93c 0 50%,#ff5a1f 0 58%,#ffc93c 0 66%,#ff5a1f 0 75%,#ffc93c 0 83%,#ff5a1f 0 91%,#ffc93c 0)}.gz .hero h3{position:absolute;left:0;right:0;bottom:8px;font-size:clamp(20px,4vw,32px);line-height:1.2;-webkit-text-stroke:7px #4a0f3a;paint-order:stroke fill;transform:skewX(-9deg)}
 /* バトル */
 #wtop{position:absolute;top:var(--t);left:var(--l);right:var(--r);display:grid;grid-template-columns:minmax(0,1fr) 58px minmax(0,1fr);gap:8px;align-items:start}
@@ -72,7 +72,7 @@ h1,h2,h3,p{margin:0}h2,h3{font-family:var(--disp);font-weight:400}
 .wc.max{opacity:1;border-color:#ffe03a;box-shadow:0 0 14px #ff9a1f;animation:mx .5s infinite alternate}.wc.max::before{content:"MAX";position:absolute;top:-13px;left:0;right:0;font:400 17px/1 var(--disp);color:#ffe03a;-webkit-text-stroke:4px #a3240f;paint-order:stroke fill;transform:skewX(-10deg);z-index:1}.wc.q{border-color:#fff;outline:3px solid #ff2e4d}.wc.dead{filter:grayscale(1) brightness(.4)}
 @keyframes mx{to{transform:translateY(-4px)}}
 #bGo{position:absolute;right:var(--r);bottom:calc(var(--b) + 98px);min-height:44px;padding:4px 18px;font:400 16px var(--disp);background:linear-gradient(#ffe27a,#ff9a1f);color:#4a1200;border-bottom:4px solid #b3500a}
-#boss{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);height:min(230px,56vh);background:linear-gradient(100deg,#7a0f1a,#d3240f 48%,#ff9a1f);border-block:5px solid #fff;overflow:hidden;animation:bin .3s}#boss canvas{position:absolute;right:4%;bottom:-24%;height:138%}#boss div{position:absolute;left:var(--l);top:0;bottom:0;width:52%;display:grid;align-content:center;gap:6px;font-weight:800;text-shadow:0 1px 4px #4a0008}#boss h3{font-size:clamp(23px,5vw,40px);line-height:1.1}
+#boss{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);height:min(230px,56vh);background:linear-gradient(100deg,#7a0f1a,#d3240f 48%,#ff9a1f);border-block:5px solid #fff;overflow:hidden;animation:bin .3s}#boss canvas{position:absolute;right:4%;bottom:-38%;height:138%}#boss div{position:absolute;left:var(--l);top:0;bottom:0;width:52%;display:grid;align-content:center;gap:6px;font-weight:800;text-shadow:0 1px 4px #4a0008}#boss h3{font-size:clamp(23px,5vw,40px);line-height:1.1}
 @keyframes bin{from{transform:translate(100%,-50%)}}
 /* ダイアログ */
 #veil{position:fixed;inset:0;z-index:20;background:#0a0318c4;display:grid;place-items:center;padding:var(--t) var(--r) var(--b) var(--l)}
@@ -81,7 +81,7 @@ h1,h2,h3,p{margin:0}h2,h3{font-family:var(--disp);font-weight:400}
 .loot{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.loot span{background:#0d0630;padding:6px 14px;font-weight:800}.loot img{width:26px;height:26px;vertical-align:-7px;margin-right:6px}
 .got{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.got .cell{animation:pop .3s backwards;font-size:13px}.got.one{grid-template-columns:140px;justify-content:center}.cell.UR .fc{box-shadow:0 0 18px #ff4f6d}
 .ck{display:grid;gap:3px;font-weight:800;justify-content:center}.ck .n{color:#a99fd8}
-@media(orientation:portrait){.gz canvas{object-fit:contain;object-position:50% 60%}
+@media(orientation:portrait){.gz canvas{object-fit:cover;object-position:49% 0}
  .cur{padding:0 8px 0 4px;font-size:13px}#top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 8px}#me{grid-column:1/3;margin:0}#gear{justify-self:end}.cur{order:2;justify-content:center}
  #home h1{top:calc(var(--t) + 102px);font-size:15vw}#page{padding-top:calc(var(--t) + 90px)}
  #nav{right:var(--r);grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}#nav button{font-size:13px;height:72px}#fight{bottom:calc(var(--b) + 96px);width:140px;height:140px;font-size:27px}#hint{bottom:calc(var(--b) + 108px);max-width:calc(100% - 184px)}
@@ -107,3 +107,6 @@ h1,h2,h3,p{margin:0}h2,h3{font-family:var(--disp);font-weight:400}
 #tkn{position:absolute;left:22px;top:3px;background:var(--hot);color:#fff;font:400 14px/22px var(--disp);padding:0 14px}#tkn.r{left:auto;right:30px;background:#6a2ad0}#tkn:empty{display:none}#tkb:has(#tkn:not(:empty)){padding-top:32px}
 #tkskip{position:absolute;z-index:2;right:var(--r);top:var(--t);min-height:44px;padding:0 18px;background:#0d0630cc;border:2px solid #fff;font-weight:900}
 @media(orientation:portrait){#nav2{top:calc(var(--t) + 102px);grid-template-columns:repeat(2,62px)}#tkb{min-height:150px;bottom:calc(var(--b) + 8px)}#talk canvas{bottom:120px;height:94vw}#tkL{left:-18%}#tkR{right:-18%}.dj{grid-template-columns:minmax(0,1fr)}.tabs{flex-wrap:wrap}.tabs .el{flex-basis:100%}#map{height:calc(100% - 110px)}}
+
+/* スカウトの目玉 */
+.star{position:relative;height:clamp(170px,46vh,min(300px,50vw));overflow:hidden;margin-bottom:10px;background:linear-gradient(100deg,var(--a),#150a3c 80%)}.star canvas{position:absolute;left:2%;top:0;height:auto;width:min(58%,330px);animation:pop .4s backwards}.star .nm{position:absolute;right:4%;bottom:10px;max-width:52%;text-align:right;font:400 clamp(20px,4.4vw,34px)/1.2 var(--disp);color:#fff;-webkit-text-stroke:6px #150a3c;paint-order:stroke fill}.star small{display:block;font-size:1.1em}.star p{font:800 14px/1.4 "M PLUS 1p",sans-serif;-webkit-text-stroke:4px #150a3c;paint-order:stroke fill}

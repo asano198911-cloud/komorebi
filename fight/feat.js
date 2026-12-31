@@ -1,8 +1,8 @@
 /* ===== 会話・機能解放・装備・修練場・奥義伝授・探索 ===== */
 /* ----- 会話 ----- */
 let talking=null;
-function talk(lines,done){let i=-1;const T=$('talk'),shown={};T.hidden=false;const paint=(el,id,mood)=>{const k=id+mood;if(shown[el]===k)return;shown[el]=k;const q=$(el),im=bustImg(id,mood);q.width=im.width;q.height=im.height;q.getContext('2d').drawImage(im,0,0)};
- const end=()=>{if(!talking)return;talking=null;T.hidden=true;$('tkL').width=$('tkR').width=1;done?.()};let sL='',sR='',typed=0,full='';
+function talk(lines,done){let i=-1;const T=$('talk'),shown={};T.hidden=false;const paint=(el,id,mood)=>{const k=id+mood;if(shown[el]===k)return;shown[el]=k;putBust($(el),id,mood)};needPics(lines.map(l=>l[0]));
+ const end=()=>{if(!talking)return;talking=null;T.hidden=true;for(const k of['tkL','tkR']){$(k).width=1;$(k).dataset.b=''}done?.()};let sL='',sR='',typed=0,full='';
  const next=()=>{if(typed<full.length){typed=full.length;$('tkt').textContent=full;return}if(++i>=lines.length)return end();const[w,s,m='']=lines[i],left=LEFT.includes(w);
   if(w){const pre=lines.slice(0,i).findLast?.(l=>l[0]&&l[0]!==w)?.[0],side=left&&!(sR===w)&&!(sL&&sL!==w&&!sR)?'L':left&&sL===w?'L':'R';if(side==='L')sL=w;else sR=w;paint('tk'+side,w,m)}
   $('tkL').className=sL?(w===sL?'on':'dim'):'none';$('tkR').className=sR?(w===sR?'on':'dim'):'none';$('tkn').textContent=w?FIGHTERS[w].name:'';$('tkn').className=w===sR?'r':'';$('tkb').className=w?'':'nar';full=s;typed=0;sfx('tap');

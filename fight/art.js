@@ -147,12 +147,18 @@ function txtMark(c,t,col){c.font='900 58px "Dela Gothic One",sans-serif';c.textA
 /* 逆光のふち：左は属性の色、右は明るい光。最後に下を暗くする */
 function rim(q,a,b,w){const c=q.getContext('2d'),W=q.width,H=q.height;for(const[col,d,al]of[[a,w,.75],[b,-w*.7,.7]]){const t=cv(W,H),x=t.getContext('2d');x.drawImage(q,0,0);x.globalCompositeOperation='destination-out';x.drawImage(q,d,w*.35);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,W,H);c.save();c.globalCompositeOperation='source-atop';c.globalAlpha=al;c.drawImage(t,0,0);c.restore()}c.save();c.globalCompositeOperation='source-atop';const g=c.createLinearGradient(0,H*.45,0,H);g.addColorStop(0,'#1a063000');g.addColorStop(1,'#1a063088');c.fillStyle=g;c.fillRect(0,0,W,H);c.restore();return q}
 /* 四角い顔アイコン。dataURLで返す */
-/* 外部の立ち絵：読めた絵だけ使い、なければコードの絵のまま */
-const pics={};function loadPics(list=PICS){return Promise.all(Object.keys(list).map(id=>new Promise(r=>{const im=new Image();im.onload=()=>{pics[id]=im;delete faces[id];for(const k in busts)if(k.startsWith(id))delete busts[k];r(id)};im.onerror=()=>r(null);im.src=`img/${id}.png`})))}
-const faces={};function face(id){return faces[id]??=(()=>{const f=FIGHTERS[id],[a,b]=EL[f.el],q=cv(180,180),c=q.getContext('2d'),g=c.createLinearGradient(0,0,180,180);g.addColorStop(0,dk(a,.35));g.addColorStop(1,dk(a,.78));c.fillStyle=g;c.fillRect(0,0,180,180);c.globalAlpha=.32;c.fillStyle=b;c.beginPath();c.moveTo(110,0);c.lineTo(180,0);c.lineTo(70,180);c.lineTo(0,180);c.fill();c.globalAlpha=1;if(pics[id]){const m=pics[id],[x,y,w]=Array.isArray(PICS[id])?PICS[id]:[.5,.3,.42],s=w*m.width;c.drawImage(m,x*m.width-s/2,y*m.height-s/2,s,s,0,0,180,180)}else{c.translate(88,98);c.scale(1.16,1.16);bust(c,f,'',0)}return q.toDataURL('image/webp',.9)})()}
+/* 描いてもらった立ち絵。顔は起動時に全員分、大きい絵は必要になった人だけ読む。読めなければコードの絵を使う */
+const pics={},fpics={},wait4={},hasPic=new Set(PICS);
+const getImg=u=>new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=u});
+const loadFaces=()=>Promise.all(PICS.map(async id=>{const im=await getImg(`img/f_${id}.webp`);if(im){fpics[id]=im;delete faces[id]}}));
+function needPic(id){if(!hasPic.has(id)||pics[id])return Promise.resolve();return wait4[id]??=getImg(`img/${id}.webp`).then(im=>{if(im)pics[id]=im;else hasPic.delete(id)})}
+const needPics=ids=>Promise.all([...new Set(ids)].filter(Boolean).map(needPic));
+/* 立ち絵をcanvasに描く。まだ届いていなければ、届いたときに描く */
+function putBust(q,id,mood){q.dataset.b=id;const d=()=>{if(q.dataset.b!==id)return;const im=bustImg(id,mood);q.width=im.width;q.height=im.height;q.getContext('2d').drawImage(im,0,0)};d();if(hasPic.has(id)&&!pics[id])needPic(id).then(d);return q}
+const faces={};function face(id){return faces[id]??=(()=>{const f=FIGHTERS[id],[a,b]=EL[f.el],q=cv(180,180),c=q.getContext('2d'),g=c.createLinearGradient(0,0,180,180);g.addColorStop(0,dk(a,.35));g.addColorStop(1,dk(a,.78));c.fillStyle=g;c.fillRect(0,0,180,180);c.globalAlpha=.32;c.fillStyle=b;c.beginPath();c.moveTo(110,0);c.lineTo(180,0);c.lineTo(70,180);c.lineTo(0,180);c.fill();c.globalAlpha=1;if(fpics[id])c.drawImage(fpics[id],0,0,180,180);else{c.translate(88,98);c.scale(1.16,1.16);bust(c,f,'',0)}return q.toDataURL('image/webp',.9)})()}
 /* 全身絵のかわりの大きな胸像 */
 /* 大きいので16枚だけ覚えておく */
-const busts={};function bustImg(id,mood='rage'){const k=id+mood;if(!busts[k]){const o=Object.keys(busts);if(o.length>=16)delete busts[o[0]]}return busts[k]??=(()=>{const q=cv(720,740),c=q.getContext('2d'),f=FIGHTERS[id];if(pics[id]){const m=pics[id],k=Math.min(720/m.width,740/m.height);c.drawImage(m,360-m.width*k/2,740-m.height*k,m.width*k,m.height*k);return q}c.translate(352,238);c.scale(1.6,1.6);bust(c,f,mood);return rim(q,EL[f.el][0],lt(EL[f.el][1],.3),7)})()}
+const busts={};const blank=cv(720,740);function bustImg(id,mood='rage'){if(hasPic.has(id)){if(!pics[id]){needPic(id);return blank}mood=''}const k=id+mood;if(!busts[k]){const o=Object.keys(busts);if(o.length>=16)delete busts[o[0]]}return busts[k]??=(()=>{const q=cv(720,740),c=q.getContext('2d'),f=FIGHTERS[id];q.id=id;if(pics[id]){const m=pics[id],k=Math.min(720/m.width,740/m.height);q.id=id;c.imageSmoothingQuality='high';c.drawImage(m,360-m.width*k/2,740-m.height*k,m.width*k,m.height*k);return q}c.translate(352,238);c.scale(1.6,1.6);bust(c,f,mood);return rim(q,EL[f.el][0],lt(EL[f.el][1],.3),7)})()}
 
 /* ===== ドット絵の体 ===== 角度は真下0度・前がプラス。a=腕[肩,ひじ] l=脚[もも,ひざ] N=手前 F=奥
  tw=肩のひねり dx=踏みこみ sw=髪や布のなびき fl=横幅（回転技で1→-1） op=1で手を開く */
