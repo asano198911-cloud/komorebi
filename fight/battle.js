@@ -4,13 +4,13 @@ const CALM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const cam={shake:0,flash:0,flashCol:'#fff',dim:0,stop:0},parts=[],texts=[],fxs=[],tweens=[],timers=[];
 const fmt=n=>Math.round(n).toLocaleString('ja-JP');
 /* 能力値 */
-function stats(id,lv,star=1,team=null){const f=FIGHTERS[id],t=TYPE[f.type],k=(f.mob?1:RAR[f.rar].mul)*(1+(lv-1)*.085)*(1+(star-1)*.16),r={hp:t.hp*k,atk:t.atk*k,def:t.def*k,crit:.12};if(team)for(const b of BONDS)if(team.includes(b.a)&&team.includes(b.b)&&(b.a===id||b.b===id)){if(b.s==='crit')r.crit+=b.v;else r[b.s]*=1+b.v}return r}
+function stats(id,lv,star=1,team=null){const f=FIGHTERS[id],t=TYPE[f.type],k=(f.mob?1:RAR[f.rar].mul)*(1+(lv-1)*.085)*(1+(star-1)*.16),r={hp:t.hp*k,atk:t.atk*k,def:t.def*k,crit:.12};if(team)for(const b of BONDS)if(team.includes(b.a)&&team.includes(b.b)&&(b.a===id||b.b===id)){if(b.s==='crit')r.crit+=b.v;else r[b.s]*=1+b.v}if(team&&S.own[id]){const q=bonus(id);r.atk*=1+q.atk;r.def*=1+q.def;r.hp*=1+q.hp;r.crit+=q.crit;r.rage=q.rage;r.leech=q.leech}return r}
 const power=(id,lv,star,team,sk=1)=>{const s=stats(id,lv,star,team);return Math.round((s.hp/9+s.atk+s.def)*(1+s.crit*.5)*(1+(sk-1)*.03)/5)};
 /* 時間：スピード設定と一時停止は、ここを通る時間だけに効く */
 const wait=ms=>new Promise(r=>timers.push({t:ms,r}));
 const tween=(o,to,ms,ease=x=>x*x*(3-2*x))=>new Promise(r=>tweens.push({o,to,from:Object.fromEntries(Object.keys(to).map(k=>[k,o[k]])),t:0,ms,ease,r}));
 function spot(side,slot){const tall=H>W,lane=slot%3,row=slot/3|0,gap=tall?H*.098:H*.13,y=HZ+(tall?H*.1:H*.075)+lane*gap,dx=(tall?W*.13:W*.075)+row*(tall?W*.19:W*.15)+lane*W*(tall?.02:.034);return{x:W/2+(side?1:-1)*dx,y}}
-function unit(id,side,slot,o){const s=stats(id,o.lv,o.star||1,o.team),m=o.mul||{hp:1,atk:1},p=spot(side,slot);return{id,f:FIGHTERS[id],side,slot,boss:o.boss,dir:side?-1:1,max:s.hp*m.hp,hp:s.hp*m.hp,atk:s.atk*m.atk,def:s.def,crit:s.crit,sk:o.sk||1,rage:side?20:75,x:p.x,y:p.y,anim:'idle',at:rnd(900),white:0,alpha:1,eff:{},shield:0,sc:o.boss?1.38:1}}
+function unit(id,side,slot,o){const s=stats(id,o.lv,o.star||1,o.team),m=o.mul||{hp:1,atk:1},p=spot(side,slot);return{id,f:FIGHTERS[id],side,slot,boss:o.boss,dir:side?-1:1,max:s.hp*m.hp,hp:s.hp*m.hp,atk:s.atk*m.atk,def:s.def,crit:s.crit,sk:o.sk||1,rage:side?20:Math.min(100,75+(s.rage||0)),leech:s.leech||0,x:p.x,y:p.y,anim:'idle',at:rnd(900),white:0,alpha:1,eff:{},shield:0,sc:o.boss?1.38:1}}
 const play=(u,a)=>{if(u.anim!==a||!ANIM[a].loop){u.anim=a;u.at=0}},live=s=>B.units.filter(u=>u.side===s&&u.hp>0),ended=()=>!live(0).length||!live(1).length;
 const mid=u=>u.y-46*u.sc;
 /* ----- 演出 ----- */
@@ -35,7 +35,7 @@ function heal(u,v){if(u.hp<=0)return;u.hp=Math.min(u.max,u.hp+v);say(u.x,mid(u)-
 function target(u){const e=live(1-u.side);if(!e.length)return null;const l=u.slot%3;return e.sort((a,b)=>(a.slot/3|0)-(b.slot/3|0)||Math.abs(a.slot%3-l)-Math.abs(b.slot%3-l)||a.slot-b.slot)[0]}
 function targets(u){const e=live(1-u.side),t=target(u);if(!t)return[];switch(u.f.sp.kind){case'one':return[t];case'lane':return e.filter(x=>x.slot%3===t.slot%3);case'front':return e.filter(x=>(x.slot/3|0)===(t.slot/3|0));default:return e}}
 async function normal(u){if(u.hp<=0||ended())return;const t=target(u);if(!t)return;const hx=u.x,hy=u.y;u.busy=1;u.z=1;sfx('whoosh');play(u,'run');fx('dust',u.x,u.y,'地',{ms:300});await tween(u,{x:t.x-u.dir*50*t.sc**.7,y:t.y+1},170);
- const kick=Math.random()<.5;play(u,kick?'kick':'punch');await wait(80);hit(u,t,.42);await wait(130);play(u,kick?'punch':'upper');await wait(90);hit(u,t,.62,{big:1});await wait(150);
+ const kick=Math.random()<.5;play(u,kick?'kick':'punch');await wait(80);hit(u,t,.42);await wait(130);play(u,kick?'punch':'upper');await wait(90);{const d=hit(u,t,.62,{big:1});if(u.leech&&d>0)heal(u,d*u.leech*2)}await wait(150);
  play(u,'back');u.rage=Math.min(100,u.rage+25);B.dirty=1;await tween(u,{x:hx,y:hy},180);u.z=0;u.busy=0;if(u.hp>0)play(u,'idle')}
 /* ----- 必殺技 ----- q:タイミング倍率 */
 async function special(u,q=1){const sp=u.f.sp,el=u.f.el,mul=sp.mul*(1+(u.sk-1)*.08)*q,hx=u.x,hy=u.y;u.rage=0;u.z=2;u.busy=1;B.dirty=1;
