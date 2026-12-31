@@ -36,6 +36,15 @@ function target(u){const e=live(1-u.side);if(!e.length)return null;const l=u.slo
 function targets(u){const e=live(1-u.side),t=target(u);if(!t)return[];switch(u.f.sp.kind){case'one':return[t];case'lane':return e.filter(x=>x.slot%3===t.slot%3);case'front':return e.filter(x=>(x.slot/3|0)===(t.slot/3|0));default:return e}}
 /* 技を1つ出して、当たる瞬間まで待つ */
 const ANG={upper:-1.2,rise:-1.2,hammer:1.2,axe:1.3,slash:.8,low:.2,round:-.35,fly:.1,back:-.3},HEAVY={straight:1,upper:1,hammer:1,tackle:1,lariat:1,round:1,fly:1,axe:1,spin:1,rise:1};
+/* ----- 締めの技 ----- 技名と動きは moves.js */
+const FIN={rush:[110,1.1],jump:[70,.8],shot:[120,1.1]},finMs=([,m,mv])=>FIN[m][0]+MV[mv].at/FIN[m][1]+(m==='shot'?110:0)+16;
+const shoot=(u,t,ms)=>{sfx('whoosh');fx('shot',u.x+u.dir*46,mid(u)-4,u.f.el,{ms,tx:t.x-u.dir*12,ty:mid(t)})};
+async function finisher(u,t,g,nm){const[name,m,mv,mk]=nm,[pre,sp]=FIN[m],d=u.dir,sc=u.sc,x0=u.x,at=MV[mv].at/sp;if(g)g.ms=g.t+finMs(nm);say(u.x,Math.max(66,u.y-138*u.sc),name,{col:EL[u.f.el][1],size:17,ms:620,vy:-.012});
+ if(m==='rush'){play(u,'power');await tween(u,{x:x0-d*40},pre);sfx('whoosh');u.ghost=at+120;tween(u,{x:x0+d*8,sc:sc*1.13},at*.85,k=>k*k)}
+ else if(m==='jump'){play(u,'power');await wait(pre);sfx('whoosh');u.ghost=at;u.hop=78;u.hopT=0;u.hopMs=at;tween(u,{x:x0+d*10,sc:sc*1.13},at*.6)}
+ else{play(u,'hop');u.hop=14;u.hopT=0;u.hopMs=pre;await tween(u,{x:x0-d*58},pre)}
+ await strike(u,mv,sp);if(m==='shot'){shoot(u,t,110);await wait(110)}
+ const L=m==='rush'&&['fly','spin','knee','back'].includes(mv)||mv==='rise',r=hit(u,t,.54,{big:1,...moveOpt(mv),pop:L?.3:0,rage:HURT});fx('mark',t.x,mid(t),u.f.el,{ms:430,r:41*t.sc**.5,m:mk,d});if(m==='jump')fx('crack',t.x,t.y+3,u.f.el,{ms:360,r:.8});if(m!=='shot')tween(u,{sc},140);return r}
 /* 殴る相手との間合い */
 const reach=u=>sheets.has(u.id)?84:54;
 async function strike(u,mv,sp=1){play(u,mv);u.rate=sp;await wait(MV[mv].at/sp)}
@@ -47,13 +56,13 @@ const MEO={PERFECT:{w:75,mul:.34,rage:12,col:'#ffe03a',se:'perfect'},GOOD:{w:155
 function meoRing(tg,ms){const g={tg,t:0,ms,j:''};g.p=new Promise(r=>g.done=j=>{if(g.over)return;g.over=1;g.j=j;B.meo=B.meo.filter(x=>x!==g);if(MEO[j]){B.meoN++;B.meoMax=Math.max(B.meoMax,B.meoN);if((S.tk.meo||0)<3){S.tk.meo=(S.tk.meo||0)+1;save()}}else B.meoN=0;g.n=B.meoN;r()});B.meo.push(g);return g}
 function tapMeo(){const g=B?.meo?.[0];if(!g||B.paused||B.ring||cam.stop>0&&g.t<g.ms-60)return false;const d=(g.t-g.ms)/meoRate(),a=Math.abs(d);if(d<-420)return false;g.done(a<=MEO.PERFECT.w?'PERFECT':a<=MEO.GOOD.w?'GOOD':'EARLY');if(g.j==='EARLY'){say(g.tg.x,mid(g.tg)-58,'はやい！',{col:'#b8a8c8',size:17,ms:500});sfx('no')}else sfx(MEO[g.j].se);return true}
 async function meoHit(u,t,g,set){await g.p;const m=MEO[g.j];if(!m)return 0;const up=1+Math.min(5,g.n-1)*.06;say(u.x,mid(u)-62,g.j+'!',{col:m.col,size:g.j==='PERFECT'?25:20,ms:700});if(g.n>1)say(W*.5,HZ*.5,`目押し ×${g.n}`,{col:'#ffd23c',size:22,ms:650});u.rage=Math.min(100,u.rage+m.rage);B.dirty=1;if(t.hp<=0)return 0;
- const mv=set[2+u.mi%2];await strike(u,mv,1.5);fx('ring',t.x,mid(t),u.f.el,{ms:320,r:70});return hit(u,t,m.mul*up,{big:1,...moveOpt(mv),rage:HURT})}
-async function normal(u){if(u.hp<=0||ended())return;const t=target(u);if(!t)return;const hx=u.x,hy=u.y,set=SET[u.f.mv];u.busy=1;u.z=1;sfx('whoosh');play(u,'run');u.ghost=170;fx('dust',u.x,u.y,'地',{ms:300});const a=set[u.mi%2],b=set[2+u.mi%2],a2=set[(u.mi+2)%2],
-  /* 最後の一撃が当たるまでの長さで、目押しの輪を出す */g=B.meoOn&&!u.side?meoRing(t,160+MV[a].at/1.25+MV[a2].at/1.35+MV[b].at/1.1+200):null;await tween(u,{x:t.x-u.dir*reach(u)*t.sc**.7,y:t.y+1},160);
+ const nm=NORMAL[u.id],mv=nm[1]==='shot'?nm[2]:set[2+u.mi%2];await strike(u,mv,1.5);if(nm[1]==='shot'){shoot(u,t,80);await wait(80)}fx('ring',t.x,mid(t),u.f.el,{ms:320,r:70});return hit(u,t,m.mul*up,{big:1,...moveOpt(mv),rage:HURT})}
+async function normal(u){if(u.hp<=0||ended())return;const t=target(u);if(!t)return;const hx=u.x,hy=u.y,set=SET[u.f.mv];u.busy=1;u.z=1;sfx('whoosh');play(u,'run');u.ghost=170;fx('dust',u.x,u.y,'地',{ms:300});const a=set[u.mi%2],nm=NORMAL[u.id],a2=set[(u.mi+2)%2],
+  /* 最後の一撃が当たるまでの長さで、目押しの輪を出す */g=B.meoOn&&!u.side?meoRing(t,160+MV[a].at/1.25+MV[a2].at/1.35+160+finMs(nm)+40):null;await tween(u,{x:t.x-u.dir*reach(u)*t.sc**.7,y:t.y+1},160);
  u.mi++;let ld=0;await strike(u,a,1.25);ld+=hit(u,t,.24,{...moveOpt(a),rage:HURT});await wait(80);
  await strike(u,a2,1.35);ld+=hit(u,t,.26,{...moveOpt(a2),rage:HURT});await wait(80);
- if(g)g.ms=g.t+MV[b].at/1.1+8;await strike(u,b,1.1);const L=['upper','rise','fly','axe','spin'].includes(b);ld+=hit(u,t,.54,{big:1,...moveOpt(b),pop:L?.3:0,rage:HURT});if(g)ld+=await meoHit(u,t,g,set);if(u.leech&&ld>0)heal(u,ld*u.leech);await wait(g?90:170);
- u.rate=1;play(u,'hop');u.rage=Math.min(100,u.rage+25);B.dirty=1;hopTo(u,hx,hy,200);await wait(200);u.z=0;u.busy=0;if(u.hp>0)play(u,'idle')}
+ ld+=await finisher(u,t,g,nm);if(g)ld+=await meoHit(u,t,g,set);if(u.leech&&ld>0)heal(u,ld*u.leech);await wait(g?90:170);
+ u.rate=1;play(u,'hop');u.rage=Math.min(100,u.rage+25);B.dirty=1;hopTo(u,hx,hy,200);await wait(200);u.ghost=0;u.z=0;u.busy=0;if(u.hp>0)play(u,'idle')}
 const hopTo=(u,x,y,ms,h=26)=>{tween(u,{x,y},ms,k=>k);const o={k:0};u.hop=h;u.hopT=0;u.hopMs=ms};
 
 /* ----- 必殺技 ----- q:タイミング倍率。動きの型は data.js の sty で決まる */
@@ -136,6 +145,7 @@ function txt(c,s,x,y,size,col,o={}){c.save();c.translate(x,y);c.transform(1,0,o.
 function drawFx(c,f){const k=f.t/f.ms,[a,b]=EL[f.el],R=seeded(f.seed+1+(f.t/50|0)),q=1-k;c.save();c.translate(f.x,f.y);c.globalAlpha=Math.min(1,q*1.8);
  switch(f.k){
  case'spark':{c.globalCompositeOperation='lighter';const n=8;for(let j=0;j<2;j++){c.fillStyle=j?'#fff':a;c.beginPath();for(let i=0;i<n*2;i++){const r=(i%2?.28:1)*f.r*(.5+k*.7)*(j?.55:1),t=i/n/2*TAU+f.seed;c.lineTo(Math.cos(t)*r,Math.sin(t)*r)}c.fill()}break}
+ case'mark':drawMark(c,f,k,a,b);break;
  case'ring':c.strokeStyle=b;c.lineWidth=12*q+1;c.beginPath();c.ellipse(0,0,f.r*(.2+k*.8),f.r*(.2+k*.8)*.55,0,0,TAU);c.stroke();c.strokeStyle=a;c.lineWidth=5*q;c.beginPath();c.ellipse(0,0,f.r*k,f.r*k*.55,0,0,TAU);c.stroke();break;
  case'pillar':{c.globalCompositeOperation='lighter';const w=f.w*Math.sin(Math.min(1,k*1.4+.15)*Math.PI*.8);for(const[m,col]of[[1,a],[.62,mix(a,b,.6)],[.3,'#ffffff']]){c.fillStyle=col+(m===1?'99':'cc');c.beginPath();c.moveTo(-w*m,4);for(let y=0;y>-190;y-=18)c.lineTo(-w*m*(1-(-y/260))*(.75+R()*.5),y);c.lineTo(0,-215);for(let y=-190;y<=0;y+=18)c.lineTo(w*m*(1-(-y/260))*(.75+R()*.5),y);c.lineTo(w*m,4);c.fill()}c.fillStyle=a+'77';c.beginPath();c.ellipse(0,2,w*1.5,w*.4,0,0,TAU);c.fill();break}
  case'ice':for(let i=0;i<7;i++){const r=seeded(f.seed+i*37+1),x=(i-3)*13*f.r,h=(30+r()*62)*f.r*Math.min(1,k*5),l=(i-3)*5;c.fillStyle=mix(a,b,r());c.beginPath();c.moveTo(x-9*f.r,3);c.lineTo(x+l,-h);c.lineTo(x+9*f.r,3);c.fill();c.fillStyle='#ffffffcc';c.beginPath();c.moveTo(x-9*f.r,3);c.lineTo(x+l,-h);c.lineTo(x-2,3);c.fill()}break;
