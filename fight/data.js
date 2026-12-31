@@ -1,0 +1,60 @@
+/* ===== 轟拳ストリート データ ===== 格闘家・ステージ・縁。数字の調整はここだけで済むようにしてある */
+const EL={火:['#ff5a1f','#ffd23c'],氷:['#3fbcff','#e6fbff'],雷:['#ffd91f','#c78bff'],風:['#35d97c','#e4ffd0'],闇:['#8a3bff','#ff5fd6'],光:['#ffc93c','#fffbe0'],地:['#c98a4b','#ffe0a8']};
+const TYPE={攻:{hp:9000,atk:1500,def:700,col:'#ff4a3d'},防:{hp:13500,atk:1120,def:1150,col:'#ffb21f'},技:{hp:10000,atk:1320,def:830,col:'#3f9bff'}};
+const BEAT={攻:'技',技:'防',防:'攻'}; // 攻→技→防→攻 に強い
+const RAR={SR:{mul:1,col:'#b25cff',rate:80},SSR:{mul:1.18,col:'#ffb52e',rate:16},UR:{mul:1.4,col:'#ff4f6d',rate:4}};
+/* hair=[形,色] top=[形,色,差し色] sp.kind: one=1体 lane=縦1列 front=前列 all=全体 rand=ランダム連打 heal=味方回復 */
+const FIGHTERS={
+ ren:{name:'緋堂レン',type:'攻',el:'火',rar:'SR',sex:'m',hair:['spiky','#d3322a'],eye:'#ff8a1f',skin:'#f6c9a0',top:['jacket','#26233a','#f4f0ea'],pants:'#2f3352',band:'#ffd23c',bulk:1,text:'火花町の道場をつぶした組織を追う、熱血の拳士。',say:'拳で語ろうぜ！',sp:{name:'紅蓮昇破',kind:'one',mul:3.9,hits:7,burn:2,note:'敵1体に大ダメージ。2ターン炎上させる'}},
+ yuki:{name:'氷室ユキ',type:'技',el:'氷',rar:'SR',sex:'f',hair:['long','#6cc7f2'],eye:'#2f8fe0',skin:'#fbe0d2',top:['suit','#6a2a5c','#cfe9ff'],pants:'#4e2148',bulk:.84,text:'感情を凍らせた元エージェント。甘いものだけは別。',say:'……動くと、凍るよ',sp:{name:'白夜氷華',kind:'all',mul:1.35,hits:5,stun:.3,note:'敵全体を攻撃。30%で1ターン凍結'}},
+ gonzo:{name:'岩倉ゴンゾウ',type:'防',el:'地',rar:'SR',sex:'m',hair:['beard','#5a3a26'],eye:'#5a3a26',skin:'#d99a68',top:['tank','#e8862a','#ffffff'],pants:'#4a4f38',bulk:1.38,text:'元・力士の定食屋。店を守るためなら岩も投げる。',say:'腹が減ったら勝てんぞ！',sp:{name:'大山崩し',kind:'front',mul:1.7,hits:4,shield:.12,note:'敵の前列を攻撃し、味方全員にシールド'}},
+ raika:{name:'鳴神ライカ',type:'攻',el:'雷',rar:'SR',sex:'f',hair:['twin','#ffd64a'],eye:'#8a4bff',skin:'#fbd9be',top:['jacket','#7a3bd6','#fff2a8'],pants:'#2b2350',bulk:.85,text:'配信で人気の蹴り技使い。電撃より口が速い。',say:'バズらせてあげる！',sp:{name:'雷華連脚',kind:'rand',mul:4.4,hits:10,note:'ランダムな敵に10連続の電撃蹴り'}},
+ hayate:{name:'風間ハヤテ',type:'技',el:'風',rar:'SR',sex:'m',hair:['pony','#2f7a56'],eye:'#28b06a',skin:'#f2c7a2',top:['gi','#22443c','#d8ffe0'],pants:'#1c2f33',scarf:'#ff5a4a',bulk:.94,text:'忍びの里を飛び出した若者。風を読んで先手を取る。',say:'風が来る。行くぞ',sp:{name:'疾風十文字',kind:'lane',mul:2.7,hits:6,defdn:2,note:'敵の縦1列を貫き、2ターン防御を下げる'}},
+ mei:{name:'白蓮メイ',type:'防',el:'光',rar:'SR',sex:'f',hair:['buns','#ff8fb8'],eye:'#e0427c',skin:'#fde0d0',top:['china','#f4f1ff','#e23c5a'],pants:'#e23c5a',bulk:.82,text:'薬膳茶屋の看板娘。癒やしの気功は折り紙つき。',say:'はい、深呼吸して〜',sp:{name:'蓮華気功',kind:'heal',mul:2.6,hits:1,note:'味方全員のHPを回復し、怒りも少し増やす'}},
+ max:{name:'マックス・ボルト',type:'攻',el:'雷',rar:'SSR',sex:'m',hair:['mohawk','#ffe03a'],eye:'#3a7bff',skin:'#a86a44',top:['tank','#1f4fd6','#ffe03a'],pants:'#ffe03a',glove:'#e23c3c',bulk:1.22,text:'一発で停電を起こす、陽気なヘビー級王者。',say:'ビリッと来ただろ？',sp:{name:'サンダーハンマー',kind:'one',mul:5.2,hits:4,stun:.6,note:'敵1体に特大ダメージ。60%で気絶'}},
+ rosa:{name:'ロザリンド',type:'技',el:'風',rar:'SSR',sex:'f',hair:['wavy','#8d46c9'],eye:'#22b88a',skin:'#d9a07a',top:['suit','#0f8a6c','#ffd98a'],pants:'#0c5f54',bulk:.88,text:'踊りで敵を惑わせる旅の舞姫。負けた相手は必ずファンになる。',say:'一曲、お相手して？',sp:{name:'翠嵐の円舞',kind:'all',mul:1.55,hits:6,defdn:2,note:'敵全体を攻撃し、2ターン防御を下げる'}},
+ balga:{name:'マスク・ド・バルガ',type:'防',el:'火',rar:'SSR',sex:'m',hair:['mask','#c8202c'],eye:'#ffffff',skin:'#cf9468',top:['bare','#cf9468','#ffd23c'],pants:'#c8202c',bulk:1.42,text:'正体不明の覆面レスラー。子どもには絶対に負けない。',say:'リングは燃えているか！',sp:{name:'火山落とし',kind:'front',mul:2.1,hits:3,shield:.18,burn:2,note:'敵の前列を炎上させ、味方全員にシールド'}},
+ sayo:{name:'月島サヨ',type:'技',el:'闇',rar:'SSR',sex:'f',hair:['hime','#2a2140'],eye:'#d02a6a',skin:'#fbe6de',top:['kimono','#a3183f','#f7dba0'],pants:'#3a1a4a',bulk:.84,text:'月夜だけ開く古道具屋の主。影を糸のようにあやつる。',say:'影を、踏みましたね',sp:{name:'影縫い月',kind:'rand',mul:4.8,hits:8,drain:35,note:'ランダムな敵に8連撃。当たるたび怒りを奪う'}},
+ jin:{name:'黒崎ジン',type:'攻',el:'闇',rar:'UR',sex:'m',hair:['silver','#d8d6ea'],eye:'#ff2e63',skin:'#eec5ad',top:['coat','#1b1830','#8a2be2'],pants:'#18152a',bulk:1.02,text:'かつて組織にいた最強の男。レンの兄弟子でもある。',say:'覚悟はできたか',sp:{name:'冥府爆砕',kind:'one',mul:6.6,hits:9,leech:.35,note:'敵1体に極大ダメージ。与えた35%を吸収'}},
+ kai:{name:'獅子堂カイ',type:'攻',el:'光',rar:'UR',sex:'m',hair:['mane','#ff9a2e'],eye:'#ffb400',skin:'#e0a070',top:['bare','#e0a070','#ffffff'],pants:'#ece6f5',bulk:1.2,text:'獅子の気を宿す流浪の拳聖。よく寝て、よく笑う。',say:'でっけえのを見せてやる！',sp:{name:'天獅子咆哮',kind:'all',mul:2.35,hits:8,atkup:2,note:'敵全体に大ダメージ。味方の攻撃を2ターン上げる'}},
+ zeon:{name:'冥皇ゼオン',type:'防',el:'闇',rar:'UR',sex:'m',hair:['long','#b9335e'],eye:'#ffe03a',skin:'#d8b4b8',top:['coat','#3a0f4a','#ffcf3a'],pants:'#240a34',bulk:1.2,text:'組織「黒陽」の頂点。日食の夜に力を解き放つ。',say:'ひざまずけ、拳士ども',sp:{name:'黒陽終焉波',kind:'all',mul:1.9,hits:7,stun:.25,shield:.12,note:'敵全体を攻撃、25%で気絶。味方にシールド'}},
+ /* 敵だけの顔ぶれ */
+ thug:{name:'路地のゴロツキ',mob:1,type:'攻',el:'地',sex:'m',hair:['shades','#3a2a2a'],eye:'#222',skin:'#e0a880',top:['tank','#e8e8f0','#2a3a6a'],pants:'#2f4a7a',bulk:1.2,say:'ここは通さねえ！',sp:{name:'やけくそ乱打',kind:'one',mul:2.2,hits:4}},
+ shade:{name:'影の忍',mob:1,type:'技',el:'闇',sex:'m',hair:['hood','#3a3658'],eye:'#ff4a6a',skin:'#d8b090',top:['gi','#3a3658','#8a7bd0'],pants:'#2a2744',bulk:.92,say:'……',sp:{name:'影手裏剣',kind:'rand',mul:2.4,hits:5}},
+ guard:{name:'黒陽の番兵',mob:1,type:'防',el:'雷',sex:'m',hair:['helm','#8a94b0'],eye:'#5affea',skin:'#8a94b0',top:['suit','#5a6484','#ffcf3a'],pants:'#3a4260',bulk:1.3,say:'排除スル',sp:{name:'電磁プレス',kind:'front',mul:1.4,hits:3}},
+ dolga:{name:'豪腕のドルガ',mob:1,type:'防',el:'地',sex:'m',hair:['beard','#9a9aa8'],eye:'#ff3a2a',skin:'#b87850',top:['jacket','#5a1a1a','#d8a03a'],pants:'#2a2026',bulk:1.5,text:'火花町をしきる用心棒。鉄骨を素手で曲げる。',say:'小僧ども、まとめて来い',sp:{name:'鉄骨砕き',kind:'front',mul:1.7,hits:3,stun:.2}},
+ weiss:{name:'氷帝ヴァイス',mob:1,type:'技',el:'氷',sex:'m',hair:['silver','#a8e4ff'],eye:'#1f6bff',skin:'#e8e4f4',top:['coat','#e8f2ff','#2f6bd6'],pants:'#24408a',bulk:1.05,text:'黒陽の幹部。湾岸倉庫を氷の城に変えた。',say:'静かに眠るといい',sp:{name:'絶対零度',kind:'all',mul:1.1,hits:5,stun:.15}}
+};
+for(const k in FIGHTERS)FIGHTERS[k].id=k;
+const PLAYABLE=Object.keys(FIGHTERS).filter(k=>!FIGHTERS[k].mob);
+/* 縁：2人がチームにいると、2人とも強くなる */
+const BONDS=[{n:'炎と氷の約束',a:'ren',b:'yuki',s:'atk',v:.12},{n:'風神雷神',a:'raika',b:'hayate',s:'atk',v:.12},{n:'鉄壁の大男',a:'gonzo',b:'balga',s:'def',v:.25},{n:'月下の因縁',a:'sayo',b:'jin',s:'crit',v:.15},{n:'拳聖と王者',a:'kai',b:'max',s:'atk',v:.15},{n:'花と舞',a:'mei',b:'rosa',s:'hp',v:.18},{n:'兄弟弟子',a:'ren',b:'jin',s:'hp',v:.12},{n:'光と闇',a:'kai',b:'zeon',s:'def',v:.25}];
+const STATJP={atk:'攻撃',def:'防御',hp:'HP',crit:'会心率'};
+/* waves: 'キャラ@場所' 場所0-2=前列 3-5=後列。!はボス */
+const CHAPTERS=[
+ {name:'火花町の夕焼け',bg:'town',st:[
+  ['路地裏の洗礼',1,['thug@0 thug@2','thug@1 thug@3','thug@0 thug@1 thug@2'],'道場の帰り道、ゴロツキが道をふさぐ。'],
+  ['さびれた商店街',2,['thug@1 shade@4','thug@0 thug@2 shade@4','thug@1 shade@3 shade@5'],'シャッターの影に、忍びの気配。'],
+  ['定食屋を守れ',4,['thug@0 thug@1 thug@2','shade@0 shade@2 thug@4','!gonzo@1 thug@0 thug@2'],'店主は、敵とまちがえて襲ってきた。'],
+  ['ネオン横丁',5,['shade@0 shade@1 shade@2','thug@0 thug@2 shade@3 shade@5','thug@0 thug@1 thug@2 shade@4'],'黒い太陽の印。組織の名は「黒陽」。'],
+  ['嵐の配信者',7,['thug@0 shade@1 thug@2','shade@0 shade@2 shade@4','!raika@1 shade@3 shade@5'],'「企画です！」と言われても、蹴りは本物。'],
+  ['豪腕のドルガ',9,['thug@0 thug@1 thug@2 shade@4','shade@0 shade@1 shade@2 shade@4','!dolga@1 thug@0 thug@2'],'町をしきる大男が、ついに腰を上げた。']]},
+ {name:'氷の湾岸倉庫',bg:'bay',st:[
+  ['凍った桟橋',11,['guard@1 shade@4','guard@0 guard@2 shade@4','guard@1 shade@0 shade@2 shade@4'],'夏なのに、海が凍っている。'],
+  ['コンテナ迷路',13,['shade@0 shade@1 shade@2','guard@0 guard@2 shade@3 shade@5','guard@0 guard@1 guard@2'],'番兵の足音が、鉄の壁にひびく。'],
+  ['舞姫の試し',15,['guard@1 thug@0 thug@2','shade@0 shade@1 shade@2 shade@4','!rosa@4 guard@0 guard@2'],'通りたければ、一曲踊っていけという。'],
+  ['警報',17,['guard@0 guard@1 guard@2','guard@0 guard@2 shade@3 shade@4 shade@5','guard@0 guard@1 guard@2 shade@4'],'侵入に気づかれた。もう止まれない。'],
+  ['停電の王者',19,['guard@0 guard@2 thug@1','guard@1 shade@3 shade@4 shade@5','!max@1 guard@0 guard@2'],'雇われた王者は、強い相手を待っていた。'],
+  ['氷帝ヴァイス',22,['guard@0 guard@1 guard@2 shade@4','shade@0 shade@1 shade@2 guard@4','!weiss@4 guard@0 guard@1 guard@2'],'倉庫の奥、玉座だけが白く光る。']]},
+ {name:'日食の黒陽殿',bg:'temple',st:[
+  ['黒い石段',24,['shade@0 guard@1 shade@2','guard@0 guard@2 shade@4','guard@0 guard@1 guard@2 shade@3 shade@5'],'千段の石段。空が欠けはじめる。'],
+  ['覆面の門番',26,['guard@0 guard@1 guard@2','thug@0 thug@1 thug@2 shade@4','!balga@1 guard@3 guard@5'],'子どもを人質に取られた男が、門に立つ。'],
+  ['影の回廊',28,['shade@0 shade@1 shade@2 shade@4','shade@0 shade@2 guard@1 shade@3 shade@5','!sayo@4 shade@0 shade@1 shade@2'],'自分の影が、一つ多い。'],
+  ['兄弟子',31,['guard@0 guard@1 guard@2 shade@4','shade@0 shade@1 shade@2 shade@3 shade@5','!jin@1 shade@3 shade@5'],'「帰れ、レン」。ジンは拳を下ろさない。'],
+  ['砕けた大広間',34,['guard@0 guard@1 guard@2 guard@4','dolga@1 thug@0 thug@2','weiss@4 dolga@1 guard@0 guard@2'],'倒したはずの幹部たちが、再び立ちはだかる。'],
+  ['冥皇ゼオン',37,['guard@0 guard@1 guard@2 shade@3 shade@5','dolga@1 weiss@4','!zeon@1 shade@0 shade@2 guard@4'],'日食が満ちた。町の夜明けは、この拳にかかっている。']]}];
+const STAGES=CHAPTERS.flatMap((c,i)=>c.st.map((s,j)=>({ch:i,no:j,id:i*6+j,name:s[0],lv:s[1],waves:s[2],text:s[3],bg:c.bg,boss:s[2][2].includes('!')})));
+const MISSIONS=[
+ ['win','クエストに勝つ',[1,5,15,30,60],i=>({gem:150+i*50})],['sp','必殺技を決める',[5,30,100,250],i=>({gem:150,scroll:3+i*2})],
+ ['perfect','PERFECTを出す',[1,10,40,100],i=>({gem:200+i*50})],['up','格闘家を強化する',[3,20,60,150],i=>({coin:5000*(i+1)**2})],
+ ['pull','格闘家をスカウト',[10,30,60,120],i=>({gem:300})],['star','クエストの★を集める',[6,18,36,54],i=>({gem:300+i*200})],['tower','百人塔をのぼる',[5,15,30,60],i=>({gem:300,scroll:5})]];

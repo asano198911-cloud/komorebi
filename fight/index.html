@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>轟拳ストリート</title>
+<meta name="claude:search" content="ドット絵の格闘家6人でチームを組み、3ウェーブのバトルに挑む日本語の格闘RPG。必殺技は縮む輪に合わせてタップし、クエスト、育成、スカウト、百人塔で遊ぶ。ネオン街と夕焼けの派手な2D格闘ゲーム風。チームバトル、ガチャ育成、アーケード、fighting RPG。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+1p:wght@500;800;900&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="轟拳ストリート"><meta name="theme-color" content="#150a3c">
+</head><body>
+<canvas id="cv" aria-hidden="true"></canvas>
+<div id="app">
+ <header id="top"><button id="me" aria-label="プレイヤー情報"></button><div class="cur"><i class="ico coin"></i><b id="tCoin"></b></div><div class="cur"><i class="ico gem"></i><b id="tGem"></b></div><div class="cur"><i class="ico sta"></i><b id="tSta"></b></div><button id="gear" aria-label="設定">設定</button></header>
+ <main id="home"><h1>轟拳<span>ストリート</span></h1><p id="hint" role="status"></p><nav id="nav"></nav><button id="fight">ファイト</button></main>
+ <main id="page" hidden><div id="ptop"><h2 id="ptitle"></h2><button id="pback">もどる</button></div><div id="pbody"></div></main>
+ <main id="war" hidden><div id="wtop"><div class="side"><b id="nL"></b><div class="bar"><i id="hL"></i></div></div><div id="clock"></div><div class="side r"><b id="nR"></b><div class="bar"><i id="hR"></i></div></div></div>
+  <div id="wctl"><span id="wv"></span><button id="bAuto">オート</button><button id="bSpd"></button><button id="bPause">ポーズ</button></div>
+  <button id="bGo" hidden>通常攻撃へ</button><div id="cards"></div><div id="boss" hidden></div></main>
+</div>
+<div id="veil" hidden><section id="card" role="dialog" aria-modal="true" aria-labelledby="ct"><h2 id="ct"></h2><button id="cx" aria-label="とじる">×</button><div id="cb"></div></section></div>
+<script src="data.js"></script><script src="art.js"></script><script src="sound.js"></script><script src="battle.js"></script><script src="game.js"></script>
+</body></html>
