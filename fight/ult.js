@@ -15,8 +15,20 @@ const PLAY={
  gatto:'x x j.tackle !tackle+quake',tsubaki:'back spin back rise rain !spin+swl',gantz:'straight far chg cast:shot !beam+quake',ouka:'jab straight jab hook jab straight chg !straight+swl',kagerou:'bk knee fr slash bk axe up fan !dn+orb',
  isolde:'far back:gey back:ring back !gey+ring',hachi:'j.hammer quake !j.hammer+ring',amina:'spin palm swl spin !swl+fan',viktor:'palm chg !hammer+orb',amane:'up ring !rain',
  bakuen:'hammer hook quake gey chg !quake+rain',nocturna:'far fan bk back fr slash swl rain bk back !orb+fan',ryuga:'slash rise up ring !dn+gey',shizuku:'x bk knee x fr knee up fly !x+ring',hakuun:'far palm:orb swl ring up !palm:beam+swl'};
+/* ----- 専用の8コマで演じる ----- ため → 踏みこみ → 一撃目と二撃目の連打 → 溜め直し → 決め → 頂点 → 着地 */
+async function performX(u,sp,ts,blow,aim){const el=u.f.el,d=u.dir,cx=ts.reduce((s,t)=>s+t.x,0)/ts.length,cy=ts.reduce((s,t)=>s+t.y,0)/ts.length,sc=ts.length===1?ts[0].sc:1,n=sp.hits-1,tip=(x,y)=>[u.x+d*x*u.sc,u.y-u.lift-y*u.sc];
+ const flame=(x,y,r,ms)=>{const[X,Y]=tip(x,y);fx('mark',X,Y,el,{ms,r,m:NORMAL[u.id][3],d})};
+ play(u,'xcharge');fx('aura',u.x,u.y,el,{ms:460,u});fx('charge',...tip(-14,44),el,{ms:380});await wait(400);
+ play(u,'xstep');sfx('whoosh');u.ghost=240;fx('dust',u.x,u.y,'地',{ms:300});await tween(u,{x:Math.max(26,Math.min(W-26,cx-d*(reach(u)-2)*sc**.6)),y:cy+1},150,x=>x*x);
+ for(let i=0;i<n;i++){const a=i%2?'xhitB':'xhitA',v=i<2?1.05:1.55;u.ghost=110;await strike(u,a,v);blow(i%2?'hook':'straight',0);if(i<2)await wait(60);u.x+=d*2.4;await wait(34)}
+ await wait(70);play(u,'xwind');cam.stop=60;fx('charge',...tip(24,10),el,{ms:300});fx('aura',u.x,u.y,el,{ms:420,u});await wait(320);
+ sfx('whoosh');u.ghost=620;u.front=1;await strike(u,'xrise',1);u.vz=.36;u.lift=1;for(const t of ts)fx('pillar',t.x,t.y,el,{ms:760,w:54});blow('upper',1);fx('crack',u.x+d*30,u.y+3,el,{ms:620,r:1.3});
+ for(let i=0;i<4;i++){await wait(75);flame(74,108,17+i*2,340)}
+ play(u,'xtop');for(let i=0;i<3;i++){await wait(75);flame(70,112,22,340)}
+ for(let i=0;i<60&&u.lift>4;i++)await wait(16);
+ u.lift=0;u.vz=0;play(u,'xland');sfx('heavy');fx('dust',u.x+d*40,u.y,'地',{ms:360});shake(6);await wait(430);u.front=0;u.face=0}
 /* 1人ぶんを演じる。blow(型,最後か) がダメージ */
-async function perform(u,sp,ts,blow,aim){const el=u.f.el,mk=NORMAL[u.id][3],rand=sp.kind==='rand',toks=PLAY[u.id].split(' '),MOVE=/^(far|up|bk|fr|chg)$/,hits=toks.filter(t=>!MOVE.test(t)&&t[0]!=='!').length,n=Math.max(0,sp.hits-1);
+async function perform(u,sp,ts,blow,aim){if(sheets.get(u.id)?.x&&sp.kind!=='heal')return performX(u,sp,ts,blow,aim);const el=u.f.el,mk=NORMAL[u.id][3],rand=sp.kind==='rand',toks=PLAY[u.id].split(' '),MOVE=/^(far|up|bk|fr|chg)$/,hits=toks.filter(t=>!MOVE.test(t)&&t[0]!=='!').length,n=Math.max(0,sp.hits-1);
  const cx=ts.reduce((s,t)=>s+t.x,0)/ts.length,cy=ts.reduce((s,t)=>s+t.y,0)/ts.length,heal=sp.kind==='heal',C=x=>Math.max(26,Math.min(W-26,x));let sd=u.dir,near=0,hi=0,foe=null;
  const pickFoe=()=>{if(rand)foe=aim();return foe||{x:cx,y:cy,sc:ts.length===1?ts[0].sc:1}},spot2=f=>({x:C(f.x-sd*(reach(u)+4)*f.sc**.6),y:f.y+1}),turn=()=>u.face=sd===u.dir?0:sd;
  const come=async()=>{const f=pickFoe();if(near&&!rand)return;turn();sfx('whoosh');play(u,'run');const p=spot2(f);await tween(u,p,Math.min(150,40+Math.abs(p.x-u.x)*.35));near=1};

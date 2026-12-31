@@ -13,3 +13,4 @@ iPhoneでは、Safariで開いて「共有」→「ホーム画面に追加」�
 描いてもらった立ち絵は、`python3 -I fight/tools/pics.py <画像のフォルダ>` でゲーム用に変換して取りこみます。絵を作るための指示文は `fight/キャラ画像の指示文.md` にあります。
 - 戦闘の8ポーズの絵を差しかえるとき：`python3 -I fight/tools/sheets.py <画像のフォルダ>`（`<id>_sprites.png`、横4×縦2。動きの付け方は `fight/motion.js`）
 - 技の動き：通常攻撃の締めは `fight/moves.js`、必殺技の演じ方（1人1行の台本）と闘志・専用武器は `fight/ult.js`、炎や氷などのエフェクトは `fight/vfx.js`
+- 必殺技だけの8コマの絵：`python3 -I fight/tools/special.py <画像のフォルダ>`（`<id>_special.png`。指示文は `fight/必殺技の指示文.md`。絵があるキャラだけ専用の動きになる）
