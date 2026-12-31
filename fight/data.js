@@ -26,6 +26,9 @@ const FIGHTERS={
  weiss:{sty:'cast',mv:'reaper',win:'c',tall:1,pose:'cool',fur:'#d6ecff',st:'cool',name:'氷帝ヴァイス',mob:1,type:'技',el:'氷',sex:'m',hair:['swept','#a8e4ff'],eye:'#1f6bff',skin:'#e8e4f4',top:['coat','#e8f2ff','#2f6bd6'],pants:'#24408a',bulk:1.05,text:'黒陽の幹部。湾岸倉庫を氷の城に変えた。',say:'静かに眠るといい',sp:{name:'絶対零度',kind:'all',mul:1.1,hits:5,stun:.15}}
 };
 for(const k in FIGHTERS)FIGHTERS[k].id=k;
+/* 外部で描いた立ち絵を使うキャラ。img/<id>.png を置いて、ここに id を足すだけで切り替わる。
+   例：const PICS={ren:1}　顔アイコンの切り抜きがずれるときは ren:[中心x,中心y,幅]（画像に対する0〜1） */
+const PICS={};
 const PLAYABLE=Object.keys(FIGHTERS).filter(k=>!FIGHTERS[k].mob);
 /* 縁：2人がチームにいると、2人とも強くなる */
 const BONDS=[{n:'炎と氷の約束',a:'ren',b:'yuki',s:'atk',v:.12},{n:'風神雷神',a:'raika',b:'hayate',s:'atk',v:.12},{n:'鉄壁の大男',a:'gonzo',b:'balga',s:'def',v:.25},{n:'月下の因縁',a:'sayo',b:'jin',s:'crit',v:.15},{n:'拳聖と王者',a:'kai',b:'max',s:'atk',v:.15},{n:'花と舞',a:'mei',b:'rosa',s:'hp',v:.18},{n:'兄弟弟子',a:'ren',b:'jin',s:'hp',v:.12},{n:'光と闇',a:'kai',b:'zeon',s:'def',v:.25}];
