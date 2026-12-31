@@ -16,6 +16,8 @@ FACE = dict(
     ryuji=(.54,.18,.34), shion=(.55,.17,.34), touma=(.54,.18,.34), tsubaki=(.52,.2,.38), amane=(.55,.18,.34),
     amina=(.53,.2,.36), bakuen=(.55,.18,.38), dolga=(.53,.18,.34), hachi=(.51,.19,.38), hakuun=(.52,.2,.36),
     nocturna=(.52,.18,.36), ryuga=(.49,.17,.38), shizuku=(.55,.23,.36), viktor=(.54,.16,.32), weiss=(.55,.16,.32))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from sheets import CLONE, recolor
 root = pathlib.Path(__file__).resolve().parent.parent
 out = root / 'img'; out.mkdir(exist_ok=True)
 data = (root / 'data.js').read_text(); roster = (root / 'roster.js').read_text()
@@ -23,13 +25,17 @@ known = {m for m in re.findall(r'^ (\w+):\{', data + '\n' + roster, re.M)}
 def conv(p):
     i = p.stem
     if i not in known: return f'該当するキャラなし: {p.name}'
-    im = Image.open(p).convert('RGBA'); w, h = im.size
+    im = Image.open(p).convert('RGBA'); save(i, i, im)
+    for c, src in CLONE.items():
+        if src == i: save(c, i, recolor(im, c))
+def save(i, src, im):
+    w, h = im.size
     big = im.copy(); big.thumbnail((900, 900), Image.LANCZOS); big.save(out / f'{i}.webp', quality=84, method=4)
-    x, y, s = FACE.get(i, (.54, .19, .36)); s *= w; l, t = min(max(0, x*w - s/2), w - s), max(0, y*h - s/2)
+    x, y, s = FACE.get(src, (.54, .19, .36)); s *= w; l, t = min(max(0, x*w - s/2), w - s), max(0, y*h - s/2)
     im.crop(tuple(map(round, (l, t, l+s, t+s)))).resize((200, 200), Image.LANCZOS).save(out / f'f_{i}.webp', quality=88, method=4)
 with ThreadPoolExecutor(4) as ex:
     for m in ex.map(conv, sorted(q for d in sys.argv[1:] for q in pathlib.Path(d).rglob('*.png'))):
         if m: print(m)
-ids = sorted(p.stem for p in out.glob('*.webp') if not p.stem.startswith('f_'))
+ids = sorted(p.stem for p in out.glob('*.webp') if p.stem[:2] not in ('f_', 's_'))
 data = re.sub(r'const PICS=.*?;', 'const PICS=[' + ','.join(f"'{i}'" for i in ids) + '];', data, count=1, flags=0) if 'const PICS=' in data else data
 (root / 'data.js').write_text(data); print(len(ids), '人分')

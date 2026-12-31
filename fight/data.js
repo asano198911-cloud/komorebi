@@ -27,7 +27,7 @@ const FIGHTERS={
 };
 Object.assign(FIGHTERS,MORE);for(const k in FIGHTERS)FIGHTERS[k].id=k;
 /* 描いてもらった立ち絵を使うキャラ。tools/pics.py が書きかえる（img/<id>.webp と顔の img/f_<id>.webp） */
-const PICS=['ako','amane','amina','bakuen','balga','dolga','elsa','gantz','gatto','genji','gonzo','gorota','hachi','hakuun','hayate','isolde','jin','kagerou','kai','kanta','karin','kofi','konatsu','marin','max','mei','nina','nocturna','ouka','pico','raika','ren','rio','rosa','ruri','ryuga','ryuji','sayo','shion','shizuku','shun','sumire','taiga','tetsu','touma','tsubaki','viktor','weiss','yuki','zeon'];
+const PICS=['ako','amane','amina','bakuen','balga','dolga','elsa','gantz','gatto','genji','gonzo','gorota','guard','hachi','hakuun','hayate','isolde','jin','kagerou','kai','kanta','karin','kofi','konatsu','marin','max','mei','nina','nocturna','ouka','pico','raika','ren','rio','rosa','ruri','ryuga','ryuji','sayo','shade','shion','shizuku','shun','sumire','taiga','tetsu','thug','touma','tsubaki','viktor','weiss','yuki','zeon'];
 const PLAYABLE=Object.keys(FIGHTERS).filter(k=>!FIGHTERS[k].mob);
 /* 縁：2人がチームにいると、2人とも強くなる */
 const BONDS=[{n:'炎と氷の約束',a:'ren',b:'yuki',s:'atk',v:.12},{n:'風神雷神',a:'raika',b:'hayate',s:'atk',v:.12},{n:'鉄壁の大男',a:'gonzo',b:'balga',s:'def',v:.25},{n:'月下の因縁',a:'sayo',b:'jin',s:'crit',v:.15},{n:'拳聖と王者',a:'kai',b:'max',s:'atk',v:.15},{n:'花と舞',a:'mei',b:'rosa',s:'hp',v:.18},{n:'兄弟弟子',a:'ren',b:'jin',s:'hp',v:.12},{n:'光と闇',a:'kai',b:'zeon',s:'def',v:.25}];

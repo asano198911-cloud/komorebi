@@ -1,0 +1,56 @@
+/* ===== 描いてもらった8ポーズの絵を、戦闘用に動かす =====
+ art.js の動き（ANIM）と同じ時間割りを使い、ポーズ名ごとに「どの絵を、どう傾けて、どこへ動かすか」を決める。
+ c=絵の番号 0構え 1走る 2振りかぶり 3パンチ 4キック 5両手 6のけぞり 7こぶしを上げる
+ dx=前へ up=上へ rot=前への傾き(度) sx,sy=伸び縮み sh=上半身のしなり sq=ひざの沈み fl=-1で背中を向ける mid=1で体の中心を軸に回す */
+const Q=(c,dx=0,up=0,rot=0,o={})=>({c,dx,up,rot,sx:1,sy:1,sh:0,sq:0,fl:1,mid:0,...o});
+const APOSE={
+ a:Q(0),b:Q(0,0,0,0,{sq:3,sh:1.5}),bx1:Q(0,0,2),bx2:Q(0,3,0,1,{sq:5,sh:3}),wr1:Q(0,0,0,2,{sq:2}),wr2:Q(0,2,0,4,{sq:6,sh:2}),co1:Q(0,0,0,-1,{sh:-1}),co2:Q(0,0,0,0,{sq:2.4,sh:1.5}),nj1:Q(0,0,0,4,{sq:4,sh:3}),nj2:Q(0,2,0,6,{sq:7,sh:5}),dn1:Q(0,-3,1,-2,{sh:-4}),dn2:Q(0,3,0,1,{sq:4,sh:5}),el1:Q(0,0,3,0,{sh:-1}),el2:Q(0,0,0,0,{sq:2,sh:2}),
+ r1:Q(1,0,3,5),r2:Q(1,2,9,1,{sx:1.03}),r3:Q(1,0,2,7,{sq:4}),r4:Q(1,2,8,2,{sx:1.03}),
+ jab0:Q(0,-4,0,-4,{sq:3}),jab1:Q(3,8,0,2,{sx:1.05}),jab2:Q(3,6),
+ st0:Q(2,-9,0,-8,{sq:6,sh:-5}),st1:Q(3,20,0,6,{sx:1.1,sy:.97}),st2:Q(3,18,0,3,{sq:2}),
+ hk0:Q(2,-7,0,-10,{sh:-6}),hk1:Q(3,16,0,10,{sx:1.05,sq:3,sh:5}),hk2:Q(3,16,0,14,{sq:5,sh:7}),
+ up0:Q(2,4,0,10,{sq:17,sx:1.06}),up1:Q(7,16,14,2,{sy:1.1,sx:.95}),up2:Q(7,18,40,-8,{sy:1.05}),
+ lr0:Q(2,-12,0,-12,{sh:-8}),lr1:Q(3,30,2,10,{sx:1.12}),lr2:Q(3,38,0,16,{sx:1.05,sq:4}),
+ hm0:Q(7,-4,24,-20,{sy:1.05,mid:1}),hm1:Q(5,18,10,26,{sq:10,sx:1.05}),hm2:Q(5,20,8,30,{sq:14}),
+ tk0:Q(2,-14,0,-4,{sq:12}),tk1:Q(1,34,4,22,{sx:1.12,mid:1}),tk2:Q(1,40,2,18,{mid:1}),
+ lk0:Q(2,-4,0,-6,{sq:5}),lk1:Q(4,10,0,22,{sx:1.05,sq:4}),lk2:Q(4,10,0,26,{sq:6}),
+ rk0:Q(2,-6,0,8,{sq:6,sh:6}),rk1:Q(4,14,3,-8,{sx:1.08}),rk2:Q(4,14,0,-14,{sh:-4}),
+ sp0:Q(2,0,0,6,{sq:8}),spm:Q(2,6,8,-4,{fl:-1,sx:.8}),sp1:Q(4,20,8,-6,{sx:1.1}),sp2:Q(4,18,0,-2),
+ ax0:Q(4,2,12,-44,{mid:1}),ax1:Q(4,18,0,18,{sy:1.04,sq:4}),ax2:Q(4,18,0,24,{sq:8}),
+ kn0:Q(2,-4,0,6,{sq:10}),kn1:Q(1,24,28,-14,{mid:1,sy:1.05}),kn2:Q(1,28,22,-10,{mid:1}),
+ fk0:Q(1,-6,14,4,{mid:1}),fk1:Q(4,34,36,20,{mid:1,sx:1.12}),fk2:Q(4,42,24,16,{mid:1}),
+ pm0:Q(2,-6,0,-5,{sq:4}),pm1:Q(5,14,0,4,{sx:1.08}),pm2:Q(5,14,0,2,{sq:2}),
+ sl0:Q(7,-6,2,-12,{sh:-5}),sl1:Q(3,18,0,12,{sx:1.08,sh:5}),sl2:Q(3,20,0,18,{sq:6,sh:7}),
+ bk0:Q(2,-2,0,-4,{fl:-1,sx:.9}),bk1:Q(3,14,0,-4,{sx:1.08,sh:-4}),bk2:Q(3,14,0,-9,{sh:-6}),
+ rs0:Q(2,2,0,14,{sq:14}),rs1:Q(5,16,4,-16,{sx:1.04}),rs2:Q(7,18,16,-8,{sy:1.08}),
+ c0:Q(2,-10,0,-8,{sq:6,sh:-6}),c1:Q(5,10,0,5,{sx:1.08}),c2:Q(5,7,0,3,{sq:2}),
+ ra0:Q(2,0,0,8,{sq:12}),ra1:Q(7,0,5,-4,{sy:1.07}),pw0:Q(2,0,0,0,{sq:9,sx:1.03}),pw1:Q(2,0,0,-3,{sy:1.04}),
+ hurt:Q(6,-8,0,-6,{sx:1.04,sh:-5}),gut:Q(6,-10,2,10,{sq:8,sx:1.05}),air:Q(6,0,8,-48,{mid:1}),d1:Q(6,0,26,-62,{mid:1}),d2:Q(6,0,-13,-84,{mid:1,sx:.94}),
+ w0:Q(0,0,0,0,{sq:6}),w1:Q(7,0,0,-2,{sy:1.03}),wc:Q(7,0,0,2),wf:Q(7,0,8,-4,{sy:1.04}),wd:Q(4,0,4,-10),back:Q(0,-4,14,-10,{sq:-2})};
+/* ----- 読みこみ ----- 使う人の分だけ。古いものから捨てる */
+const sheets=new Map(),sheetW={},noSheet=new Set();
+function needSheet(id){if(!SHEETS[id]||noSheet.has(id)||sheets.has(id))return Promise.resolve();return sheetW[id]??=(async()=>{const im=await getImg(`img/s_${id}.webp`);if(im){let q=im;try{q=await createImageBitmap(im)}catch{}sheets.set(id,{q,m:SHEETS[id],tint:{}});const keep=new Set([...S.team,...(B?.units||[]).map(u=>u.id),...sheetNow]);for(const k of sheets.keys()){if(sheets.size<=22)break;if(!keep.has(k)){sheets.get(k).q.close?.();sheets.delete(k)}}}else noSheet.add(id);delete sheetW[id]})()}
+let sheetNow=[];const needSheets=ids=>{sheetNow=[...new Set(ids)].filter(Boolean);return Promise.all(sheetNow.map(needSheet))};
+const sheetsReady=ids=>ids.every(i=>!i||!SHEETS[i]||noSheet.has(i)||sheets.has(i));
+/* 残像や被弾の光に使う、1色でぬった絵 */
+function tinted(s,c,col){return s.tint[c+col]??=(()=>{const[x,y,w,h]=s.m[c+1],q=cv(w/2,h/2),g=q.getContext('2d');g.drawImage(s.q,x,y,w,h,0,0,q.width,q.height);g.globalCompositeOperation='source-in';g.fillStyle=col;g.fillRect(0,0,q.width,q.height);return q})()}
+/* ----- 時間からポーズを出す ----- */
+const GETUP=Q(2,-6,0,-26,{sq:26}),AN=['dx','up','rot','sx','sy','sh','sq'];
+function artAt(an,t){const A=ANIM[an],n=A.k.length;t=A.loop?t%A.ms:Math.min(t,A.ms);let i=0;while(i<n-1&&t>=A.d[i]){t-=A.d[i];i++}
+ const b=APOSE[A.k[i]],a=i?an==='rise2'&&i===1?GETUP:APOSE[A.k[i-1]]:A.loop?APOSE[A.k[n-1]]:an==='rise2'||an==='air'?b:APOSE.a,u=Math.min(1,t/A.d[i]),e=A.loop?u*u*(3-2*u):1-(1-u)**2.6,r={c:b.c,fl:b.fl,mid:b.mid};for(const k of AN)r[k]=a[k]+(b[k]-a[k])*e;
+ /* 絵が切りかわった直後だけ、前の絵をうすく残してつなぐ */if(!A.loop&&a.c!==b.c&&t<55)r.old={...r,c:a.c,fl:a.fl,al:.5*(1-t/55)};return r}
+const artK=(id,m)=>116*bodySc(FIGHTERS[id])/m[0];
+function artXf(c,p){c.translate(p.dx,-p.up);if(p.mid)c.translate(0,-54);c.rotate(p.rot*Math.PI/180);if(p.mid)c.translate(0,54);c.scale(p.fl*p.sx,p.sy)}
+/* 腰から上と下を分けて描き、ひざの沈みと上半身のしなりを出す */
+function artCell(c,s,p,k,tint){const[x,y,w,h,ax,ay]=s.m[p.c+1],q=tint?tinted(s,p.c,tint):s.q,z=tint?.5:1,X=tint?0:x,Y=tint?0:y,cut=Math.round(h*.58),W=w*k,U=cut*k,L=(h-cut)*k,l=L-p.sq,gx=-ax*k,gy=-ay*k;
+ c.save();if(p.sq||p.sh){c.drawImage(q,X,Y+cut*z,w*z,(h-cut)*z,gx,gy+U+p.sq,W,l);const by=gy+U+p.sq;c.transform(1,0,-p.sh/60,1,p.sh/60*by,0);c.drawImage(q,X,Y,w*z,(cut+1)*z,gx,gy+p.sq,W,U+k)}else c.drawImage(q,X,Y,w*z,h*z,gx,gy,W,h*k);c.restore()}
+/* 描けたら true。まだ届いていない絵は描かずに待つ */
+function drawArt(c,id,an,t,x,y,sc,dir,tint){if(!SHEETS[id]||noSheet.has(id))return false;const s=sheets.get(id);if(!s){needSheet(id);return true}
+ const p=artAt(an,t),k=artK(id,s.m);c.save();c.translate(x,y);c.scale(dir*sc,sc);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+ if(p.old&&!tint){c.save();const g=c.globalAlpha;c.globalAlpha=g*p.old.al;artXf(c,p.old);artCell(c,s,p.old,k);c.restore()}
+ artXf(c,p);artCell(c,s,p,k,tint);c.restore();return true}
+/* 技の先端（こぶし・足）の場所 */
+function artTip(id,an,t){const p=artAt(an,t),m=SHEETS[id],k=artK(id,m),[,,,,ax,ay,tx,ty]=m[p.c+1];let x=(tx-ax)*k*p.sx*p.fl,y=(ty-ay)*k*p.sy;/* 体当たりは肩、ひざ蹴りはひざ */if(p.c===1)[x,y]=an==='knee'?[30,-50]:[30,-84];const r=p.rot*Math.PI/180;if(p.mid)y+=54;[x,y]=[x*Math.cos(r)-y*Math.sin(r),x*Math.sin(r)+y*Math.cos(r)];if(p.mid)y-=54;return[x+p.dx,y-p.up]}
+/* 軌跡の始まり：先端から見た[x,y]と、ふくらむ向き */
+const SWING={jab:[-46,2,0,-5],straight:[-74,6,0,-8],hook:[-62,-14,16,-34],upper:[4,92,44,34],lariat:[-86,-8,10,-26],hammer:[-40,-80,12,-26],tackle:[-80,-8,0,-10],low:[-44,34,10,30],round:[-52,66,26,34],spin:[-84,20,10,46],axe:[-40,-78,12,-22],knee:[-30,52,14,22],fly:[-84,-24,0,-20],palm:[-54,4,0,-8],slash:[-52,-58,14,-20],back:[-66,26,10,34],rise:[-26,88,42,36]};
+function artTrail(an,id,t){const m=MV[an],A=ANIM[an],t0=A.d[0],u=clamp((t-t0)/Math.max(30,m.at-t0),0,1);if(u<.2)return null;const[x,y]=artTip(id,an,Math.min(t,m.at+60)),[a,b,cx,cy]=SWING[an],pt=[];for(let i=0;i<=10;i++){const v=u*i/10,q=1-v;pt.push([x+a*q*q+2*q*v*(a/2+cx),y+b*q*q+2*q*v*(b/2+cy)])}return pt}

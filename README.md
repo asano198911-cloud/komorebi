@@ -11,3 +11,4 @@ iPhoneでは、Safariで開いて「共有」→「ホーム画面に追加」�
 6人の格闘家でチームを組む、別の格闘RPGです。絵・動き・効果音・曲は、すべてコードで作っています。追加の格闘家35人は `fight/roster.js`、そのほかのキャラクターやステージの数字は `fight/data.js`、会話・装備・心得は `fight/story.js` にまとまっています。
 
 描いてもらった立ち絵は、`python3 -I fight/tools/pics.py <画像のフォルダ>` でゲーム用に変換して取りこみます。絵を作るための指示文は `fight/キャラ画像の指示文.md` にあります。
+- 戦闘の8ポーズの絵を差しかえるとき：`python3 -I fight/tools/sheets.py <画像のフォルダ>`（`<id>_sprites.png`、横4×縦2。動きの付け方は `fight/motion.js`）

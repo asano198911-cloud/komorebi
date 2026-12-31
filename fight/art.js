@@ -262,7 +262,7 @@ function sprite(id,an,i,tint){const k=id+an+i+(tint||'');let r=sprites.get(k);if
   const o=cv(x1-x0+1,y1-y0+1);o.getContext('2d').putImageData(d,-x0,-y0);r={q:o,x:x0/RES-GX,y:y0/RES-GY,w:o.width/RES,h:o.height/RES};q.width=q.height=0}
  sprites.set(k,r);if(sprites.size>420){const[k0,v]=sprites.entries().next().value;v.q.width=0;sprites.delete(k0)}return r}
 const animOf=(id,an)=>an==='idle'&&FIGHTERS[id].st?'idle_'+FIGHTERS[id].st:an==='win'&&FIGHTERS[id].win?'win_'+FIGHTERS[id].win:an;
-function drawFighter(c,id,an,t,x,y,sc=1,dir=1,tint=''){an=animOf(id,an);const A=ANIM[an],n=A.n,i=A.loop?Math.floor(t/A.ms*n)%n:Math.min(n-1,Math.max(0,Math.floor(t/A.ms*n))),r=sprite(id,an,i,tint);c.save();c.translate(x,y);c.scale(dir*sc,sc);c.imageSmoothingEnabled=false;c.drawImage(r.q,r.x,r.y,r.w,r.h);c.restore()}
+function drawFighter(c,id,an,t,x,y,sc=1,dir=1,tint=''){an=animOf(id,an);if(drawArt(c,id,an,t,x,y,sc,dir,tint))return;const A=ANIM[an],n=A.n,i=A.loop?Math.floor(t/A.ms*n)%n:Math.min(n-1,Math.max(0,Math.floor(t/A.ms*n))),r=sprite(id,an,i,tint);c.save();c.translate(x,y);c.scale(dir*sc,sc);c.imageSmoothingEnabled=false;c.drawImage(r.q,r.x,r.y,r.w,r.h);c.restore()}
 
 /* ===== 背景 ===== */
 const bgs={};
