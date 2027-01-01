@@ -15,9 +15,9 @@ const optHtml=()=>'<div class="tabs vopt">'+Object.entries(OPT).map(([k,o])=>`<b
 const shake=v=>{cam.shake=Math.max(cam.shake,Math.min(10,v)*opt('vshake')/100)};
 let flashAt=0;const flash=(v,col)=>{const n=performance.now();if(n-flashAt<260)return;flashAt=n;cam.flash=Math.min(v,.3)*(opt('vflash')?1:.2);cam.flashCol=col};
 const slowMo=([v,ms])=>{if(opt('vslow')){cam.slow=v;cam.slowT=ms}},zoomAt=(x,y,[v,ms])=>{if(opt('vshake')&&!opt('vlite'))Object.assign(cam,{zv:v,zms:ms,zt:ms,zx:x,zy:y})};
-const camReset=()=>Object.assign(cam,{imp:0,cheer:0,shake:0,flash:0,dim:0,stop:0,slowT:0,zt:0});
+const camReset=()=>Object.assign(cam,{imp:0,cheer:0,shake:0,flash:0,dim:0,stop:0,slowT:0,zt:0},drReset());
 /* 進んだ実時間ぶん、スローとカメラを戻す。時間で必ず元に戻る */
-const camTick=raw=>{if(cam.imp>0)cam.imp-=raw;if(cam.cheer>0)cam.cheer-=raw;if(cam.slowT>0)cam.slowT-=raw;if(cam.zt>0)cam.zt-=raw};
+const camTick=raw=>{drRaw(raw);if(cam.imp>0)cam.imp-=raw;if(cam.cheer>0)cam.cheer-=raw;if(cam.slowT>0)cam.slowT-=raw;if(cam.zt>0)cam.zt-=raw};
 const camZoom=c=>{if(!(cam.zt>0))return;const k=1-cam.zt/cam.zms,e=k<.18?k/.18:1-(k-.18)/.82,z=1+cam.zv*e*e*(3-2*e);c.translate(cam.zx,cam.zy);c.scale(z,z);c.translate(-cam.zx,-cam.zy)};
 /* 決めの一撃の瞬間だけ、背景を落として2人を影絵にする。光が「ひかえめ」なら出さない */
 const impact=(u,ts,big)=>{cam.cheer=big?1100:650;if(CALM||!opt('vflash')||opt('vlite'))return;cam.imp=big?85:60;for(const w of B.units)w.imp='';u.imp=EL[u.f.el][1];for(const t of ts)t.imp='#ffffff'};
@@ -57,7 +57,7 @@ const dashFx=(u,k=1)=>{if(opt('vlite'))return;art('dash',u.x,u.y,FXC.dash.w*k*u.
 /* 着地：v は勢い 0〜1 */
 const landFx=(u,v)=>{const[a,b]=FXC.land.w;v=Math.min(1,v);art('land',u.x,u.y+3,(a+(b-a)*v)*1.25*u.sc,{ms:FXC.land.ms,al:.55+v*.45,low:v<.4})||fx('dust',u.x,u.y,'地',{ms:260});if(v>.45)sfx('land')};
 const superFx=u=>{art('super',u.x,mid(u),FXC.sup.w,{el:u.f.el,ms:FXC.sup.ms,back:1,gl:.5});zoomAt(u.x,mid(u),FXC.zoom.sp);sfx('super')};
-const koFx=(u,t)=>{if(!art('ko',t.x,mid(t),FXC.base*FXC.ko.z*t.sc**.6,{el:'火',ms:FXC.ko.ms,gl:.7}))fx('ring',t.x,mid(t),u.f.el,{ms:420,r:90});if(ended()){if(u.at!==undefined)impact(u,[t],1);slowMo(FXC.slow.ko);zoomAt(t.x,mid(t),FXC.zoom.sp)}};
+const koFx=(u,t)=>{if(!art('ko',t.x,mid(t),FXC.base*FXC.ko.z*t.sc**.6,{el:'火',ms:FXC.ko.ms,gl:.7}))fx('ring',t.x,mid(t),u.f.el,{ms:420,r:90});if(ended()){drKo();if(u.at!==undefined)impact(u,[t],1);slowMo(FXC.slow.ko);zoomAt(t.x,mid(t),FXC.zoom.sp)}};
 /* 回復・強化・状態異常：同じ人に同じものが続けて付いても1回だけ */
 const stFx=(t,k,z=1,al=1)=>{const n=B.vt||0,m=t.stT??={};if(n-(m[k]??-1e9)<350)return;m[k]=n;const q=FXC[k];art(k,t.x,k==='debuff'?mid(t):t.y+4,q.w*z*t.sc,{ms:q.ms,u:t,h:k==='debuff'?52*t.sc:-4,al,low:z<1});if(z>=.8&&k!=='heal')sfx(k)};
 const tickFx=t=>{art('flame',t.x,mid(t),74*t.sc,{el:'火',ms:420,low:1});sfx('tick')};
