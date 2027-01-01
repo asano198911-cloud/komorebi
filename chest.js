@@ -24,6 +24,13 @@ TN.part='生成機パーツ';
 const art3=i=>`<svg width="64" height="64" viewBox="0 0 208 208"><image href="${pic1('i-cur')}" x="${-i%4*208}" y="${-(i>>2)*208}" width="832" height="1040"/></svg>`;
 UI.coin=I(art3(0));UI.gem=I(art3(1));UI.ene=I(art3(2));
 ['coin','gem','ene'].forEach((k,j)=>TOOL[k]=[0,1,2,3].map(n=>art3(4+j*4+n)));
+/* 画面のボタンと道具も、同じ作り方の立体の絵にそろえる */
+const ui3=i=>`<svg width="64" height="64" viewBox="0 0 208 208"><image href="${pic1('i-ui')}" x="${-i%4*208}" y="${-(i>>2)*208}" width="832" height="1248"/></svg>`,U3=i=>I(ui3(i));
+const GIFT=UI.parcel;
+['task','closet','spark','parcel','go'].forEach((k,i)=>UI[k]=U3(i));UI.book=U3(6);UI.snd=on=>`<span class="sp${on?'':' off'}">${U3(15)}</span>`;
+Object.entries({story:5,book:6,shop:7,day:8,week:9,wheel:10,cards:11,contest:12,order:13,photo:14}).forEach(([k,i])=>EXI[k]=U3(i));
+const PACK3=U3(16),NUT3=U3(17),BOX3=ui3(22).replace('width="64" height="64"',''),HEAP3=ui3(23).replace('width="64" height="64"','');
+TOOL.part=ui3(18);TOOL.cut=ui3(19);TOOL.magic=ui3(20);
 /* メイクポーチは、LV.1〜3 を重ねて LV.4 になると、コスメが出てくる */
 const POU=[16,17,18].map(art3);TOOL.pou=POU[0];TN.pou='メイクポーチ';
 const genLv=q=>q.l+(q.g==='cosme'?3:0);
@@ -78,7 +85,7 @@ let toastT;function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;e
 
 /* ----- レベルアップ ----- */
 const boxOf=l=>l%10===0?'gold':l%5===0?'silver':'wood';
-function levelUp(ups){for(const u of ups)later(()=>{fanfare();confetti();modal('LEVEL UP!',`<div class="lvb"><span>${u.lv}</span></div><p>レベル <b>${u.lv}</b> になったよ！</p>${u.f?`<div class="row gift"><i>${I(GEN[u.f])}</i><p><em>新しい生成機！</em>${FAM[u.f].gen}<small>${FAM[u.f].name}のアイテム8種類が作れるよ。バッグにとどいたよ</small></p></div>`:''}<div class="prz"><div><i>${UI.ene}</i>元気<br>全回復</div><div><i>${UI.gem}</i>ダイヤ<br>+3</div><div><i>${CHEST(boxOf(u.lv))}</i>${CHN[boxOf(u.lv)]}</div></div><button class="btn green" id="okk">宝箱を開ける</button>`,'lvup');
+function levelUp(ups){for(const u of ups)later(()=>{fanfare();confetti();modal('LEVEL UP!',`<div class="lvb"><span style="background-image:url(${pic1('i-cur')})!important">${u.lv}</span></div><p>レベル <b>${u.lv}</b> になったよ！</p>${u.f?`<div class="row gift"><i>${I(GEN[u.f])}</i><p><em>新しい生成機！</em>${FAM[u.f].gen}<small>${FAM[u.f].name}のアイテム8種類が作れるよ。バッグにとどいたよ</small></p></div>`:''}<div class="prz"><div><i>${UI.ene}</i>元気<br>全回復</div><div><i>${UI.gem}</i>ダイヤ<br>+3</div><div><i>${CHEST(boxOf(u.lv))}</i>${CHN[boxOf(u.lv)]}</div></div><button class="btn green" id="okk">宝箱を開ける</button>`,'lvup');
  $('okk').onclick=()=>{const k=boxOf(u.lv);S.box.includes(k)?openBox(k,shut):shut()}})}
 
 /* ----- デイリーボーナス（7日のスタンプ）と、今日のおねがい ----- */

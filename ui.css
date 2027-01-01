@@ -192,3 +192,54 @@
 /* うもれた品: 上半分はよく見えて、下は布の山にうもれる */
 #mat .dust{background-image:none}#mat .dust::before,#mat .dust::after{content:none}#mat .dust .it>svg{opacity:1;filter:grayscale(.45) brightness(1.06) contrast(.82);transform:translateY(-9%) scale(.9)}#mat .dust .heap{opacity:1;inset:0;position:absolute;background:none;filter:none}#mat .dust .heap svg{opacity:1;width:100%;height:100%;display:block}
 #etime{white-space:nowrap}#hud .pill b{font-size:16px}@media(max-width:350px){#hud .pill b{font-size:12.5px}#hud .pill{padding-right:5px}#etime{font-size:11px;padding:0 5px;right:2px}}
+
+/* ===== 原作の質感にそろえる: 絵そのものが立体。名前は青いつやの帯、窓は青いわく、ボタンは厚い緑 ===== */
+/* 下のメニュー: 土台をなくし、立体の絵だけを大きく置く */
+#menu button>i,#menu #bTask>i,#menu .go>i,#bBox,#bBack{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important;overflow:visible}
+#menu i{width:74px;height:74px;filter:drop-shadow(0 4px 3px #0006)}#menu button{width:80px}#menu button>i>svg,#bBox>i>svg,#bBack>i>svg,#side button>i>svg,#shop>svg{width:100%;height:100%;display:block;overflow:visible}
+#menu #bCloset>i{position:relative;background:radial-gradient(circle at 38% 24%,#bfe9ff,#58b3f6 45%,#2478d8)!important;border-radius:50%!important;width:64px;height:64px;margin:5px auto;box-shadow:inset 0 2px 1px #fff9,inset 0 -5px 7px #0e4da466,0 0 0 2.5px #fff!important}#menu #bCloset>i>svg{position:absolute;inset:-5px;width:auto;height:auto}
+#menu .go{width:112px}#menu .go>i{width:112px;height:108px;margin-bottom:-6px}#bWork>i>svg{animation:go3 1.5s infinite alternate ease-in-out!important}@keyframes go3{to{transform:scale(1.06)}}
+#menu button:active>i,#bBox:active,#bBack:active{transform:scale(.93)!important;filter:brightness(.95)}
+/* 横のメニュー */
+#side button>i,#side [data-f]>i{position:relative;padding:0;border:0;background:radial-gradient(circle at 38% 22%,#d9f3ff,#86cbfa 46%,#3f93e6);box-shadow:inset 0 2px 1px #fff,inset 0 -5px 7px #1656ad55,0 0 0 2.5px #fff,0 3px 5px 2px #0005}
+#side button>i>svg{position:absolute;inset:-4px;width:auto;height:auto;filter:drop-shadow(0 2px 1.5px #0005)}#side [data-f=zoo]>i>svg{inset:1px}
+#side button>span{top:-9px;margin-bottom:-7px;padding:1px 7px 2px;font-size:11.5px;line-height:15px;text-align:center;border-radius:10px;border:1.5px solid #fff;color:#fff;letter-spacing:-.05em;text-shadow:0 1px 1px #0b3d86,0 0 2px #0b3d86;background:linear-gradient(#ffffff66,#fff0 46%),linear-gradient(#5db4fb,#2372d4);box-shadow:0 2px 3px #0005}
+#side .lock>i{background:radial-gradient(circle at 38% 22%,#efeef2,#b6b3bf 50%,#85828f);filter:grayscale(1)}#side .lock>span{background:linear-gradient(#b4b1bd,#7b7885)}
+#snd{padding:2px;border-radius:11px;border:2px solid #fff;background:linear-gradient(#ffffff70,#fff0 45%),linear-gradient(#57b4fa,#1f74d6);box-shadow:inset 0 -3px 3px #0d4a9c77,0 2px 4px #0006}#snd .sp{position:relative;display:block;height:100%}#snd .sp svg{width:100%;height:100%;display:block}#snd .off svg{opacity:.55}#snd .off::after{content:"";position:absolute;left:2px;right:2px;top:calc(50% - 2px);height:4px;border-radius:2px;background:#ff4a4a;box-shadow:0 0 0 1.5px #fff;transform:rotate(-42deg)}
+#shop{width:58px;height:58px;margin:-10px -5px -12px -9px}
+/* 作業台の下 */
+#bBox{width:66px!important;height:76px!important;margin:-10px -2px -4px -2px}#bBack{width:68px!important;height:76px!important;margin:-10px -2px -4px -2px}#bBox>i,#bBack>i{inset:0!important;max-height:none!important;filter:drop-shadow(0 4px 3px #0006)}#bBox>i>svg,#bBack>i>svg{transform:scale(1.06)}#bBox b{right:0;top:-2px;border:2px solid #fff;box-shadow:0 2px 3px #0005}#bBox.none{opacity:1}#bBox.none>i{filter:saturate(.55) brightness(1.05) drop-shadow(0 4px 3px #0005)}
+#app[data-sea] #info{border-top:0;box-shadow:inset 0 3px 0 #ffffff8c,0 -4px 8px #0003;background:radial-gradient(ellipse 30% 40% at 16% 104%,#ffffff38 97%,#fff0),radial-gradient(ellipse 34% 52% at 56% 112%,#ffffff2e 97%,#fff0),radial-gradient(ellipse 26% 38% at 92% 104%,#ffffff38 97%,#fff0),linear-gradient(#9fe3dc,#4fb9c4)}
+#app[data-sea=winter] #info{background:radial-gradient(ellipse 34% 46% at 14% 104%,#fff 97%,#fff0),radial-gradient(ellipse 40% 40% at 60% 112%,#fff 97%,#fff0),radial-gradient(ellipse 28% 50% at 96% 106%,#fff 97%,#fff0),linear-gradient(#dff3ff,#a9d8f5)}
+#app[data-sea=autumn] #info{background:radial-gradient(ellipse 34% 46% at 14% 104%,#ffffff30 97%,#fff0),radial-gradient(ellipse 40% 40% at 60% 112%,#ffffff30 97%,#fff0),linear-gradient(#ffd58f,#e79a4c)}
+#itext{border:4px solid #f6cfa2;border-radius:17px;background:linear-gradient(#fdfbf7,#efebe6);box-shadow:inset 0 2px 2px #c9a88055,0 0 0 1.5px #d79c63,0 4px 4px #0004}
+#itext:has(strong){overflow:visible}#itext strong,#itext p:has(strong) strong{position:absolute;left:-7px;top:-16px;max-width:calc(100% - 20px);padding:0 22px 1px 14px;border:0;border-radius:13px;color:#fff;font-size:15px;line-height:25px;text-shadow:0 1.5px 1px #0a3573;background:linear-gradient(#ffffff3d,#fff0 48%),linear-gradient(#2f86e6,#1757b4);box-shadow:inset 0 -2px 0 #0d3f8c,0 2px 3px #0005}#itext p:has(strong){padding-top:9px;color:#34486a}
+#why{left:auto;right:-10px;top:-17px;width:28px;height:28px;border:0;border-radius:50% 50% 50% 6px;font-style:italic;font-size:17px;line-height:27px;background:radial-gradient(circle at 36% 24%,#c9ff8f,#5fd437 48%,#2fa51f);box-shadow:inset 0 -2px 1px #1c7a1499,0 2px 3px #0005;text-shadow:0 1px 1px #14601a}
+#itext .btn{border-radius:12px;min-width:52px}
+/* ボタン: 金のわくをやめ、濃いふちと上のつや、厚い底 */
+.btn,.chip span,#zhelp{border:0;border-bottom:0;box-shadow:inset 0 2px 0 #ffffffa6,inset 0 -5px 0 var(--c3),inset 0 0 0 1.5px var(--c3),0 3px 4px #0005;background:linear-gradient(#ffffff73,#fff0) 50% 4px/calc(100% - 12px) 38% no-repeat,linear-gradient(var(--c1),var(--c2));padding-bottom:6px}.btn.green,.chip span{--c1:#7be04a;--c2:#22a62c;--c3:#137a22}.btn,.btn.green,.chip span,.btn.gold{text-shadow:0 0 2px var(--c3),0 1.5px 1px var(--c3),0 -1px 1px var(--c3),1px 0 1px var(--c3),-1px 0 1px var(--c3)}
+.btn:active,.chip:active span,#zhelp:active{box-shadow:inset 0 2px 4px #0005,inset 0 -2px 0 var(--c3),inset 0 0 0 1.5px var(--c3);transform:translateY(2px)}
+#pok{background:none;border:0;box-shadow:none;padding:0;filter:drop-shadow(0 4px 3px #0006)}#pok svg{filter:none}
+/* 窓: 青いわくと青い看板、紺の四角い×  */
+#card[class] h2,#film h2{border-radius:22px 22px 12px 12px;text-shadow:0 2px 1px #0a3f86,0 0 3px #0a3f86;background:linear-gradient(#ffffff70,#fff0) 50% 3px/calc(100% - 20px) 38% no-repeat,linear-gradient(#35a6ff,#0f78e4);box-shadow:inset 0 2px 0 #a5dcff,inset 0 -4px 0 #0b56b0,0 0 0 2px #0b4fa3,0 5px 6px #0005}#card[class] h2::before,#card[class] h2::after,#film h2::before,#film h2::after{content:none}
+#cbody,#reel{border-color:#1f8cf0;background:#fbf1de;box-shadow:0 0 0 2px #0b4fa3,inset 0 0 0 2px #7cc4ff,inset 0 0 0 4px #fff,0 7px 0 1px #0b4fa3,0 14px 18px #0006}
+#cx,#fx_,#zx{--c1:#3f78cf;--c2:#1b4a9e;--c3:#0d2f70;border:0;border-radius:13px;width:42px;height:42px;line-height:36px;box-shadow:inset 0 2px 0 #9cc4ff,inset 0 -4px 0 #0d2f70,0 0 0 2px #0a2a66,0 3px 5px #0006;background:linear-gradient(#ffffff59,#fff0) 50% 3px/calc(100% - 10px) 34% no-repeat,linear-gradient(var(--c1),var(--c2))}
+.opt{box-shadow:0 0 0 3px #2a8cf0,0 4px 0 3px #0f58b4,inset 0 0 0 2px #fff}#popts .opt{background:#fbf1de;box-shadow:0 0 0 4px #2a8cf0,0 4px 0 4px #0f58b4,inset 0 0 0 2px #fff,0 9px 9px #0004}#popts .opt.on,.opt.on{background:#fff7dc;box-shadow:0 0 0 4px #ffc933,0 4px 0 4px #c98208,inset 0 0 0 2px #fff,0 0 16px 6px #ffe07a99;animation:none}
+.row{box-shadow:0 0 0 1.5px #e7cfa6,0 3px 3px #0002}
+/* マス: 立体の木箱と、山にうもれた品 */
+.box .it>svg{display:block;width:100%;height:100%;transform:scale(1.045)}#mat .dust .heap svg{transform:scale(1.04)}
+#mul,#insp{box-shadow:inset 0 2px 0 #ffffff80,inset 0 -3px 0 #0003,0 2px 3px #0005}
+@media(max-height:700px){#menu i{width:60px;height:60px}#menu #bCloset>i{width:52px;height:52px}#menu .go>i{width:90px;height:86px}#side button>span{font-size:10.5px;line-height:13px;top:-8px}#bBox,#bBack{width:60px!important;height:66px!important;margin-top:-4px}#itext strong,#itext p:has(strong) strong{font-size:13.5px;line-height:22px;top:-14px}}
+@media(max-width:350px){#menu button{width:68px}#menu .go{width:92px}#bBox,#bBack{width:50px!important;height:56px!important}#shop{width:48px;height:48px}}
+@media(max-height:620px){#itext p:has(strong){padding-top:6px}}
+#itext p:has(strong){padding-top:12px;line-height:1.3}#itext .btn:not(.off){--c1:#7be04a;--c2:#22a62c;--c3:#137a22}#itext .btn{margin-top:4px}
+#menu .go>i{margin-bottom:0;height:100px}#side button>i>svg{inset:-9px -3px 3px}#side [data-f=zoo]>i>svg{inset:-3px 1px 5px}
+@media(max-height:700px){#menu .go>i{height:82px;margin-bottom:0}#itext p:has(strong){padding-top:9px;font-size:12px}}@media(max-height:620px){#itext p:has(strong){font-size:11px;line-height:13.5px;padding-top:9px}}
+#menu .go>i{margin-bottom:7px!important}#pok{width:84px;height:84px;right:9px}
+.lvb span{clip-path:none!important;background-color:transparent!important;background-position:100% 0!important;background-size:400% 500%!important;background-repeat:no-repeat!important;text-shadow:0 0 3px #14569c,-2px 0 #14569c,2px 0 #14569c,0 -2px #14569c,0 3px 1px #14569c;filter:drop-shadow(0 5px 4px #0004)}
+.frame>b{background:linear-gradient(#ffffff66,#fff0 46%),linear-gradient(#5db4fb,#1b66cc)}.chh{background:linear-gradient(#e9f6ff,#cbe6ff);box-shadow:0 0 0 1.5px #7cbcf2}#reel .chh h3{color:#1a4f9e}
+.tabs button{box-shadow:inset 0 2px 0 #fff,0 0 0 1.5px #a9cdf0;border-bottom-color:#a9cdf0}.tabs button.on{background:linear-gradient(#ffffff66,#fff0 46%),linear-gradient(#4aa8fa,#1b6ad2);box-shadow:inset 0 2px 0 #ffffff80,0 0 0 2px #0f58b4;text-shadow:0 1px 1px #0b3d86,0 0 2px #0b3d86}
+#bagp{border-color:#1f8cf0;background:#fbf1de;box-shadow:0 0 0 2px #0b4fa3,inset 0 0 0 2px #7cc4ff,inset 0 0 0 4px #fff,0 7px 0 1px #0b4fa3,0 12px 18px #0006}#bagp::after{border-top-color:#0b4fa3}#bagp .slot{border-color:#8cc4f5}
+@media(max-width:350px){#pok{width:66px;height:66px}}
+#menu .go>i{height:94px;margin-bottom:13px!important}@media(max-height:700px){#menu .go>i{height:78px;margin-bottom:10px!important}}
+#snd{top:calc(69px + var(--t,0px))}@media(max-height:700px){#snd{top:calc(68px + var(--t,0px))}#menu .go>i{margin-bottom:15px!important}}
