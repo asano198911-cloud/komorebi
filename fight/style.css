@@ -212,3 +212,5 @@ textarea,input{background:#151215;color:#fff0d9;border:1px solid #b48a4d}
 @media(prefers-reduced-motion:reduce){.side .bar u{transition:none}}
 
 .normal-combo{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:9px;padding:8px 0 0;border-top:1px solid #b78b493d}.normal-combo p{flex:1 1 150px;color:#e5cda6;font-size:12px;line-height:1.5}.normal-combo .btn{font-size:12px;min-height:36px;padding:5px 12px}
+/* ミッションの一括受け取り */
+.mi.all{position:sticky;top:0;z-index:2;background:#2a1519;border:1px solid #b78b49}
