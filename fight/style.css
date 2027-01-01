@@ -202,3 +202,11 @@ textarea,input{background:#151215;color:#fff0d9;border:1px solid #b48a4d}
 @media(orientation:portrait){#me{max-width:none;grid-column:1/3}#home h1{font-size:clamp(33px,10vw,49px);top:calc(var(--t) + 109px);max-width:49vw}#nav2{top:calc(var(--t) + 109px);max-width:calc(50vw - 10px);gap:5px}#nav2 button{width:calc((100% - 10px)/3);height:53px;font-size:11px}#nav2 svg{width:21px;height:21px}#fight{width:122px;height:122px}#hint{max-width:calc(100% - 155px)}#wtop{gap:6px;padding:5px 6px;grid-template-columns:minmax(0,1fr) 80px minmax(0,1fr)}#clock{font-size:14px}#wctl{top:calc(var(--t) + 75px)}#card{padding:14px 13px}.profile-head img{width:60px;height:60px}.profile-stats b{font-size:16px}}
 @media(max-height:430px) and (orientation:landscape){#wtop{padding:4px 8px}.hp-total{font-size:9px}#wctl{top:calc(var(--t) + 69px)}#wctl button{height:32px}}
 @media(prefers-reduced-motion:reduce){.wc.max{animation:none}#card,.profile-icons button{transition:none}}
+/* 実機の大きさでの調整 */
+.side .bar{position:relative}.side .bar i{position:relative;z-index:1}.side .bar u{position:absolute;inset:0;background:#fff3cf;transform-origin:100% 0;transition:transform .55s .28s ease-out}.side.r .bar u{transform-origin:0 0}
+.hp-total{font-size:clamp(9.5px,2.9vw,11px)!important}
+#wv{max-width:34vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#ffe8c4;text-shadow:0 1px 3px #000,0 0 4px #000}
+.det .pic{border-color:#ad7835}.profile-name-row input{font-size:16px!important}
+#nav button{white-space:nowrap}
+@media(max-width:350px){#nav2 button{font-size:9.5px!important}#nav button{font-size:10.5px}}
+@media(prefers-reduced-motion:reduce){.side .bar u{transition:none}}
