@@ -1,7 +1,7 @@
 /* 物語 */
 #tale{position:absolute;inset:0;z-index:9;overflow:hidden;background:#2c1524;cursor:pointer}
-#tback{position:absolute;inset:0;filter:brightness(.86) saturate(.95)}#tback .sky,#pback .sky,.cover .sky{position:absolute;inset:0;background:linear-gradient(#58bdf0 62%,#f6dc9b 62%)}
-#tale[data-bg=street] #tback svg,#photo[data-bg=street] #pback svg{position:absolute;left:-40%;width:180%;height:64%;bottom:auto;top:0}
+#tback{position:absolute;inset:0;filter:brightness(.86) saturate(.95)}
+
 #tale::after{content:"";position:absolute;inset:0;background:linear-gradient(#0000 45%,#1d0f2ecc);pointer-events:none}
 #ttitle{position:absolute;z-index:2;left:50%;top:calc(16px + var(--t,0px));transform:translateX(-50%);background:#fff7e6;border:3px solid #f77ba0;border-radius:20px;padding:3px 20px;font-weight:900;font-size:16px;white-space:nowrap}
 #tskip{position:absolute;z-index:3;right:10px;top:calc(60px + var(--t,0px));min-height:44px;padding:0 14px;color:#fff;font-weight:900;background:#2c1524a8;border-radius:22px}
@@ -39,7 +39,7 @@
 .slot{width:44px;height:44px;padding:3px;border-radius:9px;background:#5c3524;box-shadow:inset 0 3px 4px #0006}
 @media(max-height:620px){.slot{width:44px;height:34px}#shelf{padding:3px 8px;margin-bottom:2px}}
 /* 機能の画面 */
-.cover{position:relative;height:128px;border-radius:16px;overflow:hidden;margin-bottom:10px;border:3px solid #ecc996}.cover>div{position:absolute;inset:0}.cover[data-bg=street] svg{position:absolute;inset:0}.cover .cm{position:absolute;left:4%;bottom:0;width:44%;height:118px}.cover .cy{position:absolute;right:8%;bottom:-4px;width:34%;height:112px}.cover i svg{position:static!important}
+.cover{position:relative;height:128px;border-radius:16px;overflow:hidden;margin-bottom:10px;border:3px solid #ecc996}.cover>div{position:absolute;inset:0}.cover .cm{position:absolute;left:4%;bottom:0;width:44%;height:118px}.cover .cy{position:absolute;right:5%;bottom:-4px;width:44%;height:112px}.cover i svg{position:static!important}
 .gift{border-color:#f3a9c0;background:#fff1f5}.row .bar{display:block;margin:4px 0 0;height:10px}.row .bar i{height:100%}.fc{border-radius:50%;overflow:hidden;background:#d9ecfa}
 .theme{font-size:22px;font-weight:900;color:#d12a5e;line-height:1.4}.mood{background:#ffe08a;border-radius:10px;padding:1px 9px}
 .stars{display:inline-flex;gap:3px;vertical-align:-6px}.stars i{width:26px;height:26px;background:#d8cbb4;clip-path:polygon(50% 0,64% 33%,100% 37%,73% 61%,81% 97%,50% 78%,19% 97%,27% 61%,0 37%,36% 33%)}.stars .on{background:#ffb92e}
@@ -49,7 +49,7 @@
 .client{display:flex;align-items:center;gap:10px;text-align:left}.client i{width:104px;height:124px;flex:none}.yes{color:#1f9a48;font-size:26px}.inl{display:inline-block;width:22px;height:22px;vertical-align:-5px}
 /* 写真館 */
 #photo{position:absolute;inset:0;z-index:7;background:#2c1524;overflow:hidden}#pback{position:absolute;inset:0}#pdoll{position:absolute;left:0;right:0;top:9%;bottom:12%}
-#pbar{position:absolute;left:10px;right:10px;bottom:calc(14px + var(--b,0px));display:flex;gap:6px;justify-content:center;flex-wrap:wrap}#pbar .btn{padding:4px 13px}#pbar .on{background:linear-gradient(#ffcf5a,#f09a1c);box-shadow:0 3px 0 #a86208}
+#pbar{position:absolute;left:10px;right:10px;bottom:calc(14px + var(--b,0px));display:flex;gap:6px;justify-content:center;flex-wrap:wrap}#pbar .btn{padding:4px 13px}#pbar .on{--c1:#ffec8a;--c2:#f7a81c;--c3:#a8620a}
 #photo p{position:absolute;left:0;right:0;top:calc(14px + var(--t,0px));text-align:center;color:#fff;text-shadow:0 1px 4px #000}#photo.clean #pbar,#photo.clean p{display:none}
 /* 文節で折り返す。案内が出ている間は、ふだんの吹き出しをかくす */
 #ttext,#gtext,#bubble,#cbody p,#itext p{word-break:auto-phrase;text-wrap:pretty}#card h2{text-wrap:balance;word-break:auto-phrase}
