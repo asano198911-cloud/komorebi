@@ -8,8 +8,8 @@ def img(p):
     b = p.read_bytes()
     if p.name[:2] not in ('f_', 'v_'):  # 大きい絵は、見た目がほとんど変わらない範囲で軽くする（立ち絵は画面で使う大きさまで縮める）
         im = Image.open(p).convert('RGBA'); o = io.BytesIO()
-        if p.name[:2] not in ('s_', 'x_', 'v_'): im.thumbnail((720, 740), Image.LANCZOS)
-        im.save(o, 'WEBP', quality=60, alpha_quality=70, method=5)
+        if p.name[:2] not in ('s_', 'x_', 'n_'): im.thumbnail((720, 740), Image.LANCZOS)
+        im.save(o, 'WEBP', quality=45 if p.name[:2] in ('s_', 'x_', 'n_') else 60, alpha_quality=70, method=5)
         if o.tell() < len(b): b = o.getvalue()
     return 'data:image/webp;base64,' + base64.b64encode(b).decode()
 from concurrent.futures import ThreadPoolExecutor

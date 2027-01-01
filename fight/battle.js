@@ -36,14 +36,18 @@ function targets(u){const e=live(1-u.side),t=target(u);if(!t)return[];switch(u.s
 /* 技を1つ出して、当たる瞬間まで待つ */
 const ANG={upper:-1.2,rise:-1.2,hammer:1.2,axe:1.3,slash:.8,low:.2,round:-.35,fly:.1,back:-.3},HEAVY={straight:1,upper:1,hammer:1,tackle:1,lariat:1,round:1,fly:1,axe:1,spin:1,rise:1};
 /* ----- 締めの技 ----- 技名と動きは moves.js */
-const FIN={rush:[110,1.1],jump:[70,.8],shot:[120,1.1]},finMs=([,m,mv])=>FIN[m][0]+MV[mv].at/FIN[m][1]+(m==='shot'?110:0)+16;
-const shoot=(u,t,ms)=>{sfx('whoosh');fx('shot',u.x+u.dir*46,mid(u)-4,u.f.el,{ms,tx:t.x-u.dir*12,ty:mid(t)});fx('charge',u.x+u.dir*34,mid(u)-4,u.f.el,{ms:100,r:16})};
-async function finisher(u,t,g,nm){const[name,m,mv,mk]=nm,[pre,sp]=FIN[m],d=u.dir,sc=u.sc,x0=u.x,at=MV[mv].at/sp;if(g)g.ms=g.t+finMs(nm);say(u.x,Math.max(66,u.y-138*u.sc),name,{col:EL[u.f.el][1],size:17,ms:620,vy:-.012});
- if(m==='rush'){play(u,'power');await tween(u,{x:x0-d*40},pre);sfx('whoosh');dashFx(u);u.ghost=at+120;tween(u,{x:x0+d*8,sc:sc*1.13},at*.85,k=>k*k)}
- else if(m==='jump'){play(u,'power');await wait(pre);sfx('whoosh');u.ghost=at;u.hop=78;u.hopT=0;u.hopMs=at;tween(u,{x:x0+d*10,sc:sc*1.13},at*.6)}
- else{play(u,'power');fx('charge',u.x+d*24,mid(u),u.f.el,{ms:pre});await wait(pre)}
- await strike(u,mv,sp);if(m==='shot'){shoot(u,t,110);await wait(110)}
- const L=m==='rush'&&['fly','spin','knee','back'].includes(mv)||mv==='rise',r=hit(u,t,.54,{big:1,...moveOpt(mv),pop:L?.3:0,rage:HURT});if(m==='jump'){fx('crack',t.x,t.y+3,u.f.el,{ms:360,r:.8});scar(t.x,t.y+2,u.f.el,.6);drChip(t.x,t.y,u.f.el,DRC.chips[0])}if(m!=='shot')tween(u,{sc},140);return r}
+const FIN={rush:[110,1.1],jump:[70,.8],shot:[120,1.1]};
+/* 決めの一撃の時間割り：ため・速さ・当たるまで・弾の時間 */
+const finOf=([,m,mv],p)=>{const[a,b]=FIN[m],sp=b*(p.rate[1]/1.3)**(m==='jump'?.32:.5);return{pre:m==='shot'?Math.round(a*.55+p.approach*.34):Math.max(55,a+p.wind*.45),sp,at:MV[mv].at/sp,flight:m==='shot'?p.flight:0}};
+async function finisher(u,t,g,nm,p=comboOf(u.id)){const[name,m,mv]=nm,{pre,sp,at,flight}=finOf(nm,p),d=u.dir,sc=u.sc,x0=u.x;if(g)g.ms=g.t+pre+at+flight+16;
+ say(u.x,Math.max(66,u.y-138*u.sc),name,{col:EL[u.f.el][1],size:17,ms:620,vy:-.012});
+ if(m==='rush'){play(u,nArtMove(u,3,'power'));await tween(u,{x:x0-d*p.wind},pre);sfx('whoosh');dashFx(u,p.entry==='heavy'?1.14:.9);u.ghost=at+100;tween(u,{x:x0+d*p.push,sc:sc*1.1},at*.85,k=>k*k)}
+ else if(m==='jump'){play(u,nArtMove(u,3,'power'));await wait(pre);sfx('whoosh');u.ghost=at;comboHop(u,p.fhop||74,at);tween(u,{x:x0+d*p.push,sc:sc*1.1},at*.6)}
+ else{play(u,nArtMove(u,3,'power'));fx('charge',u.x+d*24,mid(u),u.f.el,{ms:pre});await wait(pre)}
+ await strike(u,nArtMove(u,2,mv),sp);if(m==='shot'){comboShot(u,t,flight,p,2);await wait(flight)}
+ const L=m==='rush'&&['fly','spin','knee','back'].includes(mv)||mv==='rise',r=hit(u,t,.54,{big:1,...moveOpt(mv),pop:L?.3:0,rage:HURT});
+ if(m==='jump'){fx('crack',t.x,t.y+3,u.f.el,{ms:360,r:.8});scar(t.x,t.y+2,u.f.el,.6);drChip(t.x,t.y,u.f.el,DRC.chips[0]);if(p.entry==='heavy')landFx(u,.8)}
+ if(m!=='shot')tween(u,{sc},140);return r}
 /* 殴る相手との間合い */
 const reach=u=>sheets.has(u.id)?84:54;
 async function strike(u,mv,sp=1){play(u,mv);u.rate=sp;await wait(MV[mv].at/sp)}
@@ -52,32 +56,34 @@ const moveOpt=mv=>({ang:ANG[mv]||0,low:mv==='low'||mv==='tackle'||mv==='palm'});
 const HURT=6;
 /* ----- 目押しコンボ ----- 手動のとき、味方の最後の一撃に合わせてタップすると追加の一撃。時間の判定は実時間 */
 const MEO={PERFECT:{w:70,mul:.36,rage:12,col:'#ffe03a',se:'perfect'},GREAT:{w:120,mul:.28,rage:9,col:'#6dff8a',se:'ready'},GOOD:{w:185,mul:.2,rage:6,col:'#7ad0ff',se:'tap'}},meoRate=()=>Math.min(B.speed,1.4);
-function meoRing(tg,ms){const g={tg,t:0,ms,j:''};g.p=new Promise(r=>g.done=j=>{if(g.over)return;g.over=1;g.j=j;B.meo=B.meo.filter(x=>x!==g);if(MEO[j]){B.meoN++;B.vOk++;B.meoMax=Math.max(B.meoMax,B.meoN);if((S.tk.meo||0)<3){S.tk.meo=(S.tk.meo||0)+1;save()}}else B.meoN=0;g.n=B.meoN;r()});B.meo.push(g);B.vN++;return g}
+function meoRing(tg,ms){const g={tg,t:0,ms,j:''};g.p=new Promise(r=>g.done=j=>{if(g.over)return;g.over=1;g.j=j;B.meo=B.meo.filter(x=>x!==g);if(MEO[j]){B.meoN++;B.vOk++;B.meoMax=Math.max(B.meoMax,B.meoN);if((S.tk.meo||0)<3){S.tk.meo=(S.tk.meo||0)+1;save()}}else B.meoN=0;g.n=B.meoN;r()});B.meo.push(g);meoSort();B.vN++;return g}
 function tapMeo(){const g=B?.meo?.[0];if(!g||B.paused||B.ring||cam.stop>0&&g.t<g.ms-60)return false;const d=(g.t-g.ms)/meoRate(),a=Math.abs(d);if(d<-420)return false;g.done(a<=MEO.PERFECT.w?'PERFECT':a<=MEO.GREAT.w?'GREAT':a<=MEO.GOOD.w?'GOOD':'BAD');if(g.j==='BAD'){say(g.tg.x,mid(g.tg)-58,'BAD',{col:'#b8a8c8',size:17,ms:500});sfx('no')}else sfx(MEO[g.j].se);return true}
 async function meoHit(u,t,g,set){await g.p;const m=MEO[g.j];if(!m)return 0;const up=1+Math.min(5,g.n-1)*.06;say(u.x,mid(u)-62,g.j+'!',{col:m.col,size:g.j==='PERFECT'?27:g.j==='GREAT'?23:20,ms:700});if(g.n>1)say(W*.5,HZ*.5,`目押し ×${g.n}  威力+${Math.round((up-1)*100)}%`,{col:'#ffd23c',size:22,ms:650});u.rage=Math.min(100,u.rage+m.rage);B.dirty=1;if(t.hp<=0)return 0;
- const nm=NORMAL[u.id],mv=nm[1]==='shot'?nm[2]:set[2+u.mi%2];await strike(u,mv,1.5);if(nm[1]==='shot'){shoot(u,t,80);await wait(80)}fx('ring',t.x,mid(t),u.f.el,{ms:320,r:70});return hit(u,t,m.mul*up,{big:1,...moveOpt(mv),rage:HURT})}
+ const nm=NORMAL[u.id],p=comboOf(u.id),mv=p.moves[2];await strike(u,nArtMove(u,2,mv),1.5);if(nm[1]==='shot'){comboShot(u,t,80,p,3);await wait(80)}fx('ring',t.x,mid(t),u.f.el,{ms:320,r:70});return hit(u,t,m.mul*up,{big:1,...moveOpt(mv),rage:HURT})}
 /* 総攻撃：3人以上の輪をすべて成功させたごほうび。全員で飛びかかる */
 async function allOut(b){const us=live(0).filter(u=>!u.eff.stun),home=us.map(u=>[u.x,u.y]);if(!us.length)return;b.allout=(b.allout||0)+1;b.banner={s:'総攻撃！！',t:0,ms:760};sfx('cut');sfx('super');tween(cam,{dim:.5},160);art('super',W/2,HZ+(H-HZ)*.3,FXC.sup.w,{ms:620,back:1});for(const u of us){u.busy=1;u.z=1;play(u,'power');fx('aura',u.x,u.y,u.f.el,{ms:520,u})}await wait(520);
- for(let k=0;k<3&&live(1).length;k++){await Promise.all(us.map(async(u,i)=>{const e=live(1),t=e[(i+k)%e.length];await wait(i*38);if(!t)return;u.ghost=150;play(u,'run');sfx('whoosh');await tween(u,{x:t.x-u.dir*(reach(u)*t.sc**.7+(i%3)*9),y:t.y+(i%3-1)*7},120);const mv=SET[u.f.mv][(k+i)%SET[u.f.mv].length];await strike(u,mv,1.6);if(t.hp>0)hit(u,t,.17,{...moveOpt(mv),rage:2,big:k===2,pop:k===2?.32:0})}));
+ for(let k=0;k<3&&live(1).length;k++){await Promise.all(us.map(async(u,i)=>{const e=live(1),t=e[(i+k)%e.length];await wait(i*38);if(!t)return;u.ghost=150;play(u,'run');sfx('whoosh');await tween(u,{x:t.x-u.dir*(reach(u)*t.sc**.7+(i%3)*9),y:t.y+(i%3-1)*7},120);const mv=comboOf(u.id).moves[k];await strike(u,nArtMove(u,k,mv),1.6);if(t.hp>0)hit(u,t,.17,{...moveOpt(mv),rage:2,big:k===2,pop:k===2?.32:0})}));
   if(k===2){flash(.22,'#fff3b0');for(const t of live(1))drChip(t.x,t.y,'地',DRC.chips[0])}shake(k===2?13:6)}
  await wait(130);tween(cam,{dim:0},200);us.forEach((u,i)=>{u.rate=1;u.rage=Math.min(100,u.rage+8);play(u,'hop');hopTo(u,...home[i],220,34)});b.dirty=1;await wait(230);for(const u of us){u.ghost=0;u.z=0;u.busy=0;if(u.hp>0)play(u,'idle')}}
-async function normal(u){if(u.hp<=0||ended())return;const t=target(u);if(!t)return;const hx=u.x,hy=u.y,set=SET[u.f.mv],nm=NORMAL[u.id],ranged=nm[1]==='shot',a=set[u.mi%2],a2=set[(u.mi+2)%2],approach=160,flight=ranged?110:0;u.busy=1;u.z=1;
- const g=B.meoOn&&!u.side?meoRing(t,approach+MV[a].at/1.25+MV[a2].at/1.35+160+finMs(nm)+40+2*flight):null;
- const px=t.x-u.dir*reach(u)*t.sc**.7;
- if(ranged){play(u,'power');fx('charge',u.x+u.dir*22,mid(u),u.f.el,{ms:approach});await wait(approach)}
- else{sfx('whoosh');play(u,'run');u.ghost=approach+80;dashFx(u,.9);await tween(u,{x:px,y:t.y+1},approach,k=>1-(1-k)**2.4)}
- u.mi++;let ld=0;
- // Two existing damage events: only their motion and projectile travel are changed.
- const one=async(m,v,mul)=>{const dur=MV[m].at/v;
-  if(ranged){play(u,nm[2]);u.rate=MV[nm[2]].at/dur;await wait(dur);shoot(u,t,flight);await wait(flight)}
-  else{u.ghost=110;tween(u,{x:px+u.dir*9},Math.min(74,dur),k=>1-(1-k)**2);await strike(u,m,v)}
+/* 最後の一撃までの時間の見こみ：[はじめから, 近づいたあと, 1発目のあと]。待ち1回につき平均半コマ、長くかかる。
+   目押しの輪はこの時間で縮み、1発ごとに残り時間を合わせ直す */
+function comboPlan(u){const p=comboOf(u.id),nm=NORMAL[u.id],far=nm[1]==='shot',slack=far?24:16,f=finOf(nm,p),b=i=>MV[p.moves[i]].at/p.rate[i]+p.gap[i]+(far?p.flight:0)+slack,c=b(1)+f.pre+f.at+f.flight+16+slack;return[p.approach+b(0)+c+12,b(0)+c,c]}
+/* 先に縮みきる輪を先頭に。タップは先頭の輪に効く */
+const meoSort=()=>B.meo.sort((a,b)=>a.ms-a.t-b.ms+b.t);
+async function normal(u){if(u.hp<=0||ended())return;const t=target(u);if(!t)return;
+ const hx=u.x,hy=u.y,homeSc=u.sc,nm=NORMAL[u.id],p=comboOf(u.id),ranged=nm[1]==='shot',flight=ranged?p.flight:0,px=t.x-u.dir*reach(u)*t.sc**.7;u.busy=1;u.z=1;
+ const plan=comboPlan(u),g=B.meoOn&&!u.side?meoRing(t,plan[0]):null,sync=i=>{if(g){g.ms=Math.max(g.t+60,g.t+plan[i]);meoSort()}};
+ await comboApproach(u,t,p,px);sync(1);u.mi++;let ld=0;
+ const one=async(i,mul)=>{const m=p.moves[i],v=p.rate[i],dur=MV[m].at/v,gap=p.gap[i];
+  if(ranged){await strike(u,nArtMove(u,i,m),v);comboShot(u,t,flight,p,i);await wait(flight)}
+  else{u.ghost=p.entry==='heavy'?50:110;comboHop(u,p.hop[i],dur);tween(u,{x:px+u.dir*p.step[i]},Math.min(90,dur),k=>1-(1-k)**2);await strike(u,nArtMove(u,i,m),v)}
   ld+=hit(u,t,mul,{...moveOpt(m),rage:HURT});
-  if(!ranged)tween(u,{x:px-u.dir*7},80);await wait(80)};
- await one(a,1.25,.24);await one(a2,1.35,.26);
- ld+=await finisher(u,t,g,nm);if(g)ld+=await meoHit(u,t,g,set);if(u.leech&&ld>0)heal(u,ld*u.leech);await wait(g?90:170);
+  if(!ranged){const recoil=p.entry==='heavy'?2:p.entry==='weave'?13:7;tween(u,{x:px-u.dir*recoil},gap,k=>1-(1-k)**2)}
+  await wait(gap)};
+ await one(0,.24);sync(2);await one(1,.26);
+ ld+=await finisher(u,t,g,nm,p);if(g)ld+=await meoHit(u,t,g,SET[u.f.mv]);if(u.leech&&ld>0)heal(u,ld*u.leech);await wait(g?90:170);
  u.rate=1;u.rage=Math.min(100,u.rage+25);if(u.ts==='猛攻')rageUp(u,u.side?10:Math.round(20*u.sk2),'猛攻');B.dirty=1;
- if(ranged){play(u,'idle');await wait(200)}else{play(u,'hop');u.ghost=130;hopTo(u,hx,hy,200,22);await wait(200)}
- u.ghost=0;u.z=0;u.busy=0;if(u.hp>0)play(u,'idle')}
+ await comboReturn(u,hx,hy,p);u.sc=homeSc;u.ghost=0;u.z=0;u.busy=0;if(u.hp>0)play(u,'idle')}
 const hopTo=(u,x,y,ms,h=26)=>{tween(u,{x,y},ms,k=>k);const o={k:0};u.hop=h;u.hopT=0;u.hopMs=ms};
 
 /* ----- 必殺技 ----- q:タイミング倍率。体の動きは ult.js の PLAY */
@@ -129,7 +135,8 @@ async function run(b){if(b.demo)return;const ids=[...b.team,...waveIds(b.waves)]
   await wait(850);if(!live(0).length)return finish(b,false);
   if(w<b.waves.length-1){for(const u of live(0)){u.eff={};play(u,'run');tween(u,{x:u.x+W},620,x=>x*x)}await wait(560);b.wipe={t:0,ms:460};await wait(230)}}
  finish(b,true)}
-async function volley(b,us){const js=[];for(const u of us){if(ended())break;if(u.eff.stun){say(u.x,mid(u)-30,'動けない',{col:'#8fe9ff',size:17});continue}js.push(normal(u));await wait(b.meoOn?430:330)}await Promise.all(js)}
+/* 攻撃の長さは人によって違うので、輪の終わりが重ならないように始める間をあける */
+async function volley(b,us){const js=[];let end=0;for(const u of us){if(ended())break;if(u.eff.stun){say(u.x,mid(u)-30,'動けない',{col:'#8fe9ff',size:17});continue}if(b.meoOn){const d=comboPlan(u)[0],gap=end+400-b.vt-d;if(gap>0)await wait(gap);if(ended())break;end=b.vt+d}js.push(normal(u));await wait(330)}await Promise.all(js)}
 async function finish(b,win){b.over=true;b.deaths=b.units.filter(u=>!u.side&&u.hp<=0).length;b.banner={s:win?'WINNER':'LOSE',t:0,ms:1700,big:1,win};bgm('');sfx(win?'win':'lose');if(win)for(const u of live(0))play(u,'win');await wait(1700);UI.result(b,win)}
 /* ----- 毎フレーム ----- */
 function tick(raw){if(!B||B.paused)return;if(B.ring){B.ring.t+=raw;if(B.ring.t>B.ring.ms+230)B.ring.done('BAD')}
@@ -219,7 +226,7 @@ function cutIn(c,q){const k=q.t/q.ms,[a,b]=EL[q.el],e=k<.22?1-(1-k/.22)**3:k>.82
  c.strokeStyle='#fff';c.lineWidth=4;c.beginPath();c.moveTo(-W,-h/2*open+26);c.lineTo(W,-h/2*open-26);c.moveTo(-W,h/2*open+26);c.lineTo(W,h/2*open-26);c.stroke();c.restore();
  if(k>.12){const s=[...q.name].length;if(q.aw)txt(c,'MAX必殺技',W/2+d*W*.17,cy-h*.2,24,'',{g:['#fff','#ffe03a','#ff8a1f'],ink:'#5a1400'});txt(c,q.name,W/2+d*W*.17,cy+h*.27,Math.min(50,W*.58/s),'',{sc:k<.24?2-(k-.12)*8.3:1,g:['#fff','#fff3b0',b]});txt(c,FIGHTERS[q.id].name,W/2+d*W*.17,cy+h*.27-Math.min(50,W*.58/s)-4,15,'#fff')}}
 /* ----- お手本 ----- 育成画面から、通常技と必殺技の動きを見る */
-async function demo(id,aw){go('war');layout();const ids=[id,'guard','thug','shade'];startBattle({stage:{},name:'',lv:1,bg:'temple',waves:['guard@0 thug@1 shade@2'],team:[],auto:true,speed:1,maxR:1,demo:id});const b=B;$('war').classList.add('demo');$('bPause').textContent='もどる';
+async function demo(id,aw,onlyNormal=false){go('war');layout();const ids=[id,'guard','thug','shade'];startBattle({stage:{},name:'',lv:1,bg:'temple',waves:['guard@0 thug@1 shade@2'],team:[],auto:true,speed:1,maxR:1,demo:id});const b=B;$('war').classList.add('demo');$('bPause').textContent='もどる';
  const u=unit(id,0,1,{lv:20,aw});b.units=[u];if(u.sp.kind==='heal')b.units.push(unit(id==='ren'?'kai':'ren',0,0,{lv:9}),unit('gonzo',0,2,{lv:9}));for(const u of b.units)u.rage=0;await Promise.all([needSheets([...ids,'ren','gonzo']),needFx(ids)]);if(B!==b)return;spawn(0);for(const w of b.units){w.max=1e9;w.hp=w.side?1e9:6e8}
- await wait(800);await normal(u);await wait(350);await special(u,1);await wait(700);if(B===b)endDemo()}
+ await wait(800);if(B!==b)return;await normal(u);if(B!==b)return;await wait(350);if(B!==b)return;if(!onlyNormal)await special(u,1);await wait(700);if(B===b)endDemo()}
 let demoBack="detail";function endDemo(){$('war').classList.remove('demo');$('bPause').textContent='ポーズ';cur=B.demo;B.over=true;B=null;go('page',demoBack||'detail')}

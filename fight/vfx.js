@@ -89,7 +89,7 @@ const RAYC=el=>EL[el][1];
 const VFX={
  mark(c,f,k,R){vHit[f.m](c,f,k,f.r,f.el,f.seed%7,R);if(f.al){vAdd(c);vImg(c,VX.shock(f.el),0,f.r*.2,f.r*4.8*k**.6,f.r*2.2*k**.6,0,(1-k)*.7)}},
  fly(c,f,k,R){const dx=f.tx-f.x,dy=f.ty-f.y,A=f.arc||0;c.translate(dx*k,dy*k-Math.sin(k*Math.PI)*A);if(f.grow)return vOrb(c,f,k,f.r,f.el,f.seed%7,R);c.rotate(Math.atan2(dy-Math.cos(k*Math.PI)*Math.PI*A,dx));vFly[f.m](c,f.r,f.el,k,f.seed%7,R)},
- shot(c,f,k,R){/* 光の尾を引いて飛ぶ */const a=Math.atan2(f.ty-f.y,f.tx-f.x),d=Math.hypot(f.tx-f.x,f.ty-f.y),l=Math.min(d*k,120),x=(f.tx-f.x)*k,y=(f.ty-f.y)*k,q=opt('vlite')?.5:1;c.save();vAdd(c);vImg(c,VX.glow(f.el),x-Math.cos(a)*l*.5,y-Math.sin(a)*l*.5,l*1.5+20,30,a,.8*q);vImg(c,VX.glow(f.el),x,y,92,92,0,.75*q);vImg(c,VX.glow('光'),x,y,34,34,0,.9*q);c.restore();VFX.fly(c,{...f,r:30,m:{火:'flame',氷:'snow',雷:'bolt',風:'moon',闇:'moon',光:'sun',地:'rock'}[f.el]},k,R)},
+ streak(c,f,k){/* 飛び道具の光の尾 */const a=Math.atan2(f.ty-f.y,f.tx-f.x),d=Math.hypot(f.tx-f.x,f.ty-f.y),l=Math.min(d*k,120),x=(f.tx-f.x)*k,y=(f.ty-f.y)*k,q=opt('vlite')?.5:1;c.save();vAdd(c);vImg(c,VX.glow(f.el),x-Math.cos(a)*l*.5,y-Math.sin(a)*l*.5,l*1.5+20,30,a,.8*q);vImg(c,VX.glow(f.el),x,y,92,92,0,.75*q);vImg(c,VX.glow('光'),x,y,34,34,0,.9*q);c.restore()},
  spark(c,f,k,R){vBoom(c,f.el,k,0,0,f.r*.8,f.seed,.8);vAdd(c);vImg(c,VX.rays(f.el),0,0,f.r*3*(.5+k*.6),f.r*3*(.5+k*.6),f.seed,(1-k)*.95)},
  cut(c,f,k){vAdd(c);c.scale(f.d,1);c.rotate(f.a);vImg(c,VX.gash(f.el),f.r*.15,0,f.r*2.3*(.6+k*.6),f.r*.62*(1-k*.6),0,1-k*k);vSparks(c,f,k,9,{col:['#fff',EL[f.el][1]],v:f.r*9,a:0,sp:1.5,g:300,w:1.7})},
  slash(c,f,k){vAdd(c);vImg(c,VX.gash(f.el),0,0,f.r*2.7*(.6+k*.5),f.r*.62*(1-k*.5),f.seed%6,(1-k)*1.6);vImg(c,VX.arc(f.el),0,0,f.r*1.9,f.r*1.9,f.seed%5+k*2,(1-k)*.7)},

@@ -43,11 +43,21 @@ const APOSE={
  MV.xpalm=M(100,'yp0',55,'yp1',55,'yp2',260);MV.xsweep=M(110,'ys0',60,'ys1',60,'ys2',260);MV.xlift=M(130,'yr0',80,'yr1',90,'yr2',500);for(const k of['xpalm','xsweep','xlift'])T(k,0,...MV[k].k);
  T('xgather',1,'zg1',110,'zg0',110);T('xdash',1,'zd1',60,'zd0',60);T('xaft',0,'za0',80,'za1',500);T('xend',0,'ze0',90,'ze1',600);MV.xra=M(90,'zr0',55,'zr1',55,'zr2',260);MV.xrb=M(90,'zq0',55,'zq1',55,'zq2',260);MV.xfin=M(100,'zf0',65,'zf1',80,'zf2',500);for(const k of['xra','xrb','xfin'])T(k,0,...MV[k].k);
  MV.xhitA=M(80,'xa0',55,'xa1',50,'xa2',200);MV.xhitB=M(80,'xb0',50,'xb1',50,'xb2',200);MV.xrise=M(90,'xr0',55,'xr1',90,'xr2',200);for(const k of['xhitA','xhitB','xrise'])T(k,0,...MV[k].k)}
-/* 絵の置き場所：8番からは必殺技の絵 */
-const cellOf=(s,c)=>c<8?[s.m[c+1],s.q]:[s.x.m[c-7],s.x.q];
+/* ----- 通常技だけの8コマ（番号16〜23：構え・一撃目・溜め・二撃目・戻り・溜め・決め・残心） -----
+ もとの型（MV）と同じ時間割りのまま、専用の絵に置きかえた動きを作る。傾きやしなりは、もとの型の半分ほどを足す */
+const NCELL=[[16,17,17],[18,19,20],[21,22,23]];
+function nArtMove(u,i,base){if(!sheets.get(u.id)?.n)return base;const an=`n${i}_${base}`;if(ANIM[an])return an;
+ const T=(loop,...k)=>{const p=[],d=[];for(let j=0;j<k.length;j+=2){const q=`${an}_${j/2}`;APOSE[q]=k[j];p.push(q);d.push(k[j+1])}ANIM[an]={k:p,d,ms:d.reduce((a,b)=>a+b,0),n:4,loop,nb:1}};
+ if(i===3)T(1,Q(21,-3,0,-3,{sq:6,sh:-3,sx:1.02}),110,Q(21,-2,0,-1,{sq:2}),110);else if(i===4)T(1,Q(16,0,0,-2,{sq:4}),130,Q(16,0,0,0),130);else if(i===5)T(1,Q(23,0,0,0,{sq:2}),420,Q(23,0,0,0),420);
+ else{const m=MV[base],A=ANIM[base],[w,s,e]=NCELL[i],n=A.k.length,soft=(c,p,f)=>Q(c,p.dx*.75,p.up*.45,clamp(p.rot*.28,-7,7),{sx:1+(p.sx-1)*.7,sy:1+(p.sy-1)*.5,sq:Math.min(6,p.sq*f),sh:clamp(p.sh*.5,-4,4)}),k=[];let t=0;
+  for(let j=0;j<n;j++){const hit=j&&t+A.d[j]>=m.at-1;k.push(soft(hit?s:w,APOSE[A.k[j]],hit?.35:.5),A.d[j]);t+=A.d[j]}
+  if(e!==s)k.push(Q(e,6,0,0,{sq:2}),90,Q(e,0,0,0),260);T(0,...k);MV[an]=m;SWING[an]=SWING[base];if(HEAVY[base])HEAVY[an]=1}
+ return an}
+/* 絵の置き場所：8番からは必殺技、16番からは通常技の絵 */
+const cellOf=(s,c)=>c<8?[s.m[c+1],s.q]:c<16?[s.x.m[c-7],s.x.q]:[s.n.m[c-15],s.n.q];
 /* ----- 読みこみ ----- 使う人の分だけ。古いものから捨てる */
 const sheets=new Map(),sheetW={},noSheet=new Set();
-function needSheet(id){if(!SHEETS[id]||noSheet.has(id)||sheets.has(id))return Promise.resolve();return sheetW[id]??=(async()=>{const im=await getImg(`img/s_${id}.webp`);if(im){let q=im;try{q=await createImageBitmap(im)}catch{}const s={q,m:SHEETS[id],tint:{}};if(typeof XSHEETS!=='undefined'&&XSHEETS[id]){const x=await getImg(`img/x_${id}.webp`);if(x){let z=x;try{z=await createImageBitmap(x)}catch{}s.x={q:z,m:XSHEETS[id]}}}sheets.set(id,s);const keep=new Set([...S.team,...(B?.units||[]).map(u=>u.id),...sheetNow]);for(const k of sheets.keys()){if(sheets.size<=22)break;if(!keep.has(k)){sheets.get(k).q.close?.();sheets.get(k).x?.q.close?.();sheets.delete(k)}}}else noSheet.add(id);delete sheetW[id]})()}
+function needSheet(id){if(!SHEETS[id]||noSheet.has(id)||sheets.has(id))return Promise.resolve();return sheetW[id]??=(async()=>{const im=await getImg(`img/s_${id}.webp`);if(im){let q=im;try{q=await createImageBitmap(im)}catch{}const s={q,m:SHEETS[id],tint:{}};if(typeof XSHEETS!=='undefined'&&XSHEETS[id]){const x=await getImg(`img/x_${id}.webp`);if(x){let z=x;try{z=await createImageBitmap(x)}catch{}s.x={q:z,m:XSHEETS[id]}}}if(NSHEETS[id]){const x=await getImg(`img/n_${id}.webp`);if(x){let z=x;try{z=await createImageBitmap(x)}catch{}s.n={q:z,m:NSHEETS[id]}}}sheets.set(id,s);const keep=new Set([...S.team,...(B?.units||[]).map(u=>u.id),...sheetNow]);for(const k of sheets.keys()){if(sheets.size<=15)break;if(!keep.has(k)){sheets.get(k).q.close?.();sheets.get(k).x?.q.close?.();sheets.get(k).n?.q.close?.();sheets.delete(k)}}}else noSheet.add(id);delete sheetW[id]})()}
 let sheetNow=[];const needSheets=ids=>{sheetNow=[...new Set(ids)].filter(Boolean);return Promise.all(sheetNow.map(needSheet))};
 const sheetsReady=ids=>ids.every(i=>!i||!SHEETS[i]||noSheet.has(i)||sheets.has(i));
 /* 残像や被弾の光に使う、1色でぬった絵 */
@@ -55,7 +65,7 @@ function tinted(s,c,col){return s.tint[c+col]??=(()=>{const[[x,y,w,h],im]=cellOf
 /* ----- 時間からポーズを出す ----- */
 const GETUP=Q(2,-6,0,-26,{sq:26}),AN=['dx','up','rot','sx','sy','sh','sq'];
 function artAt(an,t){const A=ANIM[an],n=A.k.length;t=A.loop?t%A.ms:Math.min(t,A.ms);let i=0;while(i<n-1&&t>=A.d[i]){t-=A.d[i];i++}
- const b=APOSE[A.k[i]],a=i?an==='rise2'&&i===1?GETUP:APOSE[A.k[i-1]]:A.loop?APOSE[A.k[n-1]]:an==='rise2'||an==='air'||an[0]==='x'?b:APOSE.a,u=Math.min(1,t/A.d[i]),e=A.loop?u*u*(3-2*u):1-(1-u)**2.6,r={c:b.c,fl:b.fl,mid:b.mid};for(const k of AN)r[k]=a[k]+(b[k]-a[k])*e;
+ const b=APOSE[A.k[i]],a=i?an==='rise2'&&i===1?GETUP:APOSE[A.k[i-1]]:A.loop?APOSE[A.k[n-1]]:an==='rise2'||an==='air'||an[0]==='x'||A.nb?b:APOSE.a,u=Math.min(1,t/A.d[i]),e=A.loop?u*u*(3-2*u):1-(1-u)**2.6,r={c:b.c,fl:b.fl,mid:b.mid};for(const k of AN)r[k]=a[k]+(b[k]-a[k])*e;
  /* 絵が切りかわった直後だけ、前の絵をうすく残してつなぐ */if(!A.loop&&a.c!==b.c&&t<55)r.old={...r,c:a.c,fl:a.fl,al:.5*(1-t/55)};return r}
 const artK=(id,m)=>116*bodySc(FIGHTERS[id])/m[0];
 function artXf(c,p){c.translate(p.dx,-p.up);if(p.mid)c.translate(0,-54);c.rotate(p.rot*Math.PI/180);if(p.mid)c.translate(0,54);c.scale(p.fl*p.sx,p.sy)}
@@ -68,7 +78,7 @@ function drawArt(c,id,an,t,x,y,sc,dir,tint){if(!SHEETS[id]||noSheet.has(id))retu
  if(p.old&&!tint){c.save();const g=c.globalAlpha;c.globalAlpha=g*p.old.al;artXf(c,p.old);artCell(c,s,p.old,k);c.restore()}
  artXf(c,p);artCell(c,s,p,k,tint);c.restore();return true}
 /* 技の先端（こぶし・足）の場所 */
-function artTip(id,an,t){const p=artAt(an,t),m=SHEETS[id],k=artK(id,m),[,,,,ax,ay,tx,ty]=p.c<8?m[p.c+1]:XSHEETS[id][p.c-7];let x=(tx-ax)*k*p.sx*p.fl,y=(ty-ay)*k*p.sy;/* 体当たりは肩、ひざ蹴りはひざ */if(p.c===1)[x,y]=an==='knee'?[30,-50]:[30,-84];const r=p.rot*Math.PI/180;if(p.mid)y+=54;[x,y]=[x*Math.cos(r)-y*Math.sin(r),x*Math.sin(r)+y*Math.cos(r)];if(p.mid)y-=54;return[x+p.dx,y-p.up]}
+function artTip(id,an,t){const p=artAt(an,t),m=SHEETS[id],k=artK(id,m),[,,,,ax,ay,tx,ty]=p.c<8?m[p.c+1]:p.c<16?XSHEETS[id][p.c-7]:NSHEETS[id][p.c-15];let x=(tx-ax)*k*p.sx*p.fl,y=(ty-ay)*k*p.sy;/* 体当たりは肩、ひざ蹴りはひざ */if(p.c===1)[x,y]=an==='knee'?[30,-50]:[30,-84];const r=p.rot*Math.PI/180;if(p.mid)y+=54;[x,y]=[x*Math.cos(r)-y*Math.sin(r),x*Math.sin(r)+y*Math.cos(r)];if(p.mid)y-=54;return[x+p.dx,y-p.up]}
 /* 軌跡の始まり：先端から見た[x,y]と、ふくらむ向き */
 const SWING={jab:[-46,2,0,-5],straight:[-74,6,0,-8],hook:[-62,-14,16,-34],upper:[4,92,44,34],lariat:[-86,-8,10,-26],hammer:[-40,-80,12,-26],tackle:[-80,-8,0,-10],low:[-44,34,10,30],round:[-52,66,26,34],spin:[-84,20,10,46],axe:[-40,-78,12,-22],knee:[-30,52,14,22],fly:[-84,-24,0,-20],palm:[-54,4,0,-8],slash:[-52,-58,14,-20],back:[-66,26,10,34],rise:[-26,88,42,36],xhitA:[-78,8,0,-10],xhitB:[-50,24,16,34],xrise:[-34,104,46,30],xpalm:[-56,4,0,-8],xsweep:[-70,-34,10,-30],xlift:[20,80,-20,20],xra:[-56,4,0,-8],xrb:[-60,-20,10,-26],xfin:[-84,-18,14,-30]};
 function artTrail(an,id,t){const m=MV[an],A=ANIM[an],t0=A.d[0],u=clamp((t-t0)/Math.max(30,m.at-t0),0,1);if(u<.2)return null;const[x,y]=artTip(id,an,Math.min(t,m.at+60)),[a,b,cx,cy]=SWING[an],pt=[];for(let i=0;i<=10;i++){const v=u*i/10,q=1-v;pt.push([x+a*q*q+2*q*v*(a/2+cx),y+b*q*q+2*q*v*(b/2+cy)])}return pt}

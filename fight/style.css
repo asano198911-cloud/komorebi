@@ -210,3 +210,5 @@ textarea,input{background:#151215;color:#fff0d9;border:1px solid #b48a4d}
 #nav button{white-space:nowrap}
 @media(max-width:350px){#nav2 button{font-size:9.5px!important}#nav button{font-size:10.5px}}
 @media(prefers-reduced-motion:reduce){.side .bar u{transition:none}}
+
+.normal-combo{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:9px;padding:8px 0 0;border-top:1px solid #b78b493d}.normal-combo p{flex:1 1 150px;color:#e5cda6;font-size:12px;line-height:1.5}.normal-combo .btn{font-size:12px;min-height:36px;padding:5px 12px}
