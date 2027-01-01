@@ -55,11 +55,32 @@ const CHAPTERS=[
   ['影の回廊',28,['shade@0 shade@1 shade@2 shade@4','shade@0 shade@2 guard@1 shade@3 shade@5','!sayo@4 shade@0 shade@1 shade@2'],'自分の影が、一つ多い。'],
   ['兄弟子',31,['guard@0 guard@1 guard@2 shade@4','shade@0 shade@1 shade@2 shade@3 shade@5','!jin@1 shade@3 shade@5'],'「帰れ、レン」。ジンは拳を下ろさない。'],
   ['砕けた大広間',34,['guard@0 guard@1 guard@2 guard@4','dolga@1 thug@0 thug@2','weiss@4 dolga@1 guard@0 guard@2'],'倒したはずの幹部たちが、再び立ちはだかる。'],
-  ['冥皇ゼオン',37,['guard@0 guard@1 guard@2 shade@3 shade@5','dolga@1 weiss@4','!zeon@1 shade@0 shade@2 guard@4'],'日食が満ちた。町の夜明けは、この拳にかかっている。']]}];
+  ['冥皇ゼオン',37,['guard@0 guard@1 guard@2 shade@3 shade@5','dolga@1 weiss@4','!zeon@1 shade@0 shade@2 guard@4'],'日食が満ちた。町の夜明けは、この拳にかかっている。']]},
+ {name:'夏の大武闘祭',bg:'arena',st:[
+  ['開会の一番太鼓',40,['thug@0 thug@2 kofi@4','thug@0 thug@1 thug@2 kofi@4','!hachi@1 kofi@4 thug@0 thug@2'],'道場を建て直すための、町じゅうのお祭りが始まる。'],
+  ['屋台通りの大さわぎ',42,['thug@0 ako@1 thug@2','ako@1 touma@4 thug@0','ako@1 touma@3 karin@5 thug@0'],'出前と花火と歌手が、まとめてぶつかった。'],
+  ['予選・早い者勝ち',44,['pico@1 shade@3 shade@5','shun@0 pico@2 shade@4','rio@1 shun@0 pico@2 shade@4'],'速さじまんがそろった、にぎやかな予選。'],
+  ['力くらべ',46,['taiga@1 thug@0 thug@2','gorota@1 taiga@0 thug@3','!gatto@1 gorota@0 taiga@2'],'小細工なし。正面からぶつかるだけの三回戦。'],
+  ['準決勝・銀の剣',48,['kanta@1 guard@0 guard@2','ruri@4 kanta@1 guard@0','!elsa@1 ruri@4 kanta@0'],'剣を捨てた王者が、静かに礼をする。'],
+  ['決勝・無敗の女王',51,['konatsu@4 marin@1 thug@0','marin@0 konatsu@3 ako@2 karin@5','!ouka@1 marin@0 konatsu@4'],'百戦無敗。その相手に、最初の一敗を。']]},
+ {name:'霧の古城',bg:'castle',st:[
+  ['霧の渡し舟',53,['shade@0 shade@2 genji@4','genji@1 konatsu@4 shade@0','genji@1 konatsu@3 shade@0 shade@2 shade@5'],'霧の海で、老漁師が舟を止めた。'],
+  ['山小屋の夜',55,['nina@1 thug@0 thug@2','gorota@1 nina@0 shade@4','viktor@4 nina@0 gorota@1 thug@2'],'がけの上の山小屋。休む前に、もう一勝負。'],
+  ['からくり門',57,['guard@0 guard@1 guard@2','ryuji@1 guard@0 guard@2 guard@4','!gantz@1 ryuji@0 guard@2'],'門番のロボには、心があるという。'],
+  ['消える客人',59,['shion@4 shade@0 shade@2','kagerou@1 shade@3 shade@5','!kagerou@1 shion@4 shade@0 shade@2'],'うしろか、前か。だれもいない廊下で声がする。'],
+  ['百年ぶりの茶会',61,['sumire@4 guard@1 shade@0','shion@3 sumire@5 guard@0 guard@2','!isolde@1 sumire@4 guard@0'],'城主がすすめるお茶は、夜のように黒い。'],
+  ['終わらない夜',64,['shade@0 shade@1 shade@2 shion@4','tsubaki@1 shion@3 sumire@5','!nocturna@1 tsubaki@0 shade@4'],'城の屋上に、赤い幕が上がる。']]},
+ {name:'竜門の火口',bg:'volcano',st:[
+  ['熱砂の道',66,['amina@1 thug@0 thug@2','amina@1 shade@3 shade@5 thug@0','!amina@1 rio@0 shade@4'],'砂の上の足あとは、すぐに消えてしまう。'],
+  ['かじ師の試し',68,['tetsu@1 thug@0 thug@2','touma@4 tetsu@1 guard@0','!tetsu@1 touma@4 ryuji@0'],'鉄は、たたかれて強くなる。拳も同じだという。'],
+  ['日の社',70,['kanta@1 ruri@4 guard@0','kanta@0 ruri@3 karin@5 guard@2','!amane@4 kanta@1 ruri@3'],'黒い気を祓う巫女。その光は、少し熱い。'],
+  ['火口の寝床',72,['taiga@0 gatto@2 thug@4','hachi@1 gatto@0 thug@2','!bakuen@1 gatto@0 hachi@2'],'炎の中で眠る大男が、目を覚ました。'],
+  ['湖の竜',74,['shizuku@1 genji@4 shade@0','viktor@1 shizuku@0 genji@4','!ryuga@1 shizuku@0 viktor@4'],'かけらは六つ。竜は、自分ごと凍るつもりだ。'],
+  ['黒い太陽を作った男',77,['shade@0 shade@1 shade@2 kagerou@4','bakuen@1 amane@4 guard@0 guard@2','!hakuun@4 ryuga@1 shizuku@0'],'すべての始まりに、決着をつける時が来た。']]}];
 const STAGES=CHAPTERS.flatMap((c,i)=>c.st.map((s,j)=>({ch:i,no:j,id:i*6+j,name:s[0],lv:s[1],waves:s[2],text:s[3],bg:c.bg,boss:s[2][2].includes('!')})));
 /* エリート：同じ場所・番号は100から */
-const ELITE=STAGES.map(s=>({...s,id:100+s.id,elite:1,lv:Math.round(38+s.id*3.2)})),stageBy=i=>i>=100?ELITE[i-100]:STAGES[i];
+const ELITE=STAGES.map(s=>({...s,id:100+s.id,elite:1,lv:s.id<18?Math.round(38+s.id*3.2):110+(s.id-18)*5})),stageBy=i=>i>=100?ELITE[i-100]:STAGES[i];
 const MISSIONS=[
- ['win','クエストに勝つ',[1,5,15,30,60],i=>({gem:150+i*50})],['sp','必殺技を決める',[5,30,100,250],i=>({gem:150,scroll:3+i*2})],
+ ['win','クエストに勝つ',[1,5,15,30,60,100,160],i=>({gem:150+i*50})],['sp','必殺技を決める',[5,30,100,250],i=>({gem:150,scroll:3+i*2})],
  ['perfect','PERFECTを出す',[1,10,40,100],i=>({gem:200+i*50})],['up','格闘家を強化する',[3,20,60,150],i=>({coin:5000*(i+1)**2})],
- ['pull','格闘家をスカウト',[10,30,60,120],i=>({gem:300})],['star','クエストの★を集める',[6,18,36,54],i=>({gem:300+i*200})],['tower','百人塔をのぼる',[5,15,30,60],i=>({gem:300,scroll:5})]];
+ ['pull','格闘家をスカウト',[10,30,60,120],i=>({gem:300})],['star','クエストの★を集める',[6,18,36,54,80,108],i=>({gem:300+i*200})],['tower','百人塔をのぼる',[5,15,30,60],i=>({gem:300,scroll:5})]];
