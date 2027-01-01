@@ -26,8 +26,8 @@ iPhoneでは、Safariで開いて「共有」→「ホーム画面に追加」�
 
 - 遊ぶときは、書き出した絵（`yakata/i/`）を並べて見せるだけなので、電話でも軽く動きます
 - 遊びの流れとステージの一覧（`STAGES`）は `yakata/game.js`、イベントやショップなどは `yakata/meta.js`
-- 背景とさがす物は、持ち主の絵（`yakata/art/src/`）。描きなおさない。大きさをそろえて Real-ESRGAN（realesr-animevideov3-x4）で高精細にし、`tools/faces.py`（つぶれた小さな顔だけを直す。位置は `tools/faces.json`）、`tools/pic.py`（区画に切り分け）、`tools/items.py`（1つずつ切り抜き）の順に通す
-- いま使っている原画は、背景が `31`〜`43` と `15_onsen_ryokan`、さがす物が `17`、`18`、`25`、`26`。ほかは差しかえ前の絵。顔を直すのは温泉旅館だけ
+- 背景とさがす物は、持ち主の絵（`yakata/art/src/`）。描きなおさない。大きさをそろえて Real-ESRGAN（realesr-animevideov3-x4）で高精細にし、`tools/pic.py`（区画に切り分け）、`tools/items.py`（1つずつ切り抜き）の順に通す
+- いま使っている原画は、背景が `31`〜`44`、さがす物が `17`、`18`、`25`、`26`。ほかは差しかえ前の絵。顔や絵柄には手を加えない
 - かくし場所は `tools/spots.py` が `yakata/spots.js` に書き出す。床、壁、人のいる所を絵の画素で書いてある。背景を変えたら見なおす
 - アイコンとホーム画面（立体）は `node yakata/art/bake.js` で書き出す
 - 最後に `python3 yakata/tools/make.py` を実行する。文章を変えたときは M PLUS Rounded 1c ExtraBold の ttf を引数に付ける
