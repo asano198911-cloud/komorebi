@@ -214,3 +214,7 @@ textarea,input{background:#151215;color:#fff0d9;border:1px solid #b48a4d}
 .normal-combo{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:9px;padding:8px 0 0;border-top:1px solid #b78b493d}.normal-combo p{flex:1 1 150px;color:#e5cda6;font-size:12px;line-height:1.5}.normal-combo .btn{font-size:12px;min-height:36px;padding:5px 12px}
 /* ミッションの一括受け取り */
 .mi.all{position:sticky;top:0;z-index:2;background:#2a1519;border:1px solid #b78b49}
+/* 装備のまとめて強化 */
+.gbk{display:grid;gap:4px;max-height:38vh;overflow:auto;margin-bottom:8px}.gbk div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:center;padding:5px 10px;background:#191517e6;border:1px solid #7e5c36;font-size:14px}.gbk b{color:var(--sun)}.gbk small{grid-column:1/-1;font-size:12px;opacity:.85}.gbs{text-align:center;font-size:13px;line-height:1.6;margin-bottom:6px}.gbs b{color:var(--sun)}
+.gbf{text-align:center}
+@media(orientation:landscape){.gbt{display:flex;gap:12px}.gbt .tabs{flex:1}.gbk{grid-template-columns:1fr 1fr;max-height:max(84px,calc(100vh - 262px))}.gbf{display:flex;justify-content:center;align-items:center;gap:24px}.gbs{margin:0;text-align:left;line-height:1.4}}
