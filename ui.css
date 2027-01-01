@@ -1,25 +1,32 @@
 /* ===== 画面の部品（立体・かざり・光） ===== plus.css のあとに読み込む */
-.btn{position:relative;border:2.5px solid #fff;border-radius:17px;background:linear-gradient(#ffffff73,#ffffff1a) 50% 2px/calc(100% - 10px) 42% no-repeat,linear-gradient(#63c0ff,#1f78d6 62%,#1867c0);box-shadow:0 4px 0 #14509a,0 6px 7px #0003,inset 0 -3px 4px #0d3f7a59}
-.btn.green{background:linear-gradient(#ffffff80,#ffffff1f) 50% 2px/calc(100% - 10px) 42% no-repeat,linear-gradient(#8ee04f,#33a82c 62%,#279021);box-shadow:0 4px 0 #1b6d1c,0 6px 7px #0003,inset 0 -3px 4px #0f561859}
-.btn.off{background:linear-gradient(#ffffff59,#ffffff14) 50% 2px/calc(100% - 10px) 42% no-repeat,linear-gradient(#b9b6c2,#85828f);box-shadow:0 4px 0 #5f5c6a,0 6px 7px #0002}
-.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #0006}
-.ord .btn{border-width:2px;box-shadow:0 3px 0 #1b6d1c,0 4px 5px #0004}
+/* ぷっくりしたボタン: 上のハイライト＋下の厚み＋白いふち。--c1〜3 を変えるだけで色ちがいになる */
+:root{--ol:-1.4px 0 #5a2c12,1.4px 0 #5a2c12,0 -1.4px #5a2c12,0 1.4px #5a2c12,-1px -1px #5a2c12,1px -1px #5a2c12,-1px 1px #5a2c12,1px 1px #5a2c12,0 2.6px 1px #3a180866}
+.btn,#menu i,#bBack,#bBox,#pok,#side button>i,#snd,.chip span,#cx,#zx,#zhelp{--c1:#7accff;--c2:#1f78d6;--c3:#124a92;border:0;border-bottom:4px solid var(--c3);background:radial-gradient(ellipse 62% 26% at 50% 13%,#ffffffb8,#fff0),linear-gradient(var(--c1),var(--c2));box-shadow:inset 0 2px 0 rgba(255,255,255,.6),inset 0 -5px 8px #00000026,0 0 0 2.5px #fff,0 6px 7px 1px #0005;transition:transform .07s,box-shadow .07s,filter .07s}
+.btn,#menu button,.chip span,#side button>span{text-shadow:var(--ol)}.btn{position:relative;border-radius:17px}
+.btn.green,#menu .go i,#bBack,#pok,.chip span{--c1:#aef063;--c2:#2f9f2a;--c3:#17641a}#bBox{--c1:#ffb2cc;--c2:#ea4f88;--c3:#98234f}#cx,#zx{--c1:#ff8a78;--c2:#e02a2f;--c3:#8f1219}
+.btn.off{--c1:#cfccd6;--c2:#85828f;--c3:#55525f}
+.btn:active,#menu button:active i,#bBack:active,#bBox:active,#pok:active,#side button:active>i,#snd:active,.chip:active span,#cx:active,#zx:active,#zhelp:active{transform:translateY(3px);filter:brightness(.93);box-shadow:inset 0 2px 5px #0005,0 0 0 2.5px #fff,0 1px 2px #0006}#menu button:active{transform:none}
+
 /* 上の数字 */
 .pill{border:2px solid #fff;background:linear-gradient(#fffef8,#f6e7c6 70%,#ecd6a8);box-shadow:0 0 0 1.5px #c9a468,0 3px 4px #0004;height:30px}.pill i{filter:drop-shadow(0 2px 1px #0004)}
 /* 横のボタン: 絵を大きく、下に青い名札 */
-#side button{-webkit-text-stroke:0;text-shadow:none;line-height:1}
-#side button>i{border:0;border-radius:0;background:radial-gradient(circle at 50% 56%,#ffffffd9 0 34%,#bfe4ff99 52%,#0000 68%);box-shadow:none;padding:3px;width:54px;height:54px;filter:drop-shadow(0 2px 2px #0005)}
-#side button>span{display:block;width:max-content;min-width:58px;max-width:78px;margin:-9px auto 0;position:relative;padding:4px 7px;border-radius:11px;color:#fff;font-size:11.5px;letter-spacing:-.04em;background:linear-gradient(#5db8fb,#2277d4);border:1.5px solid #fff;box-shadow:0 2px 2px #0004}
-#side button.lock>span{background:linear-gradient(#a8a5b3,#7d7a88)}
-@media(max-height:700px){#side button>i{width:44px;height:44px;padding:2px}}
+#side button{-webkit-text-stroke:0;line-height:1}
+#side button>i{border-radius:50%;width:54px;height:54px;padding:7px;box-shadow:inset 0 2px 0 rgba(255,255,255,.6),inset 0 -4px 7px #00000026,0 0 0 4px #fff,0 5px 6px 3px #0004}#side [data-f=book]>i,#side [data-f=day]>i{--c1:#ffc2d3;--c2:#f0648f;--c3:#a32a55}#side [data-f=wheel]>i,#side [data-f=contest]>i{--c1:#ffe58a;--c2:#f5a11c;--c3:#a8620a}#side [data-f=cards]>i{--c1:#d3b5ff;--c2:#8352d6;--c3:#4b2591}#side [data-f=zoo]>i,#side [data-f=order]>i{--c1:#bdf08a;--c2:#4aa83a;--c3:#226a1e}
+#side button>span{display:block;width:max-content;max-width:84px;margin:0 auto;position:relative;top:-3px;padding:1px 3px;color:#fff;font-size:13px;letter-spacing:-.04em}
+#side .lock>i{--c1:#b9b6c2;--c2:#85828f;--c3:#55525f}
+@media(max-height:700px){#side button>i{width:42px;height:42px;padding:5px}#side button>span{font-size:12px}}
+/* 受けとれるものがある時だけ、赤い「！」がはねる */
+.dot.on{background:radial-gradient(circle at 38% 28%,#ff8f80,#ee1f2d 62%);border:2.5px solid #fff;width:25px;height:25px;box-shadow:0 2px 3px #0006;animation:hop 1.1s infinite}.dot.on::after{content:"！";position:absolute;inset:0;color:#fff;font:900 15px/20px "Zen Maru Gothic",sans-serif;text-align:center;text-shadow:none;-webkit-text-stroke:0}#side .dot{right:4px;top:-8px}@keyframes hop{0%,55%,100%{transform:none}14%{transform:translateY(-9px) scale(1.06,1.1)}28%{transform:translateY(0) scale(1.14,.86)}40%{transform:translateY(-4px)}}.tabs b.dot.on{width:16px;height:16px;animation:none}.tabs b.dot.on::after{content:none}
 /* 窓: タイトルの看板が上にとび出す */
 #card{overflow:visible;border:0;background:none;box-shadow:none;max-height:calc(88% - 10px);margin-top:22px;--a:#4fb0fa;--b:#1f78d6;--d:#14509a}
-#card h2{position:relative;z-index:2;align-self:center;width:84%;margin:-22px 0 -24px;padding:9px 34px 10px;border-radius:24px;border:3px solid #fff;font-size:20px;background:linear-gradient(#ffffff66,#ffffff12) 50% 3px/calc(100% - 16px) 40% no-repeat,linear-gradient(var(--a),var(--b));box-shadow:0 0 0 3px var(--d),0 6px 0 var(--d),0 9px 8px #0005}
+/* ピンク〜コーラルのリボン */
+#card[class] h2{position:relative;z-index:2;align-self:center;width:78%;margin:-20px 0 -28px;padding:8px 14px 10px;border:0;border-radius:9px;font-size:20px;color:#fff;text-shadow:0 1.5px 0 #a3263f,0 -1px 0 #a3263f,1.2px 0 #a3263f,-1.2px 0 #a3263f,0 3px 2px #0004;background:linear-gradient(#ffffff8c,#fff0) 50% 3px/calc(100% - 12px) 36% no-repeat,linear-gradient(#ff9dbb,#fb6f7d 55%,#ee4f4b);box-shadow:inset 0 2px 0 rgba(255,255,255,.6),inset 0 -4px 0 #c5303d,inset 0 0 0 2px #ffe0b0a6,0 5px 6px #0005}
+#card[class] h2::before,#card[class] h2::after{content:"";position:absolute;top:11px;width:30px;height:calc(100% - 4px);background:linear-gradient(90deg,#d93d4a,#a91f36);clip-path:polygon(0 0,100% 0,100% 100%,0 100%,42% 50%)}#card[class] h2::before{right:100%}#card[class] h2::after{left:100%;transform:scaleX(-1)}
 #cbody{border:6px solid var(--b);border-radius:28px;background:linear-gradient(#fffaf0,#fff1d6);padding:42px 14px 16px;box-shadow:0 0 0 3px var(--d),0 7px 0 2px var(--d),0 12px 16px #0006,inset 0 0 0 3px #fff,inset 0 8px 14px #7a4a1040}
-#cx{right:-5px;top:-14px;width:44px;height:44px;border-radius:50%;border:3px solid #fff;background:linear-gradient(#ffb25a,#ee6a1c);font-size:25px;line-height:36px;font-weight:900;text-shadow:0 1px 2px #0006;box-shadow:0 3px 0 #a8420c,0 5px 5px #0004}
-#card.cards{border:0;box-shadow:none;--a:#b184ff;--b:#6c3fc4;--d:#42227c}#card.cards h2{background:linear-gradient(#ffffff66,#ffffff12) 50% 3px/calc(100% - 16px) 40% no-repeat,linear-gradient(var(--a),var(--b))}#card.cards #cbody{box-shadow:0 0 0 3px var(--d),0 7px 0 2px var(--d),0 12px 16px #0006,inset 0 0 0 2px #c9a6ff}
+#cx{right:-4px;top:-30px;width:46px;height:46px;border-radius:50%;font-size:27px;line-height:38px;font-weight:900;text-shadow:0 1px 2px #0006}
+#card.cards{border:0;box-shadow:none;--a:#b184ff;--b:#6c3fc4;--d:#42227c}#card.cards #cbody{box-shadow:0 0 0 3px var(--d),0 7px 0 2px var(--d),0 12px 16px #0006,inset 0 0 0 2px #c9a6ff}
 #card.week{border:0;--a:#5fc4ff;--b:#2f8fe8;--d:#1660a8}
-#card.store{--a:#c98250;--b:#8a5030;--d:#5a3018}#card.store h2{background:linear-gradient(#ffffff4d,#ffffff12) 50% 3px/calc(100% - 16px) 40% no-repeat,linear-gradient(var(--a),var(--b));border-bottom:3px solid #fff}#card.store::after{top:33px;border-radius:0;left:9px;right:9px;z-index:1}#card.store #cbody{padding-top:62px}
+#card.store{--a:#c98250;--b:#8a5030;--d:#5a3018}#card.store::after{top:33px;border-radius:0;left:9px;right:9px;z-index:1}#card.store #cbody{padding-top:62px}
 #card.zooc{--a:#9ad85c;--b:#4f9a34;--d:#2f6a20}
 .row{border:2px solid #fff;box-shadow:0 0 0 1.5px #ecd0a0,0 3px 0 #e2c28c}
 .bar{border:2px solid #fff;box-shadow:0 0 0 1.5px #0002;height:16px}.bar i{background:linear-gradient(#ffffff80 0 35%,#fff0 36%),linear-gradient(#9be85a,#3aa82e)}
@@ -39,8 +46,6 @@
 /* 下の案内: ふち取りとしま模様 */
 #itext{border:3px solid #fff;box-shadow:0 0 0 2px #e3b878,0 4px 0 1px #b9853f;background:linear-gradient(#fffdf6,#fff1d4)}#itext::after{content:"";position:absolute;left:10px;right:10px;bottom:-3px;height:5px;border-radius:3px;background:repeating-linear-gradient(115deg,#ee5b6e 0 8px,#fff 8px 14px,#4aa6f0 14px 22px,#fff 22px 28px)}
 #itext strong{border:2px solid #fff;line-height:22px}
-#bBack,#bBox{background:linear-gradient(#ffffff73,#ffffff10) 50% 2px/80% 38% no-repeat,linear-gradient(#7cc8fb,#2279d8);box-shadow:0 4px 0 #14509a,0 6px 6px #0004}
-#bBox{background:linear-gradient(#ffffff73,#ffffff10) 50% 2px/80% 38% no-repeat,linear-gradient(#ffa6c4,#ea4f88);box-shadow:0 4px 0 #a82a5c,0 6px 6px #0004}#bBox b[hidden]{display:none}
 #bagp{position:absolute;z-index:4;left:10px;right:10px;bottom:calc(var(--in,96px) + var(--b,0px) + 8px);background:linear-gradient(#fffaf0,#ffeccb);border:5px solid #ea4f88;border-radius:22px;box-shadow:0 0 0 2px #fff,0 6px 0 1px #a82a5c,0 12px 18px #0006;padding:8px 10px 12px;text-align:center;animation:born .2s}#bagp::after{content:"";position:absolute;left:20px;bottom:-16px;border:12px solid #0000;border-top-color:#ea4f88;border-bottom:0}
 #bagp h4{font-size:14px;margin:2px 0 5px}#bagp p{font-size:13px;padding:6px}#inb{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:6px;max-height:160px;overflow:auto}#bagp .slot{width:48px;height:48px;background:#fff;border:2px solid #f0c48a;box-shadow:inset 0 2px 3px #0002}#bagp #shelf{justify-content:center;margin:0}#bagp #shelf .slot{background:#5c3524;border-color:#3f2214}
 @media(max-height:700px){#bench{padding-top:17px}#bagp{bottom:calc(var(--in,88px) + var(--b,0px) + 8px)}#mul,#insp{height:27px;line-height:23px}}
@@ -84,12 +89,13 @@
 .dust .it>svg{opacity:.58;transform:none}.dust .heap{opacity:1}.dust .heap svg{opacity:1}
 .bolt{position:absolute;right:-1px;top:-2px;width:42%;height:42%;filter:drop-shadow(0 1px 1px #0006);animation:bolt 1.5s infinite alternate}@keyframes bolt{to{transform:scale(1.18)}}
 #app[data-sea] #info{background:linear-gradient(#ffffff40,#fff0 30%),linear-gradient(#3b9cf0,#1768c4);border-top:4px solid #ffe3a0}
-#menu .go i,#bBack{border-radius:50%}#bBack{width:66px;height:66px;border-width:4px;background:linear-gradient(#ffffff80,#fff0) 50% 4px/66% 34% no-repeat,linear-gradient(#a4ea58,#35a92b 70%,#23881f);box-shadow:0 4px 0 #1b6d1c,0 6px 6px #0005}#bBack i{inset:10px}
+#menu .go i,#bBack{border-radius:50%}#bBack{width:66px;height:66px}#bBack i{inset:10px}
 /* 注文 */
 .ord .btn{left:5%;right:5%;min-height:36px;line-height:30px;font-size:17px}.ord.rdy .need{box-shadow:0 0 0 2px #fff,0 0 12px 4px #8dff5c;animation:rdy .9s infinite alternate}@keyframes rdy{to{box-shadow:0 0 0 2px #fff,0 0 5px 1px #8dff5c}}
 .pay{line-height:19px}.pay.g3{top:30px}.pay i svg{display:block;width:100%;height:100%}
 /* 3つから選ぶ */
-#picker{min-height:204px}#pok{position:absolute;right:16px;top:-40px;width:72px;height:72px;padding:13px;border-radius:50%;border:4px solid #fff;background:linear-gradient(#ffffff80,#fff0) 50% 4px/66% 34% no-repeat,linear-gradient(#a4ea58,#35a92b 70%,#23881f);box-shadow:0 5px 0 #1b6d1c,0 8px 8px #0005;animation:bolt .8s infinite alternate}#pok.off{filter:grayscale(1) brightness(1.1);animation:none;opacity:.8}#pok svg{display:block;width:100%;height:100%}#ptitle{padding-right:84px;text-align:left}#popts .opt{padding-bottom:8px}
+#picker{min-height:204px}#ptitle{text-align:left}#popts{margin-right:88px}#pok{position:absolute;right:13px;top:86px;width:76px;height:76px;padding:12px;border-radius:50%;border-bottom-width:6px;animation:bolt .8s infinite alternate}#pok.off{filter:grayscale(1) brightness(1.12);animation:none;opacity:.85}#pok svg{display:block;width:100%;height:100%;filter:drop-shadow(0 2px 0 #17641a)}
+#popts .opt{background:#fff;border:0;border-radius:18px;padding:5px 2px 7px;font-size:12px;line-height:1.2;box-shadow:0 0 0 2.5px #e9cfa4,0 5px 0 2px #c79f68,0 8px 8px #0003}#popts .opt.on{box-shadow:0 0 0 3.5px #4fd23c,0 5px 0 3px #1f7a1a,0 0 18px 7px #a6ff6ecc;animation:pick .8s infinite alternate}@keyframes pick{to{box-shadow:0 0 0 3.5px #4fd23c,0 5px 0 3px #1f7a1a,0 0 9px 3px #a6ff6ecc}}
 /* 会話 */
 #tale #tname,#tale[data-who=you] #tname,#tale[data-who=letter] #tname{background:linear-gradient(#ffffff59,#fff0 45%),linear-gradient(#6fd04a,#2b9a2c);border:2px solid #fff;box-shadow:0 3px 0 #1b6d1c,0 4px 5px #0004}
 #tback{transition:filter .25s}#tale.dark #tback{filter:brightness(.1) saturate(.4)!important}#tale.dark #tme,#tale.dark #tyou{filter:brightness(.34) saturate(.5)!important}#tale.dark::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 74% 22%,#9fb8ff3d,#0000 45%);pointer-events:none}
@@ -112,3 +118,10 @@
 #itext p:has(strong){font-size:12.5px;line-height:1.35;word-break:normal;text-wrap:wrap}#itext .btn{padding:2px 8px}
 @media(max-width:350px){#info{gap:5px;padding-left:7px;padding-right:7px}#bBox{width:48px;height:48px}#itext{padding-left:8px;gap:3px}#itext p:has(strong){font-size:11px;line-height:13px}#itext strong{font-size:12.5px;line-height:15px}#itext .btn{padding:1px 6px;font-size:12.5px}}
 @media(max-height:620px){.ord.rdy .pay{bottom:80px}}
+/* 数字と文字の茶色いふちどり */
+.pill b{color:#fff;text-shadow:var(--ol);font-weight:900;font-size:17px}#menu button{-webkit-text-stroke:0;font-size:15px}#menu .go{-webkit-text-stroke:0;font-size:17px}#lv span,.glv,.pay,#mul,.ms button b,.gbox+b{text-shadow:var(--ol)}.pay{color:#fff}.ms button b{color:#fff}
+/* 光のほこり */
+#motes{position:absolute;inset:0;pointer-events:none;overflow:hidden}#home:has(#picker:not([hidden])) #motes{display:none}#motes i{position:absolute;border-radius:50%;background:#fff6cf;box-shadow:0 0 5px 1px #fff3b880;animation:mote 7s infinite alternate ease-in-out}#motes i:nth-child(even){animation-duration:9.5s;animation-delay:-4s}@keyframes mote{from{transform:translate(0,0);opacity:.15}50%{opacity:.9}to{transform:translate(14px,-34px);opacity:.1}}
+@media(max-width:350px){#popts{margin-right:70px;gap:6px}#pok{width:62px;height:62px;right:9px;padding:10px}#popts .opt{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.dot.on,#popts .opt.on,#motes{position:absolute;inset:0;pointer-events:none;overflow:hidden}#home:has(#picker:not([hidden])) #motes{display:none}#motes i{position:absolute;border-radius:50%;background:#fff6cf;box-shadow:0 0 5px 1px #fff3b880;animation:none}}
+#cx:focus-visible{outline:3px solid #ffd34d;outline-offset:3px}@media(min-height:701px){#side>div{gap:9px}}

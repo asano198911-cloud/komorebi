@@ -91,7 +91,7 @@ const evDot=id=>id==='wheel'?!daily().spin||S.spins>0:id==='cards'?S.packs>0:id=
 function sideHtml(){const n=chapNo(),btn=(id,t,ok,why,dot)=>`<button data-f="${id}" class="${ok?'':'lock'}"><i>${id==='zoo'?zooIcon():EXI[id]}</i><span>${ok?t:why}</span>${ok&&dot?'<b class="dot on"></b>':''}</button>`;
  const F=FEAT.map((f,i)=>f&&f.id!=='shelf'?[f,i]:0).filter(Boolean),nf=F.find(([f,i])=>i>n),feat=id=>{const q=F.find(z=>z[0].id===id);return q[1]<=n||q===nf?btn(id,id==='day'?'おねがい':q[0].name,q[1]<=n,`第${q[1]+1}章で`,q[1]<=n&&dotOf(id)):''};
  const ne=EV.find(q=>S.lv<q[2]),ev=EV.filter(q=>S.lv>=q[2]||q===ne).map(q=>btn(q[0],q[0]==='week'?'変身タスク':q[1],S.lv>=q[2],`Lv.${q[2]}で`,S.lv>=q[2]&&(evDot(q[0])||!S.evs.includes(q[0])))).join('');
- return`<div>${feat('day')+ev}</div><div>${btn('book','図鑑',true)+feat('contest')+feat('order')+feat('photo')}</div>`}
+ return`<div>${btn('book','図鑑',true)+ev}</div><div>${feat('day')+feat('contest')+feat('order')+feat('photo')}</div>`}
 function openEv(id){const q=EV.find(z=>z[0]===id);if(!evOpen(id)){beep(180);talk(`レベル${q[2]}になると「${q[1]}」であそべるよ。`);return}const f=({week:weekly,wheel,cards,zoo})[id];if(S.evs.includes(id))return f();S.evs.push(id);save();jingle(659,880);modal(q[1],`<div class="big">${id==='zoo'?zooIcon():EXI[id]}</div><p>${q[3]}</p><br><button class="btn green" id="okk">あそぶ！</button>`);$('okk').onclick=()=>{draw();f()}}
 /* 注文の列のうしろに並ぶ、あそびの札 */
 function chips(){const L=[];if(evOpen('cards'))L.push(['cards',PACK,S.packs]);if(evOpen('zoo'))L.push(['zoo',NUT,zooSt().t]);if(evOpen('week'))L.push(['week',EXI.week,weekReady()?'!':0]);return L.map(([id,a,n])=>`<button class="chip" data-ev="${id}" aria-label="${EV.find(q=>q[0]===id)[1]}"><i>${a}</i>${n?`<b>${n}</b>`:''}<span>行く</span></button>`).join('')}
