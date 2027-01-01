@@ -22,4 +22,4 @@ function thumb(id){if(id[0]==='r')return roomThumb(id);if(id[0]==='m')return`<sv
 /* ----- お客さん ----- */
 const WHO=[['ハルさん'],['レンさん'],['ユズさん'],['ダンさん'],['リタさん'],['モモさん'],['ゲンさん'],['サラさん'],['トキさん']];
 /* 絵は img/w0〜w8。full=物語の大きな立ち絵 */
-const face=(n,full)=>`<svg viewBox="${full?'318 -32 380 460':'348 -22 320 383'}" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${img('w'+n)}</svg>`;
+const face=(n,full)=>`<svg viewBox="${full?'150 60 1000 1144':'225 50 850 1020'}" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${img('w'+n)}</svg>`;
