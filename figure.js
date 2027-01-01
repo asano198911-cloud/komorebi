@@ -4,7 +4,7 @@ const bow=(x,y,s,f)=>`<g transform="translate(${x} ${y}) scale(${s})">${p('M0 0L
 const n1=v=>Math.round(v*10)/10;
 
 /* ----- ミオ: 1024x1536 の透過画像を重ねる。帽子とめがねだけ上に120はみ出す ----- */
-const pic1=n=>`img/${n}.webp`;
+const pic1=n=>globalThis.IMGS?.[n]||`img/${n}.webp`;   /* 1ファイル版では、中に入れた絵を使う */
 const img=n=>{const[x,y,w,h]=BB[n];return`<image href="${pic1(n)}" x="${x}" y="${y}" width="${w}" height="${h}"/>`};
 /* 長い髪は、肩の前にかかる束だけ服の上に重ねる */
 const LONG={h0:1,h1:1,h4:1,h5:1,h8:1},MIDI={b2:1,b3:1,b5:1,b9:1,ba:1,bb:1},SNEAKER={sd:1,s1:1,s5:1,s8:1,sc:1};

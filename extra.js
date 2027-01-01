@@ -15,9 +15,16 @@ const LETTER=svg('0 0 64 48',r(2,2,60,44,'#fffaf0',5,'stroke="#c9a36a" stroke-wi
 
 /* ----- 物語の画面 ----- */
 let tale=null,calm=0;
-function play(id,after){tale={id,i:0,after,met:null};$('tale').dataset.bg=STORY[id].bg;$('tback').innerHTML=backArt(STORY[id].bg);$('ttitle').textContent=STORY[id].t;$('tme').innerHTML='';layers(S.wear).forEach(fetchImg);Promise.all(layers(S.wear).map(fetchImg)).then(()=>{$('tme').innerHTML=bust(S.wear)});$('tyou').innerHTML='';$('tale').hidden=false;say()}
-function say(){const[w,t]=STORY[tale.id].s[tale.i],box=$('tbox');if(typeof w==='number'&&tale.met!==w){tale.met=w;$('tyou').innerHTML=face(w,1)}
- $('tale').dataset.who=w==='m'?'me':w==='t'?'letter':w==='-'?'none':'you';$('tname').textContent=w==='m'?'ミオ':w==='t'?'おばあちゃんの手紙':w==='-'?'':WHO[w][0];$('ttext').textContent=t;$('tcount').textContent=`${tale.i+1} / ${STORY[tale.id].s.length}`;box.classList.remove('pop');void box.offsetWidth;box.classList.add('pop');taleBar()}
+function play(id,after){tale={id,i:0,after,met:null};tale.bg=null;$('tale').classList.remove('dark');$('temo').hidden=true;setScene(MOOD_[id]?.[0]?.[1]||STORY[id].bg);$('ttitle').textContent=STORY[id].t;$('tme').innerHTML='';layers(S.wear).forEach(fetchImg);Promise.all(layers(S.wear).map(fetchImg)).then(()=>{$('tme').innerHTML=bust(S.wear)});$('tyou').innerHTML='';$('tale').hidden=false;say()}
+/* 場面をかえる。dark は、いまの場所のあかりが消える */
+function setScene(k){const T=$('tale'),B=$('tback');if(k==='dark'){if(!tale.bg)setScene(STORY[tale.id].bg==='stage'?'stage':'atelier');T.classList.add('dark');return}T.classList.remove('dark');if(tale.bg===k)return;const first=!tale.bg;tale.bg=k;T.dataset.bg=k;B.innerHTML=backArt(k);if(!first&&!calmFx())B.animate([{opacity:0,transform:'scale(1.06)'},{opacity:1,transform:'none'}],{duration:520,easing:'ease-out'})}
+/* 気持ちのマークを、話している人の頭のよこに出す */
+function emo(k,w,n=0){const e=$('temo');e.hidden=true;if(!k)return;const t=tale,i=t.i,R=$(w==='m'?'tme':'tyou').querySelector('image')?.getBoundingClientRect();if(!R||!R.width){if(n<12)setTimeout(()=>tale===t&&t.i===i&&emo(k,w,n+1),90);return}
+ const A=$('app').getBoundingClientRect(),me=w==='m';e.style.left=Math.max(8,Math.min(A.width-82,me?R.left-A.left+R.width*.74:R.left-A.left+R.width*.12))+'px';e.style.top=Math.max(96,R.top-A.top-26)+'px';e.className=k;e.innerHTML=EMO[k];e.hidden=false;
+ ({bang:()=>{beep(880,.07,'square',.04);beep(1320,.14,'square',.04,.07)},heart:()=>jingle(784,988,1318),anger:()=>{beep(150,.2,'sawtooth',.06);beep(120,.2,'sawtooth',.05,.1)},spark:()=>jingle(1046,1318,1568,2093),sweat:()=>{beep(520,.1,'sine',.05);beep(390,.16,'sine',.05,.1)},ask:()=>{beep(520,.09);beep(780,.16,'triangle',.07,.1)},note:()=>jingle(659,784,659,988),tear:()=>{beep(440,.25,'sine',.05);beep(349,.4,'sine',.05,.2)}})[k]?.();
+ if((k==='bang'||k==='anger')&&!calmFx())$(me?'tme':'tyou').animate([{translate:'0 0'},{translate:'0 -14px'},{translate:'0 0'},{translate:'0 -6px'},{translate:'0 0'}],{duration:360})}
+function say(){const[w,t]=STORY[tale.id].s[tale.i],box=$('tbox'),M=MOOD_[tale.id]?.[tale.i];if(M?.[1]){if(M[1]==='dark'&&tale.i)beep(90,.5,'sawtooth',.07);setScene(M[1])}if(typeof w==='number'&&tale.met!==w){tale.met=w;$('tyou').innerHTML=face(w,1)}
+ $('tale').dataset.who=w==='m'?'me':w==='t'?'letter':w==='-'?'none':'you';$('tname').textContent=w==='m'?'ミオ':w==='t'?'おばあちゃんの手紙':w==='-'?'':WHO[w][0];$('ttext').textContent=t;$('tcount').textContent=`${tale.i+1} / ${STORY[tale.id].s.length}`;box.classList.remove('pop');void box.offsetWidth;box.classList.add('pop');emo(M?.[0],w);taleBar()}
 function nextLine(){if(!tale)return;beep(560,.04,'triangle',.04);if(++tale.i<STORY[tale.id].s.length)say();else endTale()}
 function endTale(){const t=tale;if(!t)return;tale=null;auto_=false;clearTimeout(autoT);$('tlog').hidden=true;$('tale').hidden=true;if(!S.scn.includes(t.id))S.scn.push(t.id);save();calm=Date.now()+500;t.after?.()}
 function pending(){const n=chapter();for(let i=0;i<chapNo();i++)for(const k of['a'+i,'b'+i,...(i===4?['z']:[])])if(!S.scn.includes(k))return k;if(n<0)return S.scn.includes('zz')?null:'zz';if(!S.scn.includes('a'+n))return'a'+n;const d=CH[n][2].filter(t=>S.done.includes(t[0])).length;return d>=Math.ceil(CH[n][2].length/2)&&!S.scn.includes('b'+n)?'b'+n:null}
@@ -28,11 +35,11 @@ const HAND=svg('0 0 64 72','<path d="M24 6c4-3 9-1 10 4l3 20 16 4c6 2 8 6 7 12l-
 const CELL=i=>$('mat').children[i];
 function target(){if(tale||!$('curtain').hidden||!$('film').hidden||S.pick&&screen!=='home')return null;const veil=!$('veil').hidden;
  if(!S.skip&&S.tut<5){
-  if(S.pick)return veil?null:try_?{el:[$('pok')],t:'気に入ったら<em>これに決める</em>！'}:{el:[$('popts')],t:'3つの中から、<em>好きなもの</em>をさわって試してみてね。',top:1};
+  if(S.pick)return veil?null:try_?{el:[$('pok')],t:'気に入ったら<em>緑のチェック</em>で決定！'}:{el:[$('popts')],t:'3つの中から、<em>好きなもの</em>をさわって試してみてね。',top:1};
   if(veil){const b=S.tut===4&&$('cbody').querySelector('[data-buy="hair"]');return b?{el:[b],t:'ためたコインで、<em>髪をととのえよう</em>！'}:null}
   if(S.tut===0){if(screen==='home')return{el:[$('bWork')],t:'まずは<em>作業台</em>を見てみよう！'};const L=S.cells.map((q,i)=>q&&!q.s&&!q.g&&q.f==='sew'&&q.l===1?i:-1).filter(i=>i>=0);return L.length>1?{el:[CELL(L[0]),CELL(L[1])],t:'同じ<em>ボタン</em>を指で運んで、もう片方に重ねてね。',drag:1}:null}
   if(screen==='home')return S.tut===4?{el:[$('bTask')],t:'コインがたまったよ。<em>やること</em>を開いてみよう！'}:S.tut<3?{el:[$('bWork')],t:'<em>作業台</em>にもどろう！'}:null;
-  if(S.tut===1){const b=$('orders').querySelector('[data-o]');return b?{el:[b],t:'お客さんのほしい糸まきができた！<em>わたす</em>をおしてね。'}:null}
+  if(S.tut===1){const b=$('orders').querySelector('[data-o]');return b?{el:[b],t:'お客さんのほしい糸まきができた！<em>完了</em>をおしてね。'}:null}
   if(S.tut===2){const g=S.cells.findIndex(q=>q?.g);return{el:[CELL(g)],t:`<em>さいほう箱</em>をタップすると、材料が出てくるよ。あと${Math.max(1,S.e-EMAX+2)}回！`}}
   if(S.tut===4)return{el:[$('bBack')],t:'10コインたまった！<em>お店にもどって</em>みよう。'};
   return null}
@@ -96,7 +103,7 @@ let fromCt=false;
 const curSp=()=>SPECIAL[(S.sp||0)%SPECIAL.length];
 const spFind=q=>S.cells.findIndex(k=>k&&!k.s&&!k.g&&!k.b&&k.f===q[0]&&k.l===q[1]);
 const spReady=o=>o[2].every(q=>spFind(q)>=0);
-function special(){const o=curSp(),n=(S.sp||0)%SPECIAL.length;modal('特別注文',`<p>町の人の大きなお願い　${n+1} / ${SPECIAL.length}</p><div class="client"><i>${face(o[0])}</i><p><b>${WHO[o[0]][0]}</b><br>${o[1]}</p></div>`+o[2].map(q=>{const ok=spFind(q)>=0;return`<div class="row"><i>${I(ITEM[q[0]][q[1]-1])}</i><p>${FAM[q[0]].items[q[1]-1]} Lv.${q[1]}<small>${ok?'作業台にあるよ':'作業台で育てよう'}</small></p>${ok?'<b class="yes">✓</b>':''}</div>`}).join('')+`<br><p>お礼　<span class="inl">${UI.coin}</span>${o[3]}　<span class="inl">${UI.gem}</span>${o[4]}</p><br><button class="btn ${spReady(o)?'green':'off'}" id="spgo">${spReady(o)?'わたす':'まだそろっていないよ'}</button>`);
+function special(){const o=curSp(),n=(S.sp||0)%SPECIAL.length;modal('特別注文',`<p>町の人の大きなお願い　${n+1} / ${SPECIAL.length}</p><div class="client"><i>${face(o[0])}</i><p><b>${WHO[o[0]][0]}</b><br>${o[1]}</p></div>`+o[2].map(q=>{const ok=spFind(q)>=0;return`<div class="row"><i>${I(ITEM[q[0]][q[1]-1])}</i><p>${FAM[q[0]].items[q[1]-1]} Lv.${q[1]}<small>${ok?'作業台にあるよ':'作業台で育てよう'}</small></p>${ok?'<b class="yes">✓</b>':''}</div>`}).join('')+`<br><p>お礼　<span class="inl">${UI.coin}</span>${o[3]}　<span class="inl">${UI.gem}</span>${o[4]}</p><br><button class="btn ${spReady(o)?'green':'off'}" id="spgo">${spReady(o)?'完了':'まだそろっていないよ'}</button>`);
  $('spgo').onclick=()=>{if(!spReady(o))return beep(180);for(const q of o[2])S.cells[spFind(q)]=null;S.coin+=o[3];S.gem+=o[4];S.sp=(S.sp||0)+1;const ups=addXp(40);jingle(523,659,784,1046);draw();modal('ありがとう！',`<div class="client"><i>${face(o[0])}</i><p><b>${WHO[o[0]][0]}</b><br>${o[5]}</p></div><br><p>コイン +${o[3]}　ジュエル +${o[4]}</p><br><button class="btn green" id="okk">どういたしまして</button>`);$('okk').onclick=shut;levelUp(ups)}}
 
 /* 写真館 */

@@ -61,6 +61,11 @@ const STORY={
  b4:{t:'ひと針ずつ',bg:'atelier',s:[
   [7,'その角は、少しだけ布をゆるめて。……そう。トキさんと同じ手つきね。'],
   ['m','サラさんのドレスも、あと少しで仕上がります。'],
+  ['-','プツン。……町じゅうのあかりが、とつぜん消えました。'],
+  ['m','停電！？夜会は明日なのに、手もとが見えない……！'],
+  [7,'あわてないで。トキさんは、月あかりだけで縫っていたわ。目をとじて、布にさわってごらんなさい。'],
+  ['m','……ほんとだ。指先で、ぬい目がわかる！'],
+  ['-','ふたりは静かに針を動かしました。やがて、ぽうっとあかりがもどります。'],
   ['t','ミオへ。服は、ひとりで着ても、ひとりでは作れません。だれかを思うひと針が、いちばん強い糸になります。'],
   [7,'……あの人らしいわ。'],
   ['m','さあ、最後はわたしのドレス。夜会へ行こう！']]},
@@ -140,3 +145,32 @@ const SPECIAL=[
  [5,'歌うときにつけるイヤリングと、バラの花を。',[['jewel',4],['flower',6]],210,4,'きらきらして、声までよくひびきそう！'],
  [4,'司会の衣装に、ブローチと花束を合わせたいの。',[['jewel',5],['flower',7]],300,5,'さすがね。あなたに頼んでよかった。'],
  [7,'もう一度、わたしのミシンで始めたいの。',[['sew',7],['jewel',6]],380,6,'……ありがとう。今度は、最後までぬい上げるわ。']];
+
+/* 気持ちと場面: 話の番号 → 何行目 → [気持ち, 場面]。dark=停電・暗転 */
+const MOOD_={
+ a0:{0:['','atelier'],1:['','street'],2:['bang'],3:['heart'],4:['sweat']},
+ b0:{0:['ask'],2:['anger'],4:['bang'],5:['spark']},
+ a1:{0:['heart'],1:['sweat'],2:['note'],3:['spark'],4:['heart']},
+ b1:{0:['bang'],1:['sweat'],3:['ask']},
+ a2:{1:['bang'],2:['sweat'],3:['note','room'],4:['heart']},
+ b2:{0:['spark','atelier'],1:['','dark'],2:['ask','atelier'],3:['tear'],4:['bang']},
+ a3:{0:['spark'],1:['bang'],3:['note'],4:['spark']},
+ b3:{0:['ask'],1:['bang'],2:['tear'],3:['ask'],4:['anger'],5:['heart']},
+ a4:{0:['anger'],1:['sweat'],2:['spark'],4:['heart']},
+ b4:{0:['spark'],1:['note'],2:['','dark'],3:['bang'],5:['spark'],6:['','atelier'],8:['tear'],9:['spark']},
+ z:{0:['','night'],1:['bang'],2:['heart'],3:['note'],4:['ask','street'],6:['bang'],7:['','room']},
+ a5:{0:['heart'],1:['note'],2:['tear'],3:['heart'],5:['spark']},
+ b5:{0:['bang'],1:['heart'],2:['note'],3:['heart','room']},
+ a6:{0:['bang'],1:['spark'],2:['anger','atelier'],3:['','room'],4:['spark']},
+ b6:{0:['heart'],1:['spark'],2:['note'],4:['heart']},
+ a7:{0:['spark'],1:['sweat'],2:['heart'],3:['spark','stage'],4:['heart']},
+ b7:{0:['spark','atelier'],1:['heart'],2:['tear'],4:['spark']},
+ zz:{0:['','dark'],1:['bang','stage'],2:['heart'],3:['','stage'],4:['heart'],5:['tear'],6:['','room']}};
+const EB=(f,a)=>`<svg viewBox="0 0 80 80" aria-hidden="true"><path d="M40 4C62 4 76 17 76 35S62 65 44 66L30 78L31 65C14 62 4 51 4 35S18 4 40 4Z" fill="#fff" stroke="${f}" stroke-width="5"/>${a}</svg>`;
+const EMO={bang:EB('#e2513f','<path d="M34 15H46L43 42H37Z" fill="#e2513f"/><circle cx="40" cy="52" r="5" fill="#e2513f"/>'),ask:EB('#2f8fe8','<path d="M28 27Q28 15 40 15Q53 15 53 26Q53 33 45 37Q40 39 40 44" fill="none" stroke="#2f8fe8" stroke-width="7" stroke-linecap="round"/><circle cx="40" cy="54" r="4.600" fill="#2f8fe8"/>'),
+ heart:EB('#ff6b98','<path d="M40 56Q14 40 22 25Q32 14 40 27Q48 14 58 25Q66 40 40 56Z" fill="#ff4f86"/><path d="M27 29Q29 24 33 25" fill="none" stroke="#fff" stroke-width="3.500" stroke-linecap="round"/>'),
+ anger:EB('#d8312e','<path d="M33 15Q34 29 20 29M47 15Q46 29 60 29M33 56Q34 42 20 42M47 56Q46 42 60 42" fill="none" stroke="#e22e2a" stroke-width="7" stroke-linecap="round"/>'),
+ spark:EB('#f5a51c','<path d="M36 13Q38 33 56 36Q38 39 36 59Q34 39 16 36Q34 33 36 13Z" fill="#ffc22e"/><path d="M57 12Q58 21 66 22Q58 23 57 32Q56 23 48 22Q56 21 57 12Z" fill="#ffd75e"/>'),
+ sweat:EB('#4aa8e0','<path d="M40 13Q58 36 55 46Q51 57 40 57T25 46Q22 36 40 13Z" fill="#6cc8f5"/><path d="M32 44Q33 50 39 51" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>'),
+ tear:EB('#6a8fd0','<path d="M28 18Q40 36 37 43Q34 49 28 49T19 43Q16 36 28 18Z" fill="#6cb4f5"/><path d="M53 24Q63 38 60 45Q57 50 53 50T46 45Q43 38 53 24Z" fill="#9ad0ff"/>'),
+ note:EB('#8a63c4','<path d="M32 48V20L56 15V43" fill="none" stroke="#8a63c4" stroke-width="5" stroke-linejoin="round"/><ellipse cx="26.500" cy="49" rx="7.500" ry="6" fill="#8a63c4"/><ellipse cx="50.500" cy="44" rx="7.500" ry="6" fill="#8a63c4"/>')};

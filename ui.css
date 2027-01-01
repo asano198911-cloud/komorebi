@@ -41,7 +41,7 @@
 #itext strong{border:2px solid #fff;line-height:22px}
 #bBack,#bBox{background:linear-gradient(#ffffff73,#ffffff10) 50% 2px/80% 38% no-repeat,linear-gradient(#7cc8fb,#2279d8);box-shadow:0 4px 0 #14509a,0 6px 6px #0004}
 #bBox{background:linear-gradient(#ffffff73,#ffffff10) 50% 2px/80% 38% no-repeat,linear-gradient(#ffa6c4,#ea4f88);box-shadow:0 4px 0 #a82a5c,0 6px 6px #0004}#bBox b[hidden]{display:none}
-#bagp{position:absolute;z-index:4;left:10px;right:10px;bottom:calc(var(--in,96px) + var(--b,0px) + 8px);background:linear-gradient(#fffaf0,#ffeccb);border:5px solid #ea4f88;border-radius:22px;box-shadow:0 0 0 2px #fff,0 6px 0 1px #a82a5c,0 12px 18px #0006;padding:8px 10px 12px;text-align:center;animation:born .2s}#bagp::after{content:"";position:absolute;right:20px;bottom:-16px;border:12px solid #0000;border-top-color:#ea4f88;border-bottom:0}
+#bagp{position:absolute;z-index:4;left:10px;right:10px;bottom:calc(var(--in,96px) + var(--b,0px) + 8px);background:linear-gradient(#fffaf0,#ffeccb);border:5px solid #ea4f88;border-radius:22px;box-shadow:0 0 0 2px #fff,0 6px 0 1px #a82a5c,0 12px 18px #0006;padding:8px 10px 12px;text-align:center;animation:born .2s}#bagp::after{content:"";position:absolute;left:20px;bottom:-16px;border:12px solid #0000;border-top-color:#ea4f88;border-bottom:0}
 #bagp h4{font-size:14px;margin:2px 0 5px}#bagp p{font-size:13px;padding:6px}#inb{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:6px;max-height:160px;overflow:auto}#bagp .slot{width:48px;height:48px;background:#fff;border:2px solid #f0c48a;box-shadow:inset 0 2px 3px #0002}#bagp #shelf{justify-content:center;margin:0}#bagp #shelf .slot{background:#5c3524;border-color:#3f2214}
 @media(max-height:700px){#bench{padding-top:17px}#bagp{bottom:calc(var(--in,88px) + var(--b,0px) + 8px)}#mul,#insp{height:27px;line-height:23px}}
 /* ===== もりの仲間さがし ===== */
@@ -76,3 +76,39 @@
 .wink{opacity:0}#room .wink{animation:wink 5.4s infinite}@keyframes wink{0%,95.4%,98.6%,100%{opacity:0}96%,98%{opacity:1}}
 #room.close .wink{animation:none;opacity:1}@media(prefers-reduced-motion:reduce){#room .wink{animation:none}}
 @media(max-height:620px){:root{--st:160px;--in:66px}#street,#orders{height:calc(160px + var(--t,0px))}#info{height:calc(66px + var(--b,0px));padding-top:5px}#itext{height:56px;font-size:12.5px;line-height:1.35}#info button>i,#bBack,#bBox{max-height:54px}#say{bottom:calc(98px + max(14px,var(--b,0px)))}#bench{padding-top:14px}}
+
+/* ===== 作業台: 深い緑の市松もようと、赤いお店わく ===== */
+#app[data-sea] #mat{background:#2f7a49;border-color:#c62a3c;border-radius:13px;box-shadow:0 0 0 2px #ffd98a,0 0 0 7px #a81a2e,0 0 0 9px #ffe9b8,0 9px 0 7px #6e0d1c,0 16px 18px 4px #0007}
+#app[data-sea] .cell{box-shadow:none;background:none}#app[data-sea] .cell:nth-child(even){background:#256339}#app[data-sea] .cell.wanted{background:linear-gradient(#e6fbb4,#a5e069);box-shadow:inset 0 0 0 2px #fff,0 0 9px 1px #b8ff6a;border-radius:7px}
+#app .cell.sel::after{--g:#5cff52;inset:-1px;z-index:4;filter:drop-shadow(0 0 1px #0a4d12) drop-shadow(0 0 3px #7dff6e);animation:corner 1s infinite alternate}@keyframes corner{to{inset:3px}}
+.dust .it>svg{opacity:.58;transform:none}.dust .heap{opacity:1}.dust .heap svg{opacity:1}
+.bolt{position:absolute;right:-1px;top:-2px;width:42%;height:42%;filter:drop-shadow(0 1px 1px #0006);animation:bolt 1.5s infinite alternate}@keyframes bolt{to{transform:scale(1.18)}}
+#app[data-sea] #info{background:linear-gradient(#ffffff40,#fff0 30%),linear-gradient(#3b9cf0,#1768c4);border-top:4px solid #ffe3a0}
+#menu .go i,#bBack{border-radius:50%}#bBack{width:66px;height:66px;border-width:4px;background:linear-gradient(#ffffff80,#fff0) 50% 4px/66% 34% no-repeat,linear-gradient(#a4ea58,#35a92b 70%,#23881f);box-shadow:0 4px 0 #1b6d1c,0 6px 6px #0005}#bBack i{inset:10px}
+/* 注文 */
+.ord .btn{left:5%;right:5%;min-height:36px;line-height:30px;font-size:17px}.ord.rdy .need{box-shadow:0 0 0 2px #fff,0 0 12px 4px #8dff5c;animation:rdy .9s infinite alternate}@keyframes rdy{to{box-shadow:0 0 0 2px #fff,0 0 5px 1px #8dff5c}}
+.pay{line-height:19px}.pay.g3{top:30px}.pay i svg{display:block;width:100%;height:100%}
+/* 3つから選ぶ */
+#picker{min-height:204px}#pok{position:absolute;right:16px;top:-40px;width:72px;height:72px;padding:13px;border-radius:50%;border:4px solid #fff;background:linear-gradient(#ffffff80,#fff0) 50% 4px/66% 34% no-repeat,linear-gradient(#a4ea58,#35a92b 70%,#23881f);box-shadow:0 5px 0 #1b6d1c,0 8px 8px #0005;animation:bolt .8s infinite alternate}#pok.off{filter:grayscale(1) brightness(1.1);animation:none;opacity:.8}#pok svg{display:block;width:100%;height:100%}#ptitle{padding-right:84px;text-align:left}#popts .opt{padding-bottom:8px}
+/* 会話 */
+#tale #tname,#tale[data-who=you] #tname,#tale[data-who=letter] #tname{background:linear-gradient(#ffffff59,#fff0 45%),linear-gradient(#6fd04a,#2b9a2c);border:2px solid #fff;box-shadow:0 3px 0 #1b6d1c,0 4px 5px #0004}
+#tback{transition:filter .25s}#tale.dark #tback{filter:brightness(.1) saturate(.4)!important}#tale.dark #tme,#tale.dark #tyou{filter:brightness(.34) saturate(.5)!important}#tale.dark::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 74% 22%,#9fb8ff3d,#0000 45%);pointer-events:none}
+#temo{position:absolute;z-index:3;width:76px;height:76px;pointer-events:none;transform-origin:35% 100%;animation:emo .45s cubic-bezier(.2,1.6,.4,1) both,emof 1.2s .5s infinite alternate ease-in-out;filter:drop-shadow(0 3px 3px #0005)}#temo svg{width:100%;height:100%}#temo.anger{animation:emo .3s both,shake .16s .3s 6 alternate}@keyframes emo{from{transform:scale(0) rotate(-25deg)}to{transform:none}}@keyframes emof{to{translate:0 -6px}}@keyframes shake{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+/* 図鑑 */
+.tree{background:#fff8e6;border:2px solid #f0d3a0;border-radius:16px;padding:6px 8px 8px;margin-top:10px}.tree h3{display:flex;align-items:center;gap:8px;margin:0 0 6px;text-align:left}.tree h3 i{width:46px;height:46px;flex:none}.tree h3 i svg{width:100%;height:100%}.tree h3 i.no{filter:brightness(0);opacity:.2}.tree h3 span{flex:1;line-height:1.25}.tree h3 small{display:block;font-size:12.5px;font-weight:700;color:#8a6a4a}.tree h3 b{background:#2f8fe8;color:#fff;border-radius:12px;padding:0 10px;font-size:13px;line-height:24px}
+.tree .book{gap:8px 12px;margin:0}.tree .book div{position:relative}.tree .book div:not(:last-child)::after{content:"";position:absolute;right:-10px;top:26px;border:6px solid #0000;border-left:8px solid #f0a33a;border-right:0}.tree .book div:nth-child(4)::after{right:-9px}.tree .book em{display:block;font-style:normal;font-size:12px;font-weight:900;color:#2f7ad0}.tree .book .no i svg{opacity:1}.tree .inl{width:15px;height:15px;vertical-align:-3px}
+.gbox{position:relative}.gbox em{position:absolute;right:-9px;bottom:-4px;width:22px;height:22px;background:#fff;border-radius:50%;padding:2px;box-shadow:0 1px 2px #0005}.gbox svg{display:block;width:100%;height:100%}
+@media(max-height:620px){#bBack{width:54px;height:54px}#picker{min-height:196px}}
+@media(prefers-reduced-motion:reduce){#app .cell.sel::after,.bolt,.ord.rdy .need,#pok,#temo{animation:none}}
+/* 青い情報バー: 名前・LV・説明・売却 */
+#itext{padding:5px 6px 7px 10px}#itext::after{display:none}#itext p:has(strong){padding-top:0;align-self:center}#itext strong{position:static;display:block;width:max-content;max-width:100%;background:none;border:0;box-shadow:none;padding:0;color:#1a5cae;font-size:15px;line-height:20px;overflow:hidden;text-overflow:ellipsis}#itext .btn{flex:none}#why{top:-13px;right:-9px}#bBox{width:54px;height:54px}
+/* 報酬は、注文の品のすぐ上に1行で */
+.pay,.pay.g3{top:auto;right:auto;left:50%;bottom:50px;transform:translateX(-50%);white-space:nowrap;text-align:center;padding:1px 8px 1px 4px;line-height:20px;border-radius:10px;z-index:1}.pay i{margin-left:3px}.ord.rdy .pay{bottom:88px}.ord .btn{bottom:47px}
+#ptitle{font-size:16px;line-height:24px}#ptitle small{display:block;font-size:13px}
+.dust .it>svg{opacity:.72}.dust .heap svg{opacity:.85}
+#tale.dark[data-who=me] #tme,#tale.dark[data-who=you] #tyou{filter:brightness(.62) saturate(.6)!important}
+@media(max-height:620px){#itext{line-height:1.25}#itext strong{font-size:13.5px;line-height:17px}.ord.rdy .pay{bottom:80px}}
+.pay i{width:17px;height:17px;margin-left:2px}.pay.g3{font-size:12px;padding:1px 5px 1px 2px}.ord.rdy .pay{bottom:84px}
+#itext p:has(strong){font-size:12.5px;line-height:1.35;word-break:normal;text-wrap:wrap}#itext .btn{padding:2px 8px}
+@media(max-width:350px){#info{gap:5px;padding-left:7px;padding-right:7px}#bBox{width:48px;height:48px}#itext{padding-left:8px;gap:3px}#itext p:has(strong){font-size:11px;line-height:13px}#itext strong{font-size:12.5px;line-height:15px}#itext .btn{padding:1px 6px;font-size:12.5px}}
+@media(max-height:620px){.ord.rdy .pay{bottom:80px}}

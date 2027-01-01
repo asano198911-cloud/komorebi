@@ -17,15 +17,16 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
 /* ===== ルール（画面にさわらない） ===== */
 const need=()=>Math.round(12+9*S.lv+S.lv*S.lv*.8);
-const val=l=>Math.round(2**(l-1)*1.3)+3, sell=l=>Math.floor(2**(l-1)/3);
+const val=l=>Math.round(2**(l-1)*1.3)+3, sell=l=>Math.max(1,Math.floor(2**(l-1)/3));
 const around4=i=>[[i%COLS>0,i-1],[i%COLS<COLS-1,i+1],[i>=COLS,i-COLS],[i<COLS*(ROWS-1),i+COLS]].filter(q=>q[0]).map(q=>q[1]);
 function tick(){const n=Math.floor((Date.now()-S.et)/ETICK);if(S.e>=EMAX||n<0){S.et=Date.now();return}if(n>0){S.e=Math.min(EMAX,S.e+n);S.et+=n*ETICK}}
 const same=(a,b)=>a&&b&&!a.g&&!b.g&&!a.b&&!b.b&&a.x===b.x&&a.f===b.f&&a.l===b.l&&a.l<(a.x?TV[a.x]?4:0:8)&&b.s<2&&a.s===0;
 function see(f,l){const k=f+l;if(S.seen.includes(k))return false;S.seen.push(k);S.gem++;return true}
+let freed=[];   /* いまの合成で、とけたマス */
 /* 動かす: 'merge' | 'move' | null */
 function drop(a,b){const A=S.cells[a],B=S.cells[b];if(a===b||!A||A.s)return null;extra_=-1;
  if(A.x&&!isTok(A)&&B&&!B.x&&!B.g&&!B.s)return useTool(a,b);
- if(same(A,B)){S.cells[b]=A.x?{x:A.x,l:A.l+1,s:0}:{f:A.f,l:A.l+1,s:0};S.cells[a]=null;if(!A.x)bonus(b,A.l+1);for(const n of around4(b))if(S.cells[n]?.s===2)S.cells[n].s=1;return'merge'}
+ if(same(A,B)){S.cells[b]=A.x?{x:A.x,l:A.l+1,s:0}:{f:A.f,l:A.l+1,s:0};S.cells[a]=null;if(!A.x)bonus(b,A.l+1);freed=[];for(const n of around4(b)){const q=S.cells[n];if(q?.s===1){q.s=0;freed.push(n)}else if(q?.s===2)q.s=1}return'merge'}
  if(B&&B.s)return null;S.cells[b]=A;S.cells[a]=B;return'move'}
 function spawn(i){const G=S.cells[i];if(S.e<1)return'noenergy';const free=S.cells.map((q,k)=>q?-1:k).filter(k=>k>=0);if(!free.length)return'full';
  const dist=k=>Math.hypot(k%COLS-i%COLS,(k/COLS|0)-(i/COLS|0));free.sort((a,b)=>dist(a)-dist(b));
@@ -48,6 +49,7 @@ function choose(id){const t=TASKS.find(t=>t[0]===S.pick);S.pick=null;S.done.push
 /* ===== 音・光 ===== */
 let ac;function beep(f,d=.09,type='triangle',v=.07,at=0){if(!S.snd)return;try{audio();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
 const jingle=(...n)=>n.forEach((f,i)=>beep(f,.22,'triangle',.07,i*.09));
+const fanfare=()=>{[[523,0],[523,.13],[523,.26],[659,.39],[784,.62],[1046,.84]].forEach(([f,t])=>{beep(f,.3,'triangle',.08,t);beep(f/2,.3,'sine',.06,t);beep(f*1.5,.22,'triangle',.025,t)});[1046,1318,1568].forEach(f=>beep(f,.9,'triangle',.045,1.02))};
 function burst(e,text,n=9){const a=$('app').getBoundingClientRect(),q=e.getBoundingClientRect(),x=q.left+q.width/2-a.left,y=q.top+q.height/2-a.top;
  for(let i=0;i<n;i++){const s=document.createElement('i'),t=i/n*6.283;s.style.cssText=`left:${x}px;top:${y}px;background:${['#ffc845','#fff','#ff7d68'][i%3]};--x:${Math.cos(t)*46}px;--y:${Math.sin(t)*46}px`;$('fx').append(s);setTimeout(()=>s.remove(),600)}
  if(text){const b=document.createElement('b');b.textContent=text;b.style.cssText=`left:${Math.min(a.width-80,Math.max(80,x))}px;top:${y-24}px`;$('fx').append(b);setTimeout(()=>b.remove(),1100)}}
@@ -55,33 +57,35 @@ function burst(e,text,n=9){const a=$('app').getBoundingClientRect(),q=e.getBound
 /* ===== 画面 ===== */
 let sel=-1,screen='home',try_=null,msg='',hintAt=0,hintPair=[];
 const pic=q=>q.x?tokPic(q):I(q.g?GEN[q.g]:ITEM[q.f][q.l-1]);
-function hud(){$('lv').firstChild.textContent=S.lv;$('lv').style.setProperty('--p',S.xp/need()*75+'%');$('coin').textContent=S.coin.toLocaleString();$('gem').textContent=S.gem;$('ene').textContent=S.e;
+/* 数字を、いまの値まで動かす */
+function roll(id,v){const e=$(id),a=e._v;if(a===v)return;e._v=v;if(a===undefined||calmFx()){e.textContent=v.toLocaleString();return}const t0=performance.now(),d=v>a?520:220,n=e._n=(e._n||0)+1;const f=t=>{if(e._n!==n)return;const k=Math.min(1,Math.max(0,(t-t0)/d));e.textContent=Math.round(a+(v-a)*(1-(1-k)**3)).toLocaleString();if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f);if(v>a)pulse(e.parentNode)}
+function hud(){$('lv').firstChild.textContent=S.lv;$('lv').style.setProperty('--p',S.xp/need()*75+'%');roll('coin',S.coin);roll('gem',S.gem);roll('ene',S.e);
  const s=Math.max(0,Math.ceil((ETICK-(Date.now()-S.et))/1000));$('etime').textContent=S.e>=EMAX?'':`+1 ${s}秒`;$('snd').innerHTML=UI.snd(S.snd||S.bgm>0)}
 let shown=0;
 function home(){const w={...S.wear},m={...S.room};if(try_){if(try_[0]==='r'){const[,s,n]=try_.split('-');m[s]=+n}else w[SLOTOF[try_[0]]]=try_;if('bs'.includes(try_[0])&&try_[0]==='b'&&/^[dg]/.test(w.top))w.top=S.own.filter(i=>i[0]==='t').at(-1)}
  const turn=++shown,L=layers(w),put=()=>{if(turn===shown)$('room').innerHTML=roomArt(m,w)};L.push('mc','bg-shop');if(L.every(n=>fetchImg(n).ok))put();else Promise.all(L.map(fetchImg)).then(put);
  const n=chapter(),can=n>=0&&!S.pick&&CH[n][2].some(t=>!S.done.includes(t[0])&&S.coin>=t[2]);$('bTask').querySelector('.dot').classList.toggle('on',can);$('bWork').querySelector('.dot').classList.toggle('on',S.orders.some(ready)||S.inbox.length>0);
  $('room').dataset.z=S.pick?{h:'face',m:'face',a:'face',j:'face',t:'up',d:'up',g:'up',o:'up',k:'low',b:'low',s:'foot',r:''}[TASKS.find(t=>t[0]===S.pick)[3][0][0]]:'';$('room').classList.toggle('close',S.pick?.slice(0,4)==='make'&&!try_);zoom();$('picker').hidden=!S.pick;$('room').style.bottom=S.pick?'196px':'';$('menu').hidden=!!S.pick;$('say').hidden=!!S.pick||!$('bubble').textContent;$('ava').innerHTML=svg('99 2 98 98',doll(w));
- if(S.pick){const t=TASKS.find(t=>t[0]===S.pick);$('ptitle').textContent=t[1]+'　好きなものを試してね';t[3].filter(id=>id[0]!=='r').flatMap(parts).forEach(fetchImg);$('popts').innerHTML=t[3].map(id=>`<button class="opt ${try_===id?'on':''}" data-id="${id}" aria-pressed="${try_===id}"><i>${thumb(id)}</i>${NAME[id]}</button>`).join('');$('pok').classList.toggle('off',!try_)}side()}
+ if(S.pick){const t=TASKS.find(t=>t[0]===S.pick);$('ptitle').innerHTML=`${t[1]}<small>3つから、好きなものを試してね</small>`;t[3].filter(id=>id[0]!=='r').flatMap(parts).forEach(fetchImg);$('popts').innerHTML=t[3].map(id=>`<button class="opt ${try_===id?'on':''}" data-id="${id}" aria-pressed="${try_===id}"><i>${thumb(id)}</i>${NAME[id]}</button>`).join('');$('pok').classList.toggle('off',!try_)}side()}
 /* えらぶ場所が画面のまんなかに来るように寄る。数は roomArt の 600x844 の中の高さと倍率 */
 function zoom(){const e=$('room'),q={face:[212,2.1,.56],up:[330,1.45,.5],low:[500,1.3,.5],foot:[680,1.9,.62]}[e.dataset.z];if(!q){e.style.transform='';return}const W=$('app').clientWidth,H=$('app').clientHeight-196,s=Math.max(W/600,H/844),z=Math.max(1,q[1]*Math.min(W/390,H/560)/s),y=((q[0]-422)*s+H/2)*z;e.style.transform=`translate(${W/2*(1-z)}px,${Math.min(0,Math.max(H-H*z,H*q[2]-y))}px) scale(${z})`}
 let hush;function talk(t){$('bubble').textContent=t;$('say').hidden=!!S.pick;clearTimeout(hush);hush=setTimeout(()=>{$('say').hidden=true;$('bubble').textContent=''},9000)}
-function matSize(){drawShelf();tray();const b=$('bench').getBoundingClientRect(),z=Math.floor(Math.min((b.width-18)/COLS,(b.height-(innerHeight<621?22:34))/ROWS));$('mat').style.width=z*COLS+10+'px';$('mat').style.gridAutoRows=z+'px'}
+function matSize(){drawShelf();tray();const b=$('bench').getBoundingClientRect(),z=Math.floor(Math.min((b.width-32)/COLS,(b.height-(innerHeight<621?36:48))/ROWS));$('mat').style.width=z*COLS+10+'px';$('mat').style.gridAutoRows=z+'px'}
 function board(born=-1){const want=new Set(S.orders.flatMap(o=>o.need.map(find)));
- const H=S.cells.map((q,i)=>{const k=!q?'':q.s===2?' box':q.s?' dust':'';return[`cell${k}${want.has(i)?' wanted':''}${q?.g?' gen':''}${i===sel?' sel':''}${hintPair.includes(i)?' hint':''}`,!q?'':`<div class="it${i===born?' new':''}">${q.s===2?BOX:q.b?bubbleArt(pic(q)):pic(q)}${q.s===1?`<div class="heap">${HEAP}</div>`:''}${q.g?`<span class="glv">${q.l}</span>`:''}</div>${want.has(i)?'<span class="want"></span>':''}`]});
+ const H=S.cells.map((q,i)=>{const k=!q?'':q.s===2?' box':q.s?' dust':'';return[`cell${k}${want.has(i)?' wanted':''}${q?.g?' gen':''}${i===sel?' sel':''}${hintPair.includes(i)?' hint':''}`,!q?'':`<div class="it${i===born?' new':''}">${q.s===2?BOX:q.b?bubbleArt(pic(q)):pic(q)}${q.s===1?`<div class="heap">${LOCK(i)}</div>`:''}${q.g?`<span class="glv">${q.l}</span><span class="bolt">${BOLT}</span>`:''}</div>${want.has(i)?'<span class="want"></span>':''}`]});
  const M=$('mat');if(M.children.length!==H.length){M.innerHTML=H.map((_,i)=>`<div data-i="${i}"></div>`).join('')}
  H.forEach(([k,h],i)=>{const e=M.children[i];if(e.className!==k)e.className=k;if(e._h!==h){e._h=h;e.innerHTML=h;e.style.zIndex=''}});drawShelf()}
 let okey='';
 function orders(){const k=JSON.stringify([S.orders,S.orders.map(o=>o.need.map(q=>find(q)>=0)),chips()]);if(k===okey)return;okey=k;
- const was=$('orders').scrollLeft;$('orders').innerHTML=S.orders.map((o,i)=>`<div class="ord${ready(o)?' rdy':''}"><button class="who" data-w="${i}" aria-label="${WHO[o.w][0]}">${face(o.w)}</button><span class="pay"><i>${UI.coin}</i>${o.coin}${o.gift?`<br><i>${tokPic(o.gift)}</i>+${TV[o.gift.x][o.gift.l-1]}`:''}</span>${ready(o)?`<button class="btn green" data-o="${i}">わたす</button>`:''}<div class="need">${o.need.map(q=>`<span class="${find(q)>=0?'ok':''}">${pic(q)}</span>`).join('')}</div></div>`).join('')+chips();$('orders').scrollLeft=was}
-const TUT=['<em>ボタンを指で動かして</em>、もうひとつに重ねてみよう。','ほしいものができた！お客さんの<em>「わたす」</em>をタップ。','赤い<em>さいほう箱</em>をタップすると、材料が出てくるよ。','注文にこたえて10コインためよう。茶色いマスは、同じものを重ねると使えるよ。','コインがたまった！左下の家のボタンで<em>お店にもどって</em>、「やること」を見てみよう。'];
+ const was=$('orders').scrollLeft;$('orders').innerHTML=S.orders.map((o,i)=>`<div class="ord${ready(o)?' rdy':''}"><button class="who" data-w="${i}" aria-label="${WHO[o.w][0]}">${face(o.w)}</button><span class="pay${o.gift?' g3':''}"><i>${UI.coin}</i>${o.coin}<i>${STAR}</i>${o.xp}${o.gift?`<i>${tokPic(o.gift)}</i>${TV[o.gift.x][o.gift.l-1]}`:''}</span>${ready(o)?`<button class="btn green" data-o="${i}">完了</button>`:''}<div class="need">${o.need.map(q=>`<span class="${find(q)>=0?'ok':''}">${pic(q)}</span>`).join('')}</div></div>`).join('')+chips();$('orders').scrollLeft=was}
+const TUT=['<em>ボタンを指で動かして</em>、もうひとつに重ねてみよう。','ほしいものができた！お客さんの<em>「完了」</em>をタップ。','赤い<em>さいほう箱</em>をタップすると、材料が出てくるよ。','注文にこたえて10コインためよう。クモの巣や氷のマスは、となりで合成するととけるよ。','コインがたまった！右下の<em>緑のボタン</em>でお店にもどって、「やること」を見てみよう。'];
 function info(){$('itext').className='';const q=S.cells[sel];let h='';
  if(msg)h=`<p>${msg}</p>`;
- else if(q?.x&&isTok(q))h=`<p><strong>${TN[q.x]} Lv.${q.l}</strong>${q.l<4?'重ねると、もっとふえるよ':'いちばん大きくなったよ'}</p><button class="btn green" id="take">つかう<br><i>${UI[q.x]}</i>${TV[q.x][q.l-1]}</button>`;
+ else if(q?.x&&isTok(q))h=`<p><strong>${TN[q.x]} LV.${q.l}</strong>${q.l<4?'重ねると、もっとふえるよ':'いちばん大きくなったよ'}</p><button class="btn green" id="take">つかう<br><i>${UI[q.x]}</i>${TV[q.x][q.l-1]}</button>`;
  else if(q?.x)h=`<p><strong>${TN[q.x]}</strong>${q.x==='cut'?'分けたいアイテムに重ねると、1つ前の2つになるよ':'育てたいアイテムに重ねると、1だんかい育つよ'}</p>`;
- else if(q?.b)h=`<p><strong>${FAM[q.f].items[q.l-1]} Lv.${q.l}</strong>中身をもらえるよ<small> あと${Math.max(0,Math.ceil((q.b-Date.now())/1000))}秒</small></p><button class="btn green" id="pop">もらう<br><i>${UI.gem}</i>${popCost(q.l)}</button>`;
- else if(q&&!q.s&&q.g){const u=GUP[q.l];h=`<p><strong>${FAM[q.g].gen} Lv.${q.l}</strong>${u?'強くすると、育ったものが出やすい':'いちばん強くなったよ'}</p>`+(u?`<button class="btn ${S.coin<u?'off':''}" id="up">強化<br><i>${UI.coin}</i>${u}</button>`:'')}
- else if(q&&q.s<2&&!q.g){h=`<p><strong>${FAM[q.f].items[q.l-1]} Lv.${q.l}</strong>${q.s?'同じものを重ねると、ここが使えるよ':q.l<8?'同じものを重ねて育てよう':'いちばん育ったよ'}</p>`+(q.s?'':`<button class="btn" id="sell">かたづけ<br><i>${UI.coin}</i>${sell(q.l)}</button>`)}
+ else if(q?.b)h=`<p><strong>${FAM[q.f].items[q.l-1]} LV.${q.l}</strong>中身をもらえるよ<small> あと${Math.max(0,Math.ceil((q.b-Date.now())/1000))}秒</small></p><button class="btn green" id="pop">もらう<br><i>${UI.gem}</i>${popCost(q.l)}</button>`;
+ else if(q&&!q.s&&q.g){const u=GUP[q.l];h=`<p><strong>${FAM[q.g].gen} LV.${q.l}</strong>${`タップで${FAM[q.g].name}が出るよ。`+(u?'強化すると、育ったものも':'いちばん強いよ')}</p>`+(u?`<button class="btn ${S.coin<u?'off':''}" id="up">強化<br><i>${UI.coin}</i>${u}</button>`:'')}
+ else if(q&&q.s<2&&!q.g){h=`<p><strong>${FAM[q.f].items[q.l-1]} LV.${q.l}</strong>${q.s?'となりで合成するか、同じものを重ねると、とけるよ':DESC[q.f][q.l-1]}</p>`+(q.s?'':`<button class="btn" id="sell">売却<br><i>${UI.coin}</i>${sell(q.l)}</button>`)}
  else h=`<p>${S.tut<5?TUT[S.tut]:'同じものを重ねて、お客さんの注文をそろえよう。'}</p>`;
  if(!msg&&q&&q.s<2&&(q.f||q.g||isTok(q)))h=h.replace('</strong>','</strong><button id="why" aria-label="育つ順番">i</button>');$('itext').innerHTML=h;$('bBox').classList.toggle('none',!S.inbox.length&&!has('shelf'));$('bBox').lastElementChild.textContent=S.inbox.length||'';$('bBox').lastElementChild.hidden=!S.inbox.length}
 function step(){if(S.tut===0&&find({f:'sew',l:2})>=0)S.tut=1;if(S.tut===1&&S.served>0)S.tut=2;if(S.tut===2&&S.e<EMAX-1)S.tut=3;if(S.tut===3&&S.coin>=10)S.tut=4;if(S.done.length)S.tut=5}
@@ -92,7 +96,7 @@ function modal(t,h,k=''){$('card').className=k;$('ctitle').textContent=t;$('cbod
 let queue=[];
 function shut(){fromCt=false;$('veil').hidden=true;$('cbody').onclick=null;const f=queue.shift();if(f)f()}
 const later=f=>$('veil').hidden?f():queue.push(f);
-function levelUp(ups){for(const u of ups)later(()=>{jingle(523,659,784,1046);modal('レベル '+u.lv+' になった！',`<div class="big">${u.f?I(GEN[u.f]):UI.parcel}</div><p>${u.f?`<b>${FAM[u.f].gen}</b>がとどきました。<br>${FAM[u.f].name}のアイテム8種類が作れるようになります。`:'ごほうびのアイテムがとどきました。'}</p><p>元気 +30　ジュエル +3</p><p><small>作業台の右下のバッグから取り出せます。</small></p><br><button class="btn green" id="okk">うれしい！</button>`);$('okk').onclick=shut})}
+function levelUp(ups){for(const u of ups)later(()=>{fanfare();modal('レベル '+u.lv+' になった！',`<div class="big">${u.f?I(GEN[u.f]):UI.parcel}</div><p>${u.f?`<b>${FAM[u.f].gen}</b>がとどきました。<br>${FAM[u.f].name}のアイテム8種類が作れるようになります。`:'ごほうびのアイテムがとどきました。'}</p><p>元気 +30　ジュエル +3</p><p><small>作業台の左下のバッグから取り出せます。</small></p><br><button class="btn green" id="okk">うれしい！</button>`);$('okk').onclick=shut})}
 
 function tasks(){const n=chapter();if(n<0){modal('物語は大成功！',`<div class="big">${I(ITEM.sew[7])}</div><p>コレクションは大成功。こもれび仕立て屋は、町じゅうの人に愛されるお店になりました。</p><br><p>これからも注文にこたえて、クローゼットの服をぜんぶ集めよう！</p>`);return}
  const q=CH[n],d=q[2].filter(t=>S.done.includes(t[0])).length;
@@ -108,7 +112,7 @@ function closet(k=tab){tab=k;const rm=k==='room',sk=k==='dress'?'top':k,open=id=
    if(o.dataset.sure!=='1'){o.dataset.sure='1';o.querySelector('.price').textContent='もう一度で買う';return}S[cur]-=p;S.own.push(id);jingle(659,784,988)}
    wear(id);if(id[0]==='b'&&/^[dg]/.test(S.wear.top))S.wear.top=S.own.filter(i=>i[0]==='t').at(-1)}
   count('wear');beep(700);draw();closet(k);$('cbody').scrollTop=top||$('cbody').scrollTop}}
-function book(){modal('アイテム図鑑',`<p>${S.seen.length} / ${KINDS} 種類　はじめて作るとジュエル +1</p>`+Object.entries(FAM).map(([f,q])=>`<h3>${q.name}${S.lv<q.lv?`（レベル${q.lv}で登場）`:''}</h3><div class="book">${q.items.map((n,i)=>{const s=S.seen.includes(f+(i+1));return`<div class="${s?'':'no'}"><i>${I(ITEM[f][i])}</i>${s?n:'？'}</div>`}).join('')}</div>`).join(''))}
+function book(){modal('アイテム図鑑',`<p><b>${S.seen.length}</b> / ${KINDS} 種類を発見</p><div class="bar"><i style="width:${S.seen.length/KINDS*100}%"></i></div><p><span class="inl">${UI.gem}</span> はじめて見つけると、1つもらえるよ</p>`+Object.entries(FAM).map(([f,q])=>{const n=q.items.filter((_,i)=>S.seen.includes(f+(i+1))).length,on=S.lv>=q.lv;return`<div class="tree"><h3><i class="${on?'':'no'}">${I(GEN[f])}</i><span>${q.name}<small>${on?q.gen+'から出てくる':'レベル'+q.lv+'で登場'}</small></span><b>${n} / 8</b></h3><div class="book">${q.items.map((n,i)=>{const s=S.seen.includes(f+(i+1));return`<div class="${s?'':'no'}"><i>${I(ITEM[f][i])}</i>${s?n:'？'}<em>${s?'LV.'+(i+1):`<span class="inl">${UI.gem}</span>1`}</em></div>`}).join('')}</div></div>`}).join(''),'bookc')}
 function levels(){modal('レベル '+S.lv,`<p>注文にこたえたり、お店を変えたりすると成長します。</p><div class="bar"><i style="width:${S.xp/need()*100}%"></i></div><p>次のレベルまで あと ${need()-S.xp}</p>`+Object.entries(FAM).map(([f,q])=>`<div class="row ${S.lv>=q.lv?'done':''}"><i>${I(GEN[f])}</i><p>${q.gen}<small>${S.lv>=q.lv?'とどいたよ':'レベル '+q.lv+' でとどく'}</small></p></div>`).join('')+EV.map(q=>`<div class="row ${S.lv>=q[2]?'done':''}"><i>${q[0]==='zoo'?zooIcon():EXI[q[0]]}</i><p>${q[1]}<small>${S.lv>=q[2]?'あそべるよ':'レベル '+q[2]+' であそべる'}</small></p></div>`).join('')+`<div class="row"><i>${UI.ene}</i><p>元気 +30 と ジュエル +3<small>レベルが上がるたび、かならずもらえる</small></p></div><br><button class="btn" id="reset">はじめからやり直す</button>`);
  $('reset').onclick=e=>{if(e.target.dataset.s){S=fresh();try_=null;shut();go('home');talk('おばあちゃんのお店……ほこりだらけ。まずは作業台を見てみよう。')}else{e.target.dataset.s=1;e.target.textContent='本当に消す（もう一度おす）'}}}
 function energy(){modal('ひとやすみ',`<div class="big">${UI.ene}</div><p>箱から材料を出すと、元気を1つ使います。<br>15秒ごとに1つ、100まで自然に回復します。</p><br><button class="btn green ${S.gem<10?'off':''}" id="ebuy"><i>${UI.gem}</i>10 で 元気 +50</button><br><br><button class="btn" id="estore">ストアを見る</button>`);$('estore').onclick=()=>store();$('ebuy').onclick=()=>{if(S.gem<10)return beep(180);S.gem-=10;S.e+=50;jingle(523,784);shut();draw()}}
@@ -122,16 +126,16 @@ $('mat').onpointermove=e=>{if(!drag||e.pointerId!==drag.id)return;const x=e.clie
 $('mat').onpointercancel=()=>{drag=null;board()};
 $('mat').onpointerup=e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;
  if(!d.mv){const was=sel===d.i;sel=d.i;const q=S.cells[d.i];if(was&&isTok(q))return take(d.i);if(!q.g){beep(520,.05);draw();return}
-  const n=spawn(d.i);if(n==='noenergy'){draw();energy();return}if(n==='full'){msg='作業台がいっぱい！重ねるか、かたづけよう。';beep(180);draw();return}
-  count('spawn');beep(430,.07);const nl=S.cells[n].l,lucky=nl>1+Math.log2(S.mul),nw=see(S.cells[n].f,nl);draw(n);toss(d.i,n);if(nw)found(n);else if(lucky)burst($('mat').children[n],'ラッキー！',8);return}
+  const n=spawn(d.i);if(n==='noenergy'){draw();energy();return}if(n==='full'){msg='<strong>空きスペースなし</strong>重ねるか、売って、マスをあけよう。';beep(180);draw();msg='';burst($('mat').children[d.i],'空きスペースなし',0);return}
+  count('spawn');beep(430,.08);beep(640,.1,'sine',.06,.05);const nl=S.cells[n].l,lucky=nl>1+Math.log2(S.mul),nw=see(S.cells[n].f,nl);draw(n);toss(d.i,n);if(nw)found(n);else if(lucky)burst($('mat').children[n],'ラッキー！',8);return}
  const b=cellAt(e.clientX,e.clientY);if(b<0){const h=!has('shelf')?-1:document.elementsFromPoint(e.clientX,e.clientY).includes($('bBox'))?Math.max(0,S.shelf.findIndex(z=>!z)):slotAt(e.clientX,e.clientY);if(h>=0){sel=-1;msg='';putShelf(d.i,h)?(beep(500),pulse($('bBox')),msg='バッグの棚にしまったよ。'):beep(180)}draw();msg='';return}
- const k=drop(d.i,b);if(!k){beep(200,.07);draw();return}sel=b;
+ freed=[];const k=drop(d.i,b);if(freed.length){const T=freed;setTimeout(()=>{beep(1500,.12,'sine',.05);beep(2100,.16,'sine',.04,.06);for(const n of T){const q=S.cells[n];if(!q)continue;const nw=q.f&&!q.s&&see(q.f,q.l);burst($('mat').children[n],nw?'新アイテム！':'ロック解除！',9)}draw()},calmFx()?0:260)}if(!k){beep(200,.07);draw();return}sel=b;
  if(k==='cut'||k==='magic'){const q=S.cells[b];count('magic');const nw=see(q.f,q.l);k==='cut'?beep(900,.06,'square',.03):jingle(784,988,1318);draw(b);nw?found(b):burst($('mat').children[b],k==='cut'?'チョキン！':'育った！',12);return}
  if(k==='merge'){const q=S.cells[b];count('merge');if(q.x){jingle(660,880);draw(b);burst($('mat').children[b]);return}if(q.l>=5)count('big');const nw=see(q.f,q.l);[0,4,7].forEach((s,j)=>beep(330*2**((q.l*2+s)/12),.16,'triangle',.07,j*.05));draw(b);if(nw)found(b);else burst($('mat').children[b]);if(extra_>=0){toss(b,extra_);burst($('mat').children[extra_],S.cells[extra_]?.b?'シャボン玉！':'おまけ！',7);extra_=-1}}else draw()};
 /* 箱からマスへ、ぽんと飛ばす */
 const toss=(a,b)=>toss_($('mat').children[a],b);
-function toss_(el,b){if(calmFx())return;const A=el.getBoundingClientRect(),c=$('mat').children[b],B=c.getBoundingClientRect(),x=A.left-B.left,y=A.top-B.top,e=c.firstElementChild;if(!e)return;e.classList.remove('new');c.style.zIndex=3;e.animate([{transform:`translate(${x}px,${y}px) scale(.3)`},{transform:`translate(${x/2}px,${y/2-26}px) scale(1.25)`,offset:.55},{transform:'none'}],{duration:300,easing:'ease-out'}).onfinish=()=>{c.style.zIndex=''}}
-function found(i){const q=S.cells[i];burst($('mat').children[i],'新アイテム！'+FAM[q.f].items[q.l-1],14)}
+function toss_(el,b){if(calmFx())return;const A=el.getBoundingClientRect(),c=$('mat').children[b],B=c.getBoundingClientRect(),x=A.left-B.left,y=A.top-B.top,e=c.firstElementChild;if(!e)return;e.classList.remove('new');c.style.zIndex=3;const h=46+Math.hypot(x,y)*.16;e.animate(Array.from({length:13},(_,i)=>{const t=i/12;return{transform:`translate(${x*(1-t)}px,${y*(1-t)-h*4*t*(1-t)}px) scale(${.35+.65*Math.min(1,t*1.5)+.35*Math.sin(t*Math.PI)})`}}),{duration:430,easing:'linear'}).onfinish=()=>{c.style.zIndex=''}}
+function found(i){const q=S.cells[i];fly(UI.gem,rect(CELL(i)),$('ig'),{size:28,d:800,end:()=>pulse($('ig'))});burst($('mat').children[i],'新アイテム！'+FAM[q.f].items[q.l-1],14)}
 $('orders').onclick=e=>{const o=e.target.closest('[data-o]')||e.target.closest('.ord')?.querySelector('[data-o]'),w=e.target.closest('[data-w]');
  if(o){const at=o.closest('.ord'),R=rect(at),T=S.orders[+o.dataset.o].need.map(q=>[pic(q),rect(CELL(find(q)))]),p0=S.packs,z0=S.zoo?.t||0,k=deliver(+o.dataset.o);if(!k)return;for(const[h,r]of T)fly(h,r,R,{size:46,d:380});burst(at,'+'+k.o.coin+' コイン',12);setTimeout(()=>{fly(UI.coin,R,$('ic'),{n:6,size:26,end:()=>pulse($('ic'))});fly(STAR,R,$('lv'),{n:3,size:24,end:()=>pulse($('lv'))});if(k.o.gift)fly(tokPic(k.o.gift),R,$('bBox'),{size:34,d:800});if(S.packs>p0)fly(PACK,R,$('bBack'),{size:40,d:900});if(S.zoo?.t>z0)fly(NUT,R,$('bBack'),{size:30,d:900})},calmFx()?0:300);count('serve');jingle(784,1046);sel=-1;msg='';draw();levelUp(k.ups)}
  else if(e.target.closest('[data-ev]'))openEv(e.target.closest('[data-ev]').dataset.ev);
@@ -150,7 +154,7 @@ $('snd').onclick=sound;$('cx').onclick=()=>{if(fromCt&&$('ctitle').textContent==
 $('poke').onclick=()=>{if(!S.pick){talk(rnd(LINES));beep(620)}};
 $('popts').onclick=e=>{const b=e.target.closest('[data-id]');if(!b)return;try_=b.dataset.id;beep(600);home();const R=$('room').getBoundingClientRect();if(!calmFx())for(let i=0;i<4;i++)setTimeout(()=>burst({getBoundingClientRect:()=>({left:R.left+R.width*(.25+Math.random()*.5),top:R.top+R.height*(.2+Math.random()*.5),width:0,height:0})},'',7),i*90)};
 $('pok').onclick=()=>{if(!try_)return beep(180);calm=Date.now()+2600;const n=chapter(),k=choose(try_);try_=null;jingle(523,659,784,1046);draw();talk(k.t[4]);burst($('poke'),NAME[S.own.at(-1)],18);
- if(chapter()!==n)later(()=>{const m=chapter();modal(m<0?'コレクションは大成功！':`第${n+1}章 クリア！`,`<div class="big">${I(ITEM.flower[6])}</div><p>${m<0?'光の花道で、ミオのドレスがきらめきます。こもれび仕立て屋の物語は、まだまだ続きます。':`次は第${m+1}章「${CH[m][0]}」。`}</p><p>ジュエル +5</p>${unlocked(m<0?CH.length:m)}<br><button class="btn green" id="okk">つづける</button>`);S.gem+=5;hud();save();$('okk').onclick=shut});levelUp(k.ups)};
+ if(chapter()!==n)later(()=>{fanfare();const m=chapter();modal(m<0?'コレクションは大成功！':`第${n+1}章 クリア！`,`<div class="big">${I(ITEM.flower[6])}</div><p>${m<0?'光の花道で、ミオのドレスがきらめきます。こもれび仕立て屋の物語は、まだまだ続きます。':`次は第${m+1}章「${CH[m][0]}」。`}</p><p>ジュエル +5</p>${unlocked(m<0?CH.length:m)}<br><button class="btn green" id="okk">つづける</button>`);S.gem+=5;hud();save();$('okk').onclick=shut});levelUp(k.ups)};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('veil').hidden)shut()});
 addEventListener('resize',()=>{if(screen==='work')matSize();else zoom()});
 /* 5秒さわらないと、重ねられる組を教える */
@@ -158,6 +162,6 @@ function findPair(){for(let a=0;a<S.cells.length;a++)for(let b=0;b<S.cells.lengt
 setInterval(()=>{tick();hud();if(expire()&&screen==='work'&&!drag)board();else if(screen==='work'&&S.cells[sel]?.b&&$('veil').hidden)info();if(screen==='work'&&$('veil').hidden)tray();if(screen==='work'&&!drag&&!hintPair.length&&Date.now()-hintAt>5000&&$('veil').hidden){hintPair=findPair();if(!hintPair.length&&S.tut===2)hintPair=[S.cells.findIndex(q=>q?.g)];if(hintPair.length)board()}},1000);
 
 for(const[i,k]of[['ic','coin'],['ig','gem'],['ie','ene']])$(i).innerHTML=UI[k];
-for(const[i,k]of[['bTask','task'],['bCloset','closet'],['bWork','go'],['bBack','back'],['bBox','parcel']])$(i).querySelector('i').innerHTML=UI[k];
+for(const[i,k]of[['bTask','task'],['bCloset','closet'],['bWork','go'],['bBack','go'],['bBox','parcel']])$(i).querySelector('i').innerHTML=UI[k];
 load();tick();refill();[...SHEETS,'bg-shop'].forEach(fetchImg);window.claude?.hot?.snapshot?.(()=>S);bootExtra();bootPlus();
 talk(S.done.length?'おかえり！今日も仕立て屋を開けよう。':'おばあちゃんのお店……ほこりだらけ。まずは作業台を見てみよう。');go('home');opening();
