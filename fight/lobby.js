@@ -58,7 +58,7 @@ const tagUp=id=>SHEETS[id]?SHEETS[id][1][5]*artK(id,SHEETS[id]):118;
 function lobbyDraw(c,now){c.imageSmoothingEnabled=true;c.drawImage(neonCity(W,H,HZ),0,0,W,H);c.imageSmoothingEnabled=false;const sp=homeSpots();
  for(const p of sp){const g=RANK[rkOf(S.own[p.id])].c;c.fillStyle='#05031cb0';c.beginPath();c.ellipse(p.x,p.y+1,39*p.s,11*p.s,0,0,TAU);c.fill();c.strokeStyle=g+'cc';c.lineWidth=1.600;c.stroke()}
  for(const[i,p]of sp.entries()){const hot=bubble&&bubble.id===p.id;drawFighter(c,p.id,hot&&bubble.t<700?'win':'idle',hot&&bubble.t<700?bubble.t:now+i*170,p.x,p.y,p.s)}
- if(scene==='home')for(const p of sp)lobbyTag(c,p.id,p.x,p.y,p.y-tagUp(p.id)*p.s-22,Math.max(.9,Math.min(1.1,p.s*(H>W?1:.96))))}
+ if(scene==='home')for(const p of sp)lobbyTag(c,p.id,p.x,p.y,Math.max(p.y-tagUp(p.id)*p.s-22,H>W&&p.y>HZ+H*.2?HZ+H*.113+35:0),Math.max(.9,Math.min(1.1,p.s*(H>W?1:.96))))}
 
 /* ----- お金・ダイヤ・体力の「＋」 ----- */
 const WAYS={coin:['コイン','クエストの勝利、探索、ミッションでもらえます。',[['map','クエスト'],['trip','探索'],['mission','ミッション']]],gem:['ダイヤ','ミッション、はじめてのクエスト勝利、アリーナの順位報酬でもらえます。課金はありません。',[['mission','ミッション'],['map','クエスト'],['arena','アリーナ']]],sta:['体力','2分で1回復します。プレイヤーレベルが上がると満タンになります。',[['map','クエスト']]]};
