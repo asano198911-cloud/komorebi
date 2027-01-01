@@ -34,7 +34,7 @@ function render(id){return songs[id]??=(async()=>{const q=SONG[id],b=60/q.bpm,le
 /* ----- 流す ----- */
 const VOL=[0,.12,.24,.42];let woke=false,cur=null,want='',bus=null;
 function audio(){if(!ac){try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}ac=new AudioContext()}return ac}
-const scene=()=>tale?(/night|stage/.test(STORY[tale.id].bg)?'night':'tale'):!$('photo').hidden&&S.ph==='night'?'night':screen==='work'?'work':'home';
+const scene=()=>tale?(/night|stage/.test(STORY[tale.id].bg)?'night':'tale'):!$('photo').hidden&&/night|stage/.test(S.ph)?'night':screen==='work'?'work':'home';
 function fade(g,v,s){const t=ac.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(v,t+s)}
 function halt(){if(!cur)return;const c=cur;cur=null;fade(c.g,0,.8);c.n.stop(ac.currentTime+.9);c.n.onended=()=>c.g.disconnect()}
 async function tune(){if(!woke||document.hidden)return;const id=S.bgm?scene():'';if(id===want)return;want=id;if(!id)return halt();

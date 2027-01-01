@@ -20,3 +20,10 @@
 ## 絵の決まり
 - 1040×1120 の透過WebP。座標は 1300×1400 で、あごは高さ 740 前後、顔の中心は横 650
 - 表示は `figure.js` の `face(番号)`。会話の大きな立ち絵は `face(番号,1)`
+
+
+## 背景とアイテムの絵（持ち主の原案。描きなおさない）
+- `img/i-<系統>.webp`: 3×3 の一覧画像。左上から 1〜8 が育つ順、9番めが出てくる箱。系統は sew cafe drink flower jewel cosme wear shoe plush hat。`i-zoo` は動物1〜8と扉
+- `img/bg-<名前>.webp`: 背景。shop=お店, sea/spring/autumn/winter=作業台の季節, forest=もり, street=町, night=夜の工房, stage=舞台
+- `img/mc.webp`: 目を閉じたミオの目もと（まばたき、メイク選び）
+- 絵の使い方は items.js の `spr`、`BGS`

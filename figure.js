@@ -12,7 +12,8 @@ function layers(w){const k=w.top[0],gown=k==='g',one=gown||k==='d',b=w.bottom,o=
  /* 帽子のときは、帽子に押さえられた形の髪を使う */
  return[/^a[123567]$/.test(w.acc)?w.hair+'c':w.hair,w.make,o&&o+'u',!gown&&(one||MIDI[b]?'shin':'ankle'),!one&&b==='b0'&&b,!gown&&SNEAKER[s]&&'sock',!gown&&s,!one&&b!=='b0'&&b,!o&&'arms',w.top,o,w.bag,o?(o==='o1'?'hc1':o==='o5'?'hc3':'hc2'):'hand',w.jewel,LONG[w.hair]&&w.hair+'f',w.acc].filter(Boolean)}
 /* はおりを着ているときは、そでが外にはみ出さないように上半身だけ切りぬく */
-const doll=w=>`<g transform="translate(-54 3) scale(.4)">${layers(w).map(n=>{const c=w.outer&&/^[tdg]/.test(n)?'coatclip':'';return c?`<g clip-path="url(#${c})">${img(n)}</g>`:img(n)}).join('')}</g>`;
+/* まばたき用に、閉じた目(mc)を顔のすぐ上に入れる */
+const doll=w=>`<g transform="translate(-54 3) scale(.4)">${layers(w).map((n,i)=>{const wink=i===(w.make?1:0)?`<g class="wink">${img('mc')}</g>`:'';const c=w.outer&&/^[tdg]/.test(n)?'coatclip':'';return c?`<g clip-path="url(#${c})">${img(n)}</g>`:img(n)+wink}).join('')}</g>`;
 /* 先に読みこんでから表示して、ちらつきを防ぐ */
 const got={};
 const fetchImg=n=>got[n]||(got[n]=new Promise(r=>{const i=new Image();i.onload=()=>{got[n].ok=true;(i.decode?i.decode():Promise.resolve()).then(r,r)};i.onerror=r;i.src=pic1(n);setTimeout(()=>got[n].i=i)}));

@@ -69,9 +69,9 @@
 .flip{animation:flip .5s var(--d) backwards}@keyframes flip{from{transform:rotateY(90deg) scale(.6)}}.flip small b{background:#f0323c;border-radius:8px;padding:0 8px}.three .tc{min-height:150px}
 #card.cards .two{background:none;position:static;margin:10px 0 0;padding:0}
 /* もりの仲間 */
-#card.zoo{border-color:#8a5a36;box-shadow:0 5px 0 #5c3a20}#card.zoo h2{background:linear-gradient(#b07a4c,#8a5630)}#card.zoo #cbody{background:linear-gradient(#cfeab4,#9fd08a);padding:10px 12px 14px}
-.zst{display:flex;justify-content:center;gap:5px}.zst i{width:42px;height:42px;padding:4px;border-radius:50%;background:#ffffff80;filter:grayscale(1);opacity:.7}.zst .on{filter:none;opacity:1;background:#fff;outline:3px solid #f5a51c}.zst .ok{filter:none;background:#c5f09a}
-#zmsg{margin:6px 0;font-size:14px;min-height:22px}#zm{display:grid;grid-template-columns:repeat(6,1fr);width:min(100%,48vh);margin:0 auto 12px;border:5px solid #a8703f;border-radius:14px;overflow:visible;touch-action:none;background:#f4e7c8}.zc{position:relative;aspect-ratio:1}.zc:nth-child(12n+1),.zc:nth-child(12n+3),.zc:nth-child(12n+5),.zc:nth-child(12n+8),.zc:nth-child(12n+10),.zc:nth-child(12n+12){background:#e8d5aa}.zc i{position:absolute;inset:3px;pointer-events:none}.hedge{border-radius:12px;background:radial-gradient(circle at 30% 30%,#9be07a 0 18%,#0000 19%),radial-gradient(circle at 68% 44%,#8ad468 0 20%,#0000 21%),radial-gradient(circle at 40% 72%,#7cc85a 0 22%,#0000 23%),#56a843;border:2px solid #3b8230}.gatez{border-radius:50% 50% 8px 8px;background:#8a5630;border:3px solid #ffd34d;animation:hint 1s infinite alternate}.gatez svg{filter:brightness(0);opacity:.45}
+
+
+#zmsg{font-size:14px}#zm{position:relative;z-index:2;display:grid;grid-template-columns:repeat(6,1fr);touch-action:none}.zc{position:relative}
 .pz{display:flex;gap:10px;justify-content:center}.pz span{background:#fff;border-radius:14px;padding:6px 12px;font-size:14px}.pz i{display:block;width:44px;height:44px;margin:auto}
 /* 設定 */
 .prof{display:flex;gap:12px;align-items:center;text-align:left;background:#fff;border-radius:16px;padding:8px 12px;margin-bottom:6px}.prof i{width:72px;height:72px;border-radius:50%;overflow:hidden;background:#d9ecfa;border:3px solid #58aaf0;flex:none}.prof p{flex:1;font-size:13px}.prof input{display:block;width:100%;font:900 17px inherit;font-family:inherit;padding:5px 10px;border:2px solid #cdb48a;border-radius:10px;background:#fffdf5;color:var(--ink);user-select:text;-webkit-user-select:text}.prof small{font-weight:500}

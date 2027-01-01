@@ -8,10 +8,7 @@ const dayNo=()=>{const d=new Date();return Math.floor((d-d.getTimezoneOffset()*6
 function migrate(q){if(q&&q.bgm===undefined&&q.snd===false)S.bgm=0;if(!q||q.scn)return;const n=chapNo();S.scn=[];for(let i=0;i<n;i++)S.scn.push('a'+i,'b'+i,...(i===4?['z']:[]));if(S.done.length)S.skip=true}
 
 /* ----- 背景と肖像 ----- */
-const nightArt=()=>svg('0 0 480 700',r(0,0,480,700,'#1d2358',0,NS)+c(372,110,44,'#ffeeb5',NS)+c(356,100,40,'#1d2358','stroke="none" opacity=".25"')+Array.from({length:34},(_,i)=>c((i*137)%480,(i*71)%300,1+i%3*.7,'#fff',`stroke="none" opacity="${.4+i%4*.15}"`)).join('')
- +p('M0 380Q120 330 240 372Q360 330 480 384V700H0Z','#2b2f70',NS)+[[30,350,'#3b3d86'],[84,366,'#45408c'],[340,356,'#3b3d86'],[398,342,'#45408c']].map(([x,y,f])=>r(x,y,48,110,f,3,NS)+[0,1,2,3].map(i=>r(x+9+i%2*20,y+14+(i>>1)*28,11,15,'#ffd987',2,NS)).join('')).join('')
- +r(0,452,480,250,'#6a4a86',0,NS)+el(240,560,250,74,'#8a63a4',NS)+el(240,556,190,50,'#a67fbd',NS)+[0,1,2].map(k=>p(`M0 ${170+k*52}Q240 ${268+k*52} 480 ${160+k*52}`,'none',W(2,'#0d1238'))+Array.from({length:11},(_,i)=>{const t=(i+.5)/11,x=t*480,y=(1-t)**2*(170+k*52)+2*t*(1-t)*(268+k*52)+t*t*(160+k*52);return c(x,y+9,15,'#ffd36b','stroke="none" opacity=".22"')+c(x,y+9,6,['#ffe39a','#ffb7a0','#fff3cf'][(i+k)%3],NS)}).join('')).join(''),'preserveAspectRatio="xMidYMid slice"');
-const backArt=k=>k==='night'?nightArt():k==='stage'?stageArt():k==='street'?`<div class="sky"></div>${seaArt()}`:roomArt(S.room,null);
+const backArt=k=>k==='room'?roomArt(S.room,null):bgImg((BGS[k]||BGS.street)[1]);
 const bust=w=>`<svg viewBox="52 -12 196 250" overflow="visible" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${doll(w)}</svg>`;
 const mini=()=>svg('99 2 98 98',doll(S.wear));
 const LETTER=svg('0 0 64 48',r(2,2,60,44,'#fffaf0',5,'stroke="#c9a36a" stroke-width="2"')+p('M3 5L32 28L61 5','none','stroke="#c9a36a" stroke-width="2"')+c(32,27,8,'#d8415f'));
@@ -41,7 +38,7 @@ function target(){if(tale||!$('curtain').hidden||!$('film').hidden||S.pick&&scre
   return null}
  if(veil||S.pick)return null;
  const f=FEAT.find((f,i)=>f&&i<=chapNo()&&!S.fg.includes(f.id));if(!f||pending())return null;
- if(f.id==='shelf')return screen==='home'?{el:[$('bWork')],t:'新しい棚がとどいたよ。<em>作業台</em>を見てみよう！'}:{el:[$('shelf')],t:f.tip,ok:f.id};
+ if(f.id==='shelf')return screen==='home'?{el:[$('bWork')],t:'新しい棚がとどいたよ。<em>作業台</em>を見てみよう！'}:{el:[$('bBox')],t:f.tip,ok:f.id};
  return screen==='home'?{el:[$('side').querySelector(`[data-f="${f.id}"]`)],t:f.tip,ok:f.id}:null}
 let akey='';
 function guide(){aim=target();const g=$('guide');if(!aim||aim.el.some(e=>!e||!e.isConnected)){aim=null;g.hidden=true;akey='';return}
@@ -78,7 +75,7 @@ function wishes(){const L=ensureDay().list;modal('今日のおねがい',`<p>日
 function drawShelf(){const on=has('shelf');$('shelf').hidden=!on;if(on)$('shelf').innerHTML=S.shelf.map((q,i)=>`<button class="slot" data-h="${i}" aria-label="${q?FAM[q.f].items[q.l-1]+'をもどす':'あいている棚'}">${q?I(ITEM[q.f][q.l-1]):''}</button>`).join('')}
 const slotAt=(x,y)=>{const e=document.elementsFromPoint(x,y).find(e=>e.classList?.contains('slot'));return e?+e.dataset.h:-1};
 function putShelf(i,h){const q=S.cells[i];if(!q||q.g||q.s||q.b||q.x){msg=q?.x||q?.b?'これはしまえないよ。使うか、作業台においてね。':'材料の箱はしまえないよ。';return false}if(S.shelf[h])h=S.shelf.findIndex(z=>!z);if(h<0){msg='棚がいっぱいだよ。';return false}S.shelf[h]=q;S.cells[i]=null;return true}
-function takeShelf(h){const q=S.shelf[h];if(!q)return;const i=S.cells.findIndex(z=>!z);if(i<0){msg='あいているマスを1つ作ってね。';beep(180);info();return}S.cells[i]=q;S.shelf[h]=null;sel=i;msg='';beep(600);draw(i)}
+function takeShelf(h){const q=S.shelf[h];if(!q)return;const i=S.cells.findIndex(z=>!z);if(i<0){msg='あいているマスを1つ作ってね。';beep(180);info();return}S.cells[i]=q;S.shelf[h]=null;sel=i;msg='';beep(600);draw(i);drawShelf()}
 
 /* コーデ大会 */
 function ensureCt(){const d=today();if(S.ct?.d!==d)S.ct={d,best:0};return S.ct}
@@ -103,7 +100,7 @@ function special(){const o=curSp(),n=(S.sp||0)%SPECIAL.length;modal('特別注�
  $('spgo').onclick=()=>{if(!spReady(o))return beep(180);for(const q of o[2])S.cells[spFind(q)]=null;S.coin+=o[3];S.gem+=o[4];S.sp=(S.sp||0)+1;const ups=addXp(40);jingle(523,659,784,1046);draw();modal('ありがとう！',`<div class="client"><i>${face(o[0])}</i><p><b>${WHO[o[0]][0]}</b><br>${o[5]}</p></div><br><p>コイン +${o[3]}　ジュエル +${o[4]}</p><br><button class="btn green" id="okk">どういたしまして</button>`);$('okk').onclick=shut;levelUp(ups)}}
 
 /* 写真館 */
-function photo(){const put=()=>{$('pback').innerHTML=backArt(S.ph);$('pdoll').innerHTML=svg('40 -14 220 634',doll(S.wear),'preserveAspectRatio="xMidYMax meet"');$('photo').dataset.bg=S.ph;for(const b of $('pbar').querySelectorAll('[data-p]'))b.classList.toggle('on',b.dataset.p===S.ph)};$('photo').hidden=false;$('photo').classList.remove('clean');put();
+function photo(){const put=()=>{$('pback').innerHTML=backArt(S.ph);$('pdoll').innerHTML=svg('40 -14 220 634',doll(S.wear),'preserveAspectRatio="xMidYMax meet"');$('photo').dataset.bg=S.ph;for(const b of $('pbar').querySelectorAll('[data-p]'))b.classList.toggle('on',b.dataset.p===S.ph)};$('pbgs').innerHTML=Object.entries(BGS).filter(q=>q[0]!=='night').map(([k,q])=>`<button class="btn" data-p="${k}">${q[0]}</button>`).join('');$('photo').hidden=false;$('photo').classList.remove('clean');put();
  $('photo').onclick=e=>{const b=e.target.closest('button');if(!b){$('photo').classList.toggle('clean');return}if(b.dataset.p){S.ph=b.dataset.p;save();put()}else $('photo').hidden=true}}
 
 /* 章の表紙と、次に使えるもの */
