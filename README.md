@@ -19,3 +19,13 @@ iPhoneでは、Safariで開いて「共有」→「ホーム画面に追加」�
 - 必殺技だけの8コマの絵：`python3 -I fight/tools/special.py <画像のフォルダ>`（`<id>_special.png`。指示文は `fight/必殺技の指示文.md`。絵があるキャラだけ専用の動きになる）
 - 当たったとき・会心・盾・着地などの演出の絵：`python3 -I fight/tools/fx.py <画像のフォルダ>`（`hit_*.png`・`fx_*.png` を `fight/img/v_*.webp` にする）。大きさ・長さ・揺れ・止まる時間は `fight/fxart.js` の先頭の `FXC`、色ちがいは `TINT` と `TINTOF` で変える。試し見は URL の最後に `#vfx`、または「設定」の見出しを7回たたく
 - ゲームのファイルを変えたら、最後に `python3 fight/tools/sw.py`（アプリ用の `fight/sw.js` を作り直す。忘れると、ホーム画面に置いたアプリが古いままになる）
+
+## おばけ館のさがしもの（`yakata/`）
+
+立体のおばけ館から、かくれた小物をさがしてタップするゲームです。画像や3Dのライブラリは使わず、館・人物・小物・曲・効果音をすべてコードで作っています。広告はありません。
+
+- 館と人物：`yakata/mansion.js`（部屋の中身）、`yakata/props.js`（人物と家具）、`yakata/homescene.js`（ホームの小屋）
+- さがす物：`yakata/things.js`。画面や窓の絵は `yakata/paint.js`
+- かくし場所：`yakata/spots.js`（`[x, 高さ, z, 置き方]` の一覧。館の形を変えたら、物にうまらないか見なおす）
+- 遊びの流れは `yakata/game.js`、イベントやショップなどは `yakata/meta.js`、描画は `yakata/engine.js`
+- ファイルを変えたら最後に `python3 yakata/tools/make.py` を実行する。文章を変えたときは M PLUS Rounded 1c ExtraBold の ttf を引数に付ける
