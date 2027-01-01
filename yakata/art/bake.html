@@ -1,0 +1,20 @@
+<!DOCTYPE html><meta charset=utf-8><canvas id=c></canvas><script>
+/* 絵を書き出すための頁。bake.js から開く。?m=map 館 / ?m=ui 立体のアイコンとホーム */
+const Q=new URLSearchParams(location.search),M=Q.get('m'),UI=M==='ui';window.STAGE=Q.get('s')||'sun';if(UI)window.VIVID=1;
+for(const f of['kit',UI?'engine3d':'engine','paint','props','things','draw2d','sunny','items','itemsn','cast',{sun:'mansion',night:'mansion_night'}[window.STAGE]||'town','homescene','world'])document.write(`<script src=${f}.js><\/script>`)</script>
+<script>
+let E,W;const webp=(c,q)=>c.toDataURL('image/webp',q),cvs=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+function init(){E=new Engine(c);const a=paintAtlas();sunnyAtlas(a);if(M==='ui'){const g=a.getContext('2d')}E.atlas(a)}
+function read(R,w,h){const gl=E.gl,a=new Uint8ClampedArray(w*h*4),o=cvs(w,h),x=o.getContext('2d'),im=x.createImageData(w,h);gl.bindFramebuffer(gl.FRAMEBUFFER,R.cf);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,a);for(let y=0;y<h;y++)im.data.set(a.subarray((h-1-y)*w*4,(h-y)*w*4),y*w*4);return[o,x,im]}
+const half=(o,w,h,n)=>{const d=cvs(w/n,h/n),x=d.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(o,0,0,w/n,h/n);return d};
+/* 館の1区画：中心(px,py)、一辺 u、仕上がり px ピクセル（2倍で描いて縮める） */
+function tile(px,py,u,out,ss=2){const S0=out*ss,k=S0/u,M=Math.ceil(k*1)*2/2,S=S0+M*2,U=S/k;if(!W){W=new World(E,window.buildTown||buildMansion,ENV[window.STAGE]);W.pose(0);E.shadow(W.ms,W.env)}c.width=c.height=8;const G=[];for(const g of W.glows)spark(G,g.p,g.s,g.c,.28);const cam=camera(px,py,U,1);/* ふちは1だけ広く描いて切り落とす（となりの絵とのつなぎ目を消す） */
+ const R=E.draw(W.ms,cam,{w:S,h:S,line:k*.024,kuwa:k*.01,dk:1/k,org:[px-U/2,py-U/2],ao:k*.8,env:W.env,glows:G,time:1});const[o,x,im]=read(R,S,S);for(let i=3;i<im.data.length;i+=4)im.data[i]=255;x.putImageData(im,0,0);const q=cvs(S0,S0);q.getContext('2d').drawImage(o,-M,-M);return half(q,S0,S0,ss)}
+/* 平らな線画の小物 */
+function item(f,n=320){const k=new Ink(n*2,n*2,n*2/1.45,n,n,9);k.lw=.042;f(k);return half(k.c,n*2,n*2,2)}
+/* ---- 立体のアイコン・ホームの層 ---- */
+function icon3(id,n=256,f){const k=new Kit(id.length*7+3);k.fine=2;(f||ICONS[id])(k);const fl={coin:[.35,.1],wheel:[.12,.06],map:[.1,.12],butter:[.2,.1],glass:[.12,.1],glassB:[.12,.1],compass:[.15,.1],medal:[.2,.08],pack:[.1,.1]}[id]||(f?[.16,.08]:[.42,.34]);return E.icon([Object.assign(E.mesh(k),{m:M4.id(),add:0})],n,{ambU:[.82,.8,.86],ambD:[.5,.44,.55],keyC:[1.15,1.08,1],keyD:[-.35,.8,.8],sky:[[0,0,0],[0,0,0],[0,0,0]],lights:[]},...fl)}
+function homeLayer(z,Wu=18,H=15.5,d=150){const env={ambU:[.86,.86,.92],ambD:[.5,.46,.6],keyC:[1.2,1.06,.86],keyD:[.42,.9,.66],sky:[[0,0,0],[0,0,0],[0,0,0]],lights:[],shBox:z===3?[0,2,0,34]:[0,3,-20,50],ink:.5,vig:0},k=new Kit(11),w={layer:z};buildHome(k,0,w);const m=E.mesh(k);E.shadow([m],env);
+ const tt=[0,H*.085,0],fov=.34,D=H/2/Math.tan(fov/2),q=.055,dd=[0,Math.sin(q),Math.cos(q)],eye=V.add(tt,V.mul(dd,D)),near=D-30,far=D+60,vp=M4.mul(M4.persp(fov,Wu/H,near,far),M4.look(eye,tt)),sw=Wu*d*2,sh=H*d*2;
+ const R=E.draw([m],{vp,eye,near,far},{w:sw,h:sh,line:2.6,ao:130,env,icon:1,sh:1,time:0}),[o,x,im]=read(R,sw,sh),a=im.data;for(let i=0;i<a.length;i+=4){const v=a[i+3];if(v&&v<255)for(let j=0;j<3;j++)a[i+j]=a[i+j]*255/v}x.putImageData(im,0,0);const sm=w.smoke&&M4.pt(vp,...w.smoke);return[half(o,sw,sh,2),sm]}
+</script>
