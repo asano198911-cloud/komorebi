@@ -12,13 +12,21 @@ const pouch=f=>p('M11 27Q9 14 32 12Q55 14 53 27V34H11Z','#9c2f58','stroke="#7a1f
 const armoire=f=>p('M12 11Q32 -4 52 11Z','url(#cGold)',GLD)+p('M32 2L34 6L38.500 6.500L35.300 9.500L36 14L32 11.800L28 14L28.700 9.500L25.500 6.500L30 6Z','#ff7fa6','stroke="#a32a55" stroke-width="1"')+r(11,10,42,48,'#8e2b52',3,'stroke="#7a1f42" stroke-width="1.5"')+r(14,13,36,42,'#c65a82',2,NS)+r(13,14.500,38,2.600,'url(#cGold)',1.3,NS)
  +peek(f,5,10,13,24)+peek(f,6,30,13,24)+peek(f,2,13,34,20)+peek(f,3,31,34,20)
  +[[1],[0]].map(([L])=>`<g${L?'':' transform="matrix(-1 0 0 1 64 0)"'}>${p('M11 10L1 15V62L11 58Z','url(#cPink)','stroke="#a32a55" stroke-width="1.6" stroke-linejoin="round"')+p('M8.500 17L3.500 19.500V35L8.500 33.500ZM8.500 38L3.500 39.500V56.500L8.500 54.500Z','none','stroke="#ffe08a" stroke-width="1.3"')+c(9,36,1.3,'#ffd34d',NS)}</g>`).join('')+r(9,56,46,6,'url(#cGold)',3,GLD)+p('M12 58H50','none','stroke="#fff" stroke-width="1.2" opacity=".8" stroke-linecap="round"');
-for(const f of FK)GEN[f]=(['wear','shoe','plush','hat'].includes(f)?armoire:pouch)(f);
+for(const f of FK)if(f!=='cosme')GEN[f]=(['wear','shoe','plush','hat'].includes(f)?armoire:pouch)(f);
 
 /* ----- 道具の絵: 金のはさみ・生成機パーツ ----- */
 TOOL.cut=p('M33 35L51 5Q58 9 53 18L37 41Z','url(#cGold)',GLD)+p('M31 35L13 5Q6 9 11 18L27 41Z','url(#cGold)',GLD)+p('M50 9L36 33M12 9L26 32','none','stroke="#fff" stroke-width="2.2" opacity=".85" stroke-linecap="round"')
  +c(20,50,8.800,'#0000','stroke="#a8620a" stroke-width="8"')+c(44,50,8.800,'#0000','stroke="#a8620a" stroke-width="8"')+c(20,50,8.800,'#0000','stroke="url(#cGold)" stroke-width="5.600"')+c(44,50,8.800,'#0000','stroke="url(#cGold)" stroke-width="5.600"')+c(32,37,4.200,'#ff7fa6','stroke="#a32a55" stroke-width="1.400"')+p('M56 24L57.500 28L61.500 29.500L57.500 31L56 35L54.500 31L50.500 29.500L54.500 28Z','#fff',NS);
 TOOL.part=p(Array.from({length:8},(_,i)=>{const q=(a,R)=>{const t=(a-90)*Math.PI/180;return n1(32+R*Math.cos(t))+' '+n1(32+R*Math.sin(t))},a=i*45;return`${i?'L':'M'}${q(a-11,28)}L${q(a+11,28)}L${q(a+15,21)}L${q(a+30,21)}`}).join('')+'Z','url(#cGold)',GLD)+c(32,32,13,'url(#cPink)','stroke="#a32a55" stroke-width="1.600"')+p('M32 23L34.800 28.800L41 29.500L36.500 34L37.600 40.200L32 37.200L26.400 40.200L27.500 34L23 29.500L29.200 28.800Z','#fff',NS)+p('M14 22Q19 13 29 10','none','stroke="#fff" stroke-width="2.600" opacity=".8" stroke-linecap="round"');
 TN.part='生成機パーツ';
+
+/* ----- コイン・ダイヤ・元気・星・育つ前のポーチ: 3Dで作って1枚に焼いた絵（shitateya-genan/3d） ----- */
+const art3=i=>`<svg width="64" height="64" viewBox="0 0 208 208"><image href="${pic1('i-cur')}" x="${-i%4*208}" y="${-(i>>2)*208}" width="832" height="1040"/></svg>`;
+UI.coin=I(art3(0));UI.gem=I(art3(1));UI.ene=I(art3(2));
+['coin','gem','ene'].forEach((k,j)=>TOOL[k]=[0,1,2,3].map(n=>art3(4+j*4+n)));
+/* メイクポーチは、LV.1〜3 を重ねて LV.4 になると、コスメが出てくる */
+const POU=[16,17,18].map(art3);TOOL.pou=POU[0];TN.pou='メイクポーチ';
+const genLv=q=>q.l+(q.g==='cosme'?3:0);
 const partNeed=q=>q.l-(q.p||0);
 /* 生成機に重ねる。レベルの数だけ集まると強くなる */
 function usePart(a,b){const G=S.cells[b];S.cells[a]=null;if(!GUP[G.l]){S.e+=20;return'partmax'}G.p=(G.p||0)+1;if(G.p>=G.l){G.l++;delete G.p;return'partup'}return'part'}

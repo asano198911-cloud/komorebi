@@ -2,16 +2,16 @@
    絵は img/i-<系統>.webp。3x3 に並んだ 1〜8 と、9番めが「箱」。作りなおしは shitateya-genan/items.py */
 Object.assign(FAM,{
  drink:{name:'のみもの',gen:'ドリンクポーチ',lv:7,items:['コーヒー豆','エスプレッソ','カフェラテ','持ち帰りカップ','アイスティー','いちごミルク','クリームソーダ','お花のパフェ']},
- cosme:{name:'コスメ',gen:'コスメポーチ',lv:10,items:['コットンパフ','メイクブラシ','ネイル','口紅','チーク','アイシャドウ','香水','金の鏡']},
+ cosme:{name:'コスメ',gen:'メイクポーチ',lv:1,items:['コットンパフ','メイクブラシ','ネイル','口紅','チーク','アイシャドウ','香水','金の鏡']},
  wear:{name:'ふく',gen:'ふくのクローゼット',lv:12,items:['くつ下','白いTシャツ','ニット','デニムスカート','カーディガン','花がらワンピース','トレンチコート','星空のドレス']},
  shoe:{name:'くつ',gen:'くつのクローゼット',lv:14,items:['くつひも','サンダル','スニーカー','フラットシューズ','ショートブーツ','緑のヒール','銀のヒール','ガラスの靴']},
  plush:{name:'ぬいぐるみ',gen:'ぬいぐるみのクローゼット',lv:16,items:['ふわふわの綿','フェルトのハート','ひよこ','うさぎ','くま','いるか','羽のあるこうま','王さまくま']},
  hat:{name:'ぼうしとバッグ',gen:'ぼうしのクローゼット',lv:18,items:['ヘアゴム','カチューシャ','ベレー帽','麦わら帽子','トートバッグ','ミニショルダー','ハンドバッグ','花かざりの帽子']}});
 FAM.cafe.items[4]='パンケーキ';FAM.cafe.items[6]='フルーツタルト';FAM.sew.items[3]='金の布切りばさみ';
-const FK=Object.keys(FAM),KINDS=FK.length*8;
+const FK=Object.keys(FAM).sort((a,b)=>FAM[a].lv-FAM[b].lv),KINDS=FK.length*8;
 const spr=(n,i)=>`<svg width="64" height="64" viewBox="0 0 208 208"><image href="${pic1('i-'+n)}" x="${-i%3*208}" y="${-(i/3|0)*208}" width="624" height="624"/></svg>`;
 const ITEM=Object.fromEntries(FK.map(f=>[f,FAM[f].items.map((_,i)=>spr(f,i))])),GEN=Object.fromEntries(FK.map(f=>[f,spr(f,8)]));
-const SHEETS=[...FK,'zoo'].map(f=>'i-'+f);
+const SHEETS=[...FK,'zoo','cur'].map(f=>'i-'+f);
 /* 背景。夜会は、ショーの舞台を使う */
 const BGS={room:['お店','shop'],street:['町の通り','street'],sea:['海辺','sea'],spring:['春の庭','spring'],autumn:['秋の公園','autumn'],winter:['冬の部屋','winter'],forest:['もり','forest'],atelier:['夜の工房','night'],night:['舞台','stage'],stage:['舞台','stage']};
 const bgImg=n=>`<img class="bgi" src="${pic1('bg-'+n)}" alt="">`;

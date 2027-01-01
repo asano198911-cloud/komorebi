@@ -180,3 +180,15 @@
 @media(max-height:620px){#side>div{gap:2px}#side button>i{width:36px;height:36px}#side>div:last-child{padding-top:47px}}
 #side .dot.on{top:-2px;right:2px;width:22px;height:22px}#side .dot.on::after{font-size:13px;line-height:17px}#side button>span{z-index:1}
 @media(max-height:700px){#side>div:first-child{padding-top:10px}#side .dot.on{right:10px;width:20px;height:20px}#side .dot.on::after{line-height:15px}}
+
+/* ===== 動画の質感: 3Dのコイン・ダイヤ・元気、クリーム色の帯に茶色の数字、ふっくらした星 ===== */
+#hud .pill{overflow:visible;border:0;border-radius:15px;background:linear-gradient(#fff9ea,#f3e3c3 62%,#e6cf9f);box-shadow:inset 0 1.5px 0 #fff,inset 0 -2px 1px #c9a46a88,0 2px 4px #0005;color:#8a3517;font-family:inherit}
+#hud .pill b{color:#8a3517;text-shadow:0 1px 0 #fff;-webkit-text-stroke:0;letter-spacing:.2px;text-align:center}
+#hud .pill>i{position:relative;width:43px;height:43px;margin:0 -1px 0 -13px;filter:drop-shadow(0 2px 1.5px #0006)}#hud .pill>i svg{width:100%;height:100%;display:block}
+#en>i::after,#gp>i::after{content:"";position:absolute;right:1px;bottom:1px;width:15px;height:15px;border-radius:50%;border:1.5px solid #fff;background:linear-gradient(#fff,#fff) 50%/8px 2.4px no-repeat,linear-gradient(#fff,#fff) 50%/2.4px 8px no-repeat,linear-gradient(#6fdc4e,#1f9a2c);box-shadow:0 1px 2px #0006}
+#lv span{clip-path:none;background:100% 0/400% 500% no-repeat;left:-8px;top:-9px;width:58px;height:58px;padding-top:3px;text-shadow:-1.4px 0 #14569c,1.4px 0 #14569c,0 -1.4px #14569c,0 1.4px #14569c,0 2.6px 1px #0b376a88;filter:drop-shadow(0 2px 1.5px #0005)}
+@media(max-width:350px){#hud .pill>i{width:32px;height:32px;margin-left:-10px}#hud .pill b{font-size:13px}#en>i::after,#gp>i::after{width:12px;height:12px}}
+
+/* うもれた品: 上半分はよく見えて、下は布の山にうもれる */
+#mat .dust{background-image:none}#mat .dust::before,#mat .dust::after{content:none}#mat .dust .it>svg{opacity:1;filter:grayscale(.45) brightness(1.06) contrast(.82);transform:translateY(-9%) scale(.9)}#mat .dust .heap{opacity:1;inset:0;position:absolute;background:none;filter:none}#mat .dust .heap svg{opacity:1;width:100%;height:100%;display:block}
+#etime{white-space:nowrap}#hud .pill b{font-size:16px}@media(max-width:350px){#hud .pill b{font-size:12.5px}#hud .pill{padding-right:5px}#etime{font-size:11px;padding:0 5px;right:2px}}

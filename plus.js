@@ -7,9 +7,9 @@ const esc=t=>String(t).replace(/[&<>"'`]/g,c=>'&#'+c.charCodeAt(0)+';');
 /* ----- 場面がかわるときの幕 ----- */
 let booted=false,closing=false;
 const arrow='<b>▸</b>';
-const TIPS=[()=>[I(ITEM.sew[0])+arrow+I(ITEM.sew[1])+arrow+I(ITEM.sew[2])+arrow+I(ITEM.sew[3]),'同じものを重ねると、つぎのものに育つよ'],()=>[I(TOOL.cut)+arrow+I(ITEM.flower[3])+I(ITEM.flower[3]),'はさみは、アイテムを1つ前の2つに分けるよ'],()=>[I(TOOL.magic)+arrow+I(ITEM.cafe[5]),'まほうの糸は、アイテムを1だんかい育てるよ'],()=>[bubbleArt(I(ITEM.jewel[3])),'シャボン玉の中身は、ダイヤでもらえるよ'],()=>[face(0)+arrow+UI.coin+arrow+UI.task,'注文でコインをためて、お店とミオを変えよう'],()=>[I(TOOL.ene[0])+I(TOOL.ene[0])+arrow+I(TOOL.ene[1]),'元気のかけらは、重ねてから使うとおとく']];
+const TIPS=[()=>[I(ITEM.cosme[0])+arrow+I(ITEM.cosme[1])+arrow+I(ITEM.cosme[2])+arrow+I(ITEM.cosme[3]),'同じものを重ねると、つぎのものに育つよ'],()=>[I(TOOL.cut)+arrow+I(ITEM.flower[3])+I(ITEM.flower[3]),'はさみは、アイテムを1つ前の2つに分けるよ'],()=>[I(TOOL.magic)+arrow+I(ITEM.cafe[5]),'まほうの糸は、アイテムを1だんかい育てるよ'],()=>[bubbleArt(I(ITEM.jewel[3])),'シャボン玉の中身は、ダイヤでもらえるよ'],()=>[face(0)+arrow+UI.coin+arrow+UI.task,'注文でコインをためて、お店とミオを変えよう'],()=>[I(TOOL.ene[0])+I(TOOL.ene[0])+arrow+I(TOOL.ene[1]),'元気のかけらは、重ねてから使うとおとく']];
 function curtain(f){if(calmFx()||!booted)return f();if(closing)return;closing=true;const c=$('curtain'),[a,t]=rnd(TIPS)();$('ctip').innerHTML=`<div>${a}</div><p>${t}</p>`;c.hidden=false;c.className='';void c.offsetWidth;c.className='down';beep(300,.16,'sine',.05);setTimeout(()=>{f();setTimeout(()=>{c.className='up';closing=false;setTimeout(()=>{if(!closing)c.hidden=true},380)},520)},360)}
-function opening(){booted=true;const c=$('curtain');if(calmFx()){c.hidden=true;return}const t0=Date.now();Promise.race([Promise.all([...layers(S.wear),'bg-shop','i-sew'].map(fetchImg)),new Promise(r=>setTimeout(r,3500))]).then(()=>setTimeout(()=>{c.className='up';setTimeout(()=>{if(!closing)c.hidden=true},380)},Math.max(0,900-(Date.now()-t0))))}
+function opening(){booted=true;const c=$('curtain');if(calmFx()){c.hidden=true;return}const t0=Date.now();Promise.race([Promise.all([...layers(S.wear),'bg-shop','i-cosme','i-cur'].map(fetchImg)),new Promise(r=>setTimeout(r,3500))]).then(()=>setTimeout(()=>{c.className='up';setTimeout(()=>{if(!closing)c.hidden=true},380)},Math.max(0,900-(Date.now()-t0))))}
 
 /* ----- とんでいく演出 ----- */
 const rect=e=>e?.getBoundingClientRect?e.getBoundingClientRect():e;
@@ -31,7 +31,7 @@ const TOOL={
 const TV={ene:[3,8,20,50],coin:[2,6,15,40],gem:[1,3,7,16]},TN={ene:'元気のかけら',coin:'コイン',gem:'ダイヤ',cut:'はさみ',magic:'まほうの糸'};
 const bubbleArt=h=>`<span class="bub">${h}${BUB}</span>`;
 const isTok=q=>q?.x&&TV[q.x];
-const tokPic=q=>I(isTok(q)?TOOL[q.x][q.l-1]:TOOL[q.x]);
+const tokPic=q=>I(isTok(q)?TOOL[q.x][q.l-1]:q.x==='pou'?POU[q.l-1]:TOOL[q.x]);
 const popCost=l=>Math.ceil(l*l/8);
 const freeNear=i=>{const d=k=>Math.hypot(k%COLS-i%COLS,(k/COLS|0)-(i/COLS|0));return S.cells.map((q,k)=>q?-1:k).filter(k=>k>=0).sort((a,b)=>d(a)-d(b))[0]??-1};
 let extra_=-1;
@@ -54,8 +54,8 @@ function addInsp(n){if(S.lv<3||inspOn())return;S.insp.n+=n;if(S.insp.n>=60){S.in
 function tray(){const on=S.lv>=3,m=$('mul'),g=$('insp');m.hidden=mulMax()<2;m.innerHTML=`<small>まとめ</small>×${S.mul}`;m.classList.toggle('on',S.mul>1);g.hidden=!on;if(on){const u=Math.max(0,Math.ceil((S.insp.u-Date.now())/1000));g.classList.toggle('on',u>0);g.style.setProperty('--p',(u?u/180:S.insp.n/60)*100+'%');g.innerHTML=`<i>${I(TOOL.magic)}</i><small>${u?`${u/60|0}:${String(u%60).padStart(2,'0')}`:'ひらめき'}</small>`}$('tray').hidden=!on}
 
 /* ----- 育つ順番 ----- */
-function chain(q){const F=q.f||q.g;if(!F&&!isTok(q))return;const L=F?ITEM[F].map((a,i)=>[I(a),FAM[F].items[i],S.seen.includes(F+(i+1)),q.l===i+1&&!q.g]):TOOL[q.x].map((a,i)=>[I(a),'+'+TV[q.x][i],true,q.l===i+1]);
- modal(F?FAM[F].name+'の育ちかた':TN[q.x],`${F?`<div class="row"><i>${I(GEN[F])}</i><p>${FAM[F].gen}<small>タップすると、ここから出てくるよ</small></p></div>`:''}<div class="chain">${L.map(([a,n,s,on])=>`<div class="${s?'':'no'} ${on?'on':''}"><i>${a}</i>${s?n:'？'}</div>`).join('')}</div>`)}
+function chain(q){const F=q.f||q.g||(q.x==='pou'&&'cosme');if(!F&&!isTok(q))return;const L=F?ITEM[F].map((a,i)=>[I(a),FAM[F].items[i],S.seen.includes(F+(i+1)),q.l===i+1&&!!q.f]):TOOL[q.x].map((a,i)=>[I(a),'+'+TV[q.x][i],true,q.l===i+1]);
+ modal(F?FAM[F].name+'の育ちかた':TN[q.x],`${F?`<div class="row"><i>${I(GEN[F])}</i><p>${FAM[F].gen}<small>タップすると、ここから出てくるよ</small></p></div>`:''}${F==='cosme'&&!q.f?`<div class="chain">${[...POU,GEN.cosme].map((a,i)=>`<div class="${(q.g?i===3:q.l===i+1)?'on':''}"><i>${I(a)}</i>LV.${i+1}</div>`).join('')}</div>`:''}<div class="chain">${L.map(([a,n,s,on])=>`<div class="${s?'':'no'} ${on?'on':''}"><i>${a}</i>${s?n:'？'}</div>`).join('')}</div>`)}
 
 /* ----- ショップ（お金はかからない） ----- */
 function daily(){const d=today();if(S.daily?.d!==d)S.daily={d,ene:0,gem:0,spin:0};return S.daily}

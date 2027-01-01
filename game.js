@@ -1,15 +1,16 @@
 const $=id=>document.getElementById(id),COLS=7,ROWS=9,KEY='komorebi-shitateya',EMAX=100,ETICK=15000;
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 function fresh(){const cells=Array(COLS*ROWS).fill(null).map((_,i)=>{const x=i%COLS,y=i/COLS|0,d=Math.abs(x-3)+Math.abs(y-3);
-  const free=[[3,3],[2,3],[4,3],[3,2],[2,4],[3,4],[4,4]].some(q=>q[0]===x&&q[1]===y);if(free)return null;
-  const near=[[1,0],[-1,0],[0,1],[0,-1]].some(q=>[[3,3],[2,3],[4,3],[3,2],[2,4],[3,4],[4,4]].some(f=>f[0]===x+q[0]&&f[1]===y+q[1]));
-  const f=d<=3?'sew':d===4?rnd(['sew','cafe']):d===5?rnd(['sew','cafe','flower']):rnd(['cafe','flower','jewel','drink']);
-  return{f,l:d<=2?rnd([1,2]):d===3?rnd([1,2,2,3]):d===4?rnd([2,3]):rnd([3,4,4,5]),s:near?1:2}});
- cells[3*COLS+3]={g:'sew',l:1,s:0};cells[4*COLS+2]={f:'sew',l:1,s:0};cells[4*COLS+4]={f:'sew',l:1,s:0};
- return{v:1,lv:1,xp:0,coin:0,gem:10,e:EMAX,et:Date.now(),cells,inbox:[],orders:[{w:0,need:[{f:'sew',l:2}],coin:6,xp:4}],done:[],pick:null,own:['h0','t0','b0','s0','a0'],
-  wear:{hair:'h0',top:'t0',bottom:'b0',shoes:'s0',outer:'',bag:'',acc:'a0',jewel:'',make:''},room:{wall:0,window:0,rug:0,lamp:0,table:0,plant:0,show:0,garland:0,pict:0,mirror:0,pet:0},seen:['sew1'],tut:0,snd:true,served:0,...structuredClone(EX)}}
+  const near=[[2,3],[3,3],[4,3],[1,4],[2,4],[3,4],[4,4],[2,5],[3,5],[3,2]].some(q=>q[0]===x&&q[1]===y);
+  const f=near||d<=3?'cosme':d===4?rnd(['cosme','cafe']):d===5?rnd(['cafe','sew','flower']):rnd(['cafe','flower','drink','jewel','sew']);
+  return{f,l:d<=2?rnd([1,2,3]):d===3?rnd([2,2,3,3]):d===4?rnd([2,3]):rnd([3,4,4,5]),s:2}});
+ /* はじめは、ポーチ2つだけが見えている。重ねるたびに、となりが見えてくる */
+ const at=(x,y,q)=>cells[y*COLS+x]=q;at(1,4,{x:'pou',l:1,s:0});at(2,4,{x:'pou',l:1,s:0});at(3,4,{x:'pou',l:2,s:1});at(3,3,{x:'pou',l:3,s:2});
+ at(4,4,{f:'cosme',l:2,s:2});at(2,3,{f:'cosme',l:4,s:2});at(4,3,{f:'cosme',l:3,s:2});at(3,2,{f:'cosme',l:3,s:2});at(2,5,{f:'cosme',l:3,s:2});at(3,5,{f:'cosme',l:2,s:2});
+ return{v:1,lv:1,xp:0,coin:0,gem:10,e:EMAX,et:Date.now(),cells,inbox:[],orders:[{w:0,need:[{f:'cosme',l:3}],coin:10,xp:4}],done:[],pick:null,own:['h0','t0','b0','s0','a0'],
+  wear:{hair:'h0',top:'t0',bottom:'b0',shoes:'s0',outer:'',bag:'',acc:'a0',jewel:'',make:''},room:{wall:0,window:0,rug:0,lamp:0,table:0,plant:0,show:0,garland:0,pict:0,mirror:0,pet:0},seen:[],tut:0,snd:true,served:0,...structuredClone(EX)}}
 let S;
-function load(){let q=null;try{q=JSON.parse(localStorage.getItem(KEY))}catch(e){}q=q||window.claude?.hot?.data;S=q&&q.v===1?Object.assign(fresh(),q):fresh();if(q&&q.v===1){migrate(q);grow()}}
+function load(){let q=null;try{q=JSON.parse(localStorage.getItem(KEY))}catch(e){}q=q||window.claude?.hot?.data;S=q&&q.v===1?Object.assign(fresh(),q):fresh();if(q&&q.v===1){migrate(q);if(S.tut<4&&!S.cells.some(z=>z?.x==='pou'||z?.g==='cosme'))S.tut=5;grow()}}
 /* 前のセーブ: 盤面を広げ、ふえた箱をとどける */
 function grow(){for(let i=S.cells.length;i<COLS*ROWS;i++){const up=S.cells[i-COLS];S.cells[i]={f:rnd(['sew','cafe','flower','jewel']),l:rnd([2,3,4]),s:!up||up.s===0?1:2}}
  for(const f of FK)if(S.lv>=FAM[f].lv&&![...S.cells,...S.inbox].some(q=>q?.g===f))S.inbox.push({g:f,l:1,s:0})}
@@ -20,20 +21,21 @@ const need=()=>Math.round(12+9*S.lv+S.lv*S.lv*.8);
 const val=l=>Math.round(2**(l-1)*1.3)+3, sell=l=>Math.max(1,Math.floor(2**(l-1)/3));
 const around4=i=>[[i%COLS>0,i-1],[i%COLS<COLS-1,i+1],[i>=COLS,i-COLS],[i<COLS*(ROWS-1),i+COLS]].filter(q=>q[0]).map(q=>q[1]);
 function tick(){const n=Math.floor((Date.now()-S.et)/ETICK);if(S.e>=EMAX||n<0){S.et=Date.now();return}if(n>0){S.e=Math.min(EMAX,S.e+n);S.et+=n*ETICK}}
-const same=(a,b)=>a&&b&&!a.g&&!b.g&&!a.b&&!b.b&&a.x===b.x&&a.f===b.f&&a.l===b.l&&a.l<(a.x?TV[a.x]?4:0:8)&&b.s<2&&a.s===0;
+const sameG=(a,b)=>a&&b&&a.g&&a.g===b.g&&a.l===b.l&&a.l<5&&!a.s&&!b.s;
+const same=(a,b)=>sameG(a,b)||a&&b&&!a.g&&!b.g&&!a.b&&!b.b&&a.x===b.x&&a.f===b.f&&a.l===b.l&&a.l<(a.x?TV[a.x]||a.x==='pou'?4:0:8)&&b.s<2&&a.s===0;
 function see(f,l){const k=f+l;if(S.seen.includes(k))return false;S.seen.push(k);S.claim.push(k);return true}
 let freed=[];   /* いまの合成で、とけたマス */
 /* 動かす: 'merge' | 'move' | null */
 function drop(a,b){const A=S.cells[a],B=S.cells[b];if(a===b||!A||A.s)return null;extra_=-1;
  if(A.x&&!isTok(A)&&B&&!B.x&&!B.s&&(A.x==='part'||!B.g))return useTool(a,b);
- if(same(A,B)){S.cells[b]=A.x?{x:A.x,l:A.l+1,s:0}:{f:A.f,l:A.l+1,s:0};S.cells[a]=null;if(!A.x)bonus(b,A.l+1);freed=[];for(const n of around4(b)){const q=S.cells[n];if(q?.s===1){q.s=0;freed.push(n)}else if(q?.s===2)q.s=1}return'merge'}
+ if(same(A,B)){S.cells[b]=A.g?{g:A.g,l:A.l+1,s:0}:A.x==='pou'&&A.l===3?{g:'cosme',l:1,s:0}:A.x?{x:A.x,l:A.l+1,s:0}:{f:A.f,l:A.l+1,s:0};S.cells[a]=null;if(A.f)bonus(b,A.l+1);freed=[];for(const n of around4(b)){const q=S.cells[n];if(q?.s===1){q.s=0;freed.push(n)}else if(q?.s===2)q.s=1}return'merge'}
  if(B&&B.s)return null;S.cells[b]=A;S.cells[a]=B;return'move'}
 function spawn(i){const G=S.cells[i];if(S.e<1)return'noenergy';const free=S.cells.map((q,k)=>q?-1:k).filter(k=>k>=0);if(!free.length)return'full';
  const dist=k=>Math.hypot(k%COLS-i%COLS,(k/COLS|0)-(i/COLS|0));free.sort((a,b)=>dist(a)-dist(b));
  const k=S.e>=S.mul?S.mul:1,x=Math.random(),up=inspOn()?.14:0,[p2,p3]=GP[G.l-1],l=(x<p3+up?3:x<p3+p2+up*2.5?2:1)+Math.log2(k);if(S.e>=EMAX)S.et=Date.now();S.e-=k;S.cells[free[0]]={f:G.g,l,s:0};return free[0]}
-const fams=()=>FK.filter(f=>S.cells.some(q=>q?.g===f));
-function newOrder(){const two=S.lv>=4&&Math.random()<.4,used=S.orders.map(o=>o.w),lo=2+Math.floor(S.lv/6),hi=Math.min(8,3+Math.floor(S.lv/3)),nd=[];
- for(let k=0;k<(two?2:1);k++){const f=rnd(fams()),young=S.lv-FAM[f].lv<2&&f!=='sew';let l=lo+Math.floor(Math.random()*(hi-lo+1));if(young)l=Math.min(l,3);if(two)l=Math.max(2,l-1);if(S.served<3)l=S.served<2?2:3;if(!nd.some(q=>q.f===f&&q.l===l))nd.push({f,l})}
+const fams=()=>{const L=FK.filter(f=>S.cells.some(q=>q?.g===f));return L.length?L:['cosme']};
+function newOrder(){const two=S.lv>=2&&S.served>3&&Math.random()<.4,used=S.orders.map(o=>o.w),lo=2+Math.floor(S.lv/6),hi=Math.min(8,3+Math.floor(S.lv/3)),nd=[];
+ for(let k=0;k<(two?2:1);k++){const f=rnd(fams()),young=S.lv-FAM[f].lv<2&&f!=='cosme';let l=lo+Math.floor(Math.random()*(hi-lo+1));if(young)l=Math.min(l,3);if(two)l=Math.max(2,l-1);if(S.served<3)l=S.served<2?2:3;if(!nd.some(q=>q.f===f&&q.l===l))nd.push({f,l})}
  return{w:rnd(WHO.map((_,i)=>i).filter(i=>i<(chapNo()>4?WHO.length:8)&&!used.includes(i))),need:nd,coin:nd.reduce((a,q)=>a+val(q.l),0),xp:nd.reduce((a,q)=>a+q.l*2,0),...(S.lv>=3&&S.served>4&&Math.random()<.22?{gift:{x:'ene',l:S.lv>7?2:1}}:S.served>2?{gem:nd.length}:{})}}
 const slots=()=>S.served<2?1:S.lv<3?2:S.lv<6?3:S.lv<9?4:5;
 const refill=()=>{while(S.orders.length<slots())S.orders.push(newOrder())};
@@ -58,7 +60,7 @@ function burst(e,text,n=9){const a=$('app').getBoundingClientRect(),q=e.getBound
 let sel=-1,screen='home',try_=null,msg='',hintAt=0,hintPair=[];
 const pic=q=>q.x?tokPic(q):I(q.g?GEN[q.g]:ITEM[q.f][q.l-1]);
 /* 数字を、いまの値まで動かす */
-function roll(id,v){const e=$(id),a=e._v;if(a===v)return;e._v=v;if(a===undefined||calmFx()){e.textContent=v.toLocaleString();return}const t0=performance.now(),d=v>a?520:220,n=e._n=(e._n||0)+1;const f=t=>{if(e._n!==n)return;const k=Math.min(1,Math.max(0,(t-t0)/d));e.textContent=Math.round(a+(v-a)*(1-(1-k)**3)).toLocaleString();if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f);if(v>a)pulse(e.parentNode)}
+function roll(id,v){const e=$(id),a=e._v;if(a===v)return;e._v=v;if(a===undefined||calmFx()){e.textContent=v;return}const t0=performance.now(),d=v>a?520:220,n=e._n=(e._n||0)+1;const f=t=>{if(e._n!==n)return;const k=Math.min(1,Math.max(0,(t-t0)/d));e.textContent=Math.round(a+(v-a)*(1-(1-k)**3));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f);if(v>a)pulse(e.parentNode)}
 function hud(){$('lv').firstChild.textContent=S.lv;$('lv').style.setProperty('--p',Math.max(0,S.xp-owe.xp)/need()*75+'%');roll('coin',Math.max(0,S.coin-owe.coin));roll('gem',Math.max(0,S.gem-owe.gem));roll('ene',Math.max(0,S.e-owe.e));
  const s=Math.max(0,Math.ceil((ETICK-(Date.now()-S.et))/1000));$('etime').textContent=S.e>=EMAX?'':`+1 ${s}秒`;$('snd').innerHTML=UI.snd(S.snd||S.bgm>0)}
 let shown=0;
@@ -72,23 +74,23 @@ function zoom(){const e=$('room'),q={face:[212,2.1,.56],up:[330,1.45,.5],low:[50
 let hush;function talk(t){$('bubble').textContent=t;$('say').hidden=!!S.pick;clearTimeout(hush);hush=setTimeout(()=>{$('say').hidden=true;$('bubble').textContent=''},9000)}
 function matSize(){drawShelf();tray();const b=$('bench').getBoundingClientRect(),z=Math.floor(Math.min((b.width-32)/COLS,(b.height-(innerHeight<621?36:48))/ROWS));$('mat').style.width=z*COLS+10+'px';$('mat').style.gridAutoRows=z+'px'}
 function board(born=-1){const want=new Set(S.orders.flatMap(o=>o.need.map(find)));
- const H=S.cells.map((q,i)=>{const k=!q?'':q.s===2?' box':q.s?' dust':'';return[`cell${k}${want.has(i)?' wanted':''}${q?.g?' gen':''}${i===sel?' sel':''}${hintPair.includes(i)?' hint':''}`,!q?'':`<div class="it${i===born?' new':''}">${q.s===2?BOX:q.b?bubbleArt(pic(q)):pic(q)}${q.b?`<u class="tim" data-b="${q.b}"></u>`:''}${q.s===1?`<div class="heap">${LOCK(i)}</div>`:''}${q.g?`<span class="glv">${q.l}</span><span class="bolt">${BOLT}</span>`:''}</div>${want.has(i)?'<span class="want"></span>':''}`]});
+ const H=S.cells.map((q,i)=>{const k=!q?'':q.s===2?' box':q.s?' dust':'';return[`cell${k}${want.has(i)?' wanted':''}${q?.g?' gen':''}${i===sel?' sel':''}${hintPair.includes(i)?' hint':''}`,!q?'':`<div class="it${i===born?' new':''}">${q.s===2?BOX:q.b?bubbleArt(pic(q)):pic(q)}${q.b?`<u class="tim" data-b="${q.b}"></u>`:''}${q.s===1?`<div class="heap">${HEAP}</div>`:''}${q.g?`<span class="glv">${genLv(q)}</span><span class="bolt">${BOLT}</span>`:''}</div>${want.has(i)?'<span class="want"></span>':''}`]});
  const M=$('mat');if(M.children.length!==H.length){M.innerHTML=H.map((_,i)=>`<div data-i="${i}"></div>`).join('')}
  H.forEach(([k,h],i)=>{const e=M.children[i];if(e.className!==k)e.className=k;if(e._h!==h){e._h=h;e.innerHTML=h;e.style.zIndex=''}});gauges();drawShelf()}
 let okey='';
 function orders(){const k=JSON.stringify([S.orders,S.orders.map(o=>o.need.map(q=>find(q)>=0)),chips()]);if(k===okey)return;okey=k;
  const was=$('orders').scrollLeft;$('orders').innerHTML=S.orders.map((o,i)=>`<div class="ord${ready(o)?' rdy':''}"><button class="who" data-w="${i}" aria-label="${WHO[o.w][0]}">${face(o.w)}</button><span class="pay"><i>${UI.coin}</i>${o.coin}<i>${STAR}</i>${o.xp}${o.gift?`<i>${tokPic(o.gift)}</i>${TV[o.gift.x][o.gift.l-1]}`:''}${o.gem?`<i>${UI.gem}</i>${o.gem}`:''}</span>${ready(o)?`<button class="btn green" data-o="${i}">完了</button>`:''}<div class="need">${o.need.map(q=>`<span class="${find(q)>=0?'ok':''}">${pic(q)}</span>`).join('')}</div></div>`).join('')+chips();$('orders').scrollLeft=was}
-const TUT=['<em>ボタンを指で動かして</em>、もうひとつに重ねてみよう。','ほしいものができた！お客さんの<em>「完了」</em>をタップ。','ピンクの<em>さいほうポーチ</em>をタップすると、材料が出てくるよ。','注文にこたえて10コインためよう。クモの巣や氷のマスは、となりで合成するととけるよ。','コインがたまった！右下の<em>緑のボタン</em>でお店にもどって、「やること」を見てみよう。'];
+const TUT=['<em>同じものを指で動かして</em>、もうひとつに重ねてみよう。','ほしいものができた！お客さんの<em>「完了」</em>をタップ。','ピンクの<em>さいほうポーチ</em>をタップすると、材料が出てくるよ。','注文にこたえて10コインためよう。うもれた灰色の品は、となりで合成すると取り出せるよ。','コインがたまった！右下の<em>緑のボタン</em>でお店にもどって、「やること」を見てみよう。'];
 function info(){$('itext').className='';const q=S.cells[sel];let h='';
  if(msg)h=`<p>${msg}</p>`;
  else if(q?.x&&isTok(q))h=`<p><strong>${TN[q.x]} LV.${q.l}</strong>${q.l<4?'重ねると、もっとふえるよ':'いちばん大きくなったよ'}</p><button class="btn green" id="take">つかう<br><i>${UI[q.x]}</i>${TV[q.x][q.l-1]}</button>`;
- else if(q?.x)h=`<p><strong>${TN[q.x]}</strong>${{cut:'LV.2以上のアイテムに重ねると、1つ前の2つに分かれるよ',magic:'育てたいアイテムに重ねると、1だんかい育つよ',part:'生成機に重ねてね。集まると1だんかい強くなるよ'}[q.x]}</p>`;
+ else if(q?.x&&q.s<2)h=`<p><strong>${TN[q.x]}${q.x==='pou'?' LV.'+q.l:''}</strong>${{pou:q.s?'灰色のものは動かせないよ。同じものを、上に重ねてね':'同じポーチを重ねよう。LV.4でコスメが出てくるよ',cut:'LV.2以上のアイテムに重ねると、1つ前の2つに分かれるよ',magic:'育てたいアイテムに重ねると、1だんかい育つよ',part:'生成機に重ねてね。集まると1だんかい強くなるよ'}[q.x]}</p>`;
  else if(q?.b)h=`<p><strong>${FAM[q.f].items[q.l-1]} LV.${q.l}</strong>中身をもらえるよ<small> あと${Math.max(0,Math.ceil((q.b-Date.now())/1000))}秒</small></p><button class="btn green" id="pop">もらう<br><i>${UI.gem}</i>${popCost(q.l)}</button>`;
- else if(q&&!q.s&&q.g){const u=GUP[q.l];h=`<p><strong>${FAM[q.g].gen} LV.${q.l}</strong>${`タップで${FAM[q.g].name}が出るよ。`+(u?`強化か、パーツあと${partNeed(q)}こで強くなるよ`:'いちばん強いよ')}</p>`+(u?`<button class="btn ${S.coin<u?'off':''}" id="up">強化<br><i>${UI.coin}</i>${u}</button>`:'')}
- else if(q&&q.s<2&&!q.g){h=`<p><strong>${FAM[q.f].items[q.l-1]} LV.${q.l}</strong>${q.s?'となりで合成するか、同じものを重ねると、とけるよ':DESC[q.f][q.l-1]}</p>`+(q.s?'':`<button class="btn" id="sell">売却<br><i>${UI.coin}</i>${sell(q.l)}</button>`)}
+ else if(q&&!q.s&&q.g){const u=GUP[q.l];h=`<p><strong>${FAM[q.g].gen} LV.${genLv(q)}</strong>${`タップで${FAM[q.g].name}が出るよ。`+(u?`強化か、同じポーチ・パーツあと${partNeed(q)}こで強くなるよ`:'いちばん強いよ')}</p>`+(u?`<button class="btn ${S.coin<u?'off':''}" id="up">強化<br><i>${UI.coin}</i>${u}</button>`:'')}
+ else if(q&&q.s<2&&!q.g){h=`<p><strong>${FAM[q.f].items[q.l-1]} LV.${q.l}</strong>${q.s?'となりで合成するか、同じものを重ねると、取り出せるよ':DESC[q.f][q.l-1]}</p>`+(q.s?'':`<button class="btn" id="sell">売却<br><i>${UI.coin}</i>${sell(q.l)}</button>`)}
  else h=`<p>${S.tut<5?TUT[S.tut]:'同じものを重ねて、お客さんの注文をそろえよう。'}</p>`;
- if(!msg&&q&&q.s<2&&(q.f||q.g||isTok(q)))h=h.replace('</strong>','</strong><button id="why" aria-label="育つ順番">i</button>');$('itext').innerHTML=h;$('bBox').classList.toggle('none',!S.inbox.length&&!has('shelf'));$('bBox').lastElementChild.textContent=S.inbox.length||'';$('bBox').lastElementChild.hidden=!S.inbox.length}
-function step(){if(S.tut===0&&find({f:'sew',l:2})>=0)S.tut=1;if(S.tut===1&&S.served>0)S.tut=2;if(S.tut===2&&S.e<EMAX-1)S.tut=3;if(S.tut===3&&S.coin>=10)S.tut=4;if(S.done.length)S.tut=5}
+ if(!msg&&q&&q.s<2&&(q.f||q.g||q.x==='pou'||isTok(q)))h=h.replace('</strong>','</strong><button id="why" aria-label="育つ順番">i</button>');$('itext').innerHTML=h;$('bBox').classList.toggle('none',!S.inbox.length&&!has('shelf'));$('bBox').lastElementChild.textContent=S.inbox.length||'';$('bBox').lastElementChild.hidden=!S.inbox.length}
+function step(){if(S.tut===0&&S.orders[0]&&ready(S.orders[0]))S.tut=1;if(S.tut<3&&S.served>0)S.tut=3;if(S.tut===3&&S.coin>=10)S.tut=4;if(S.done.length)S.tut=5}
 function draw(born){step();hud();if(screen==='home')home();else{board(born);orders();info()}save()}
 function go(s,then){const f=()=>{go_(s);then?.()};s===screen?f():curtain(f)}
 function go_(s){screen=s;sel=-1;msg='';hintPair=[];hintAt=Date.now();bag(false);$('home').hidden=s!=='home';$('work').hidden=s==='home';if(s==='work'){matSize()}draw()}
@@ -132,7 +134,7 @@ $('mat').onpointerup=e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;dra
  freed=[];const k=drop(d.i,b);if(freed.length){const T=freed;setTimeout(()=>{beep(1500,.12,'sine',.05);beep(2100,.16,'sine',.04,.06);for(const n of T){const q=S.cells[n];if(!q)continue;const nw=q.f&&!q.s&&see(q.f,q.l);burst($('mat').children[n],nw?'新アイテム！':'ロック解除！',9)}draw()},calmFx()?0:260)}if(!k){beep(200,.07);const x=S.cells[d.i]?.x,z=S.cells[b];if(z&&b!==d.i&&x==='cut'&&z.f&&!z.s)toast('はさみは、レベル2以上のアイテムに使えるよ');if(z&&x==='part')toast('パーツは、生成機に重ねてね');draw();return}sel=b;
  if(k.startsWith('part')){const q=S.cells[b];k==='part'?jingle(784,988):fanfare();draw(b);burst($('mat').children[b],k==='part'?`パーツ あと${partNeed(q)}こ！`:k==='partup'?'パワーアップ！':'元気 +20',k==='part'?10:18);return}
  if(k==='cut'||k==='magic'){const q=S.cells[b];count('magic');const nw=see(q.f,q.l);k==='cut'?(beep(900,.05,'square',.04),beep(700,.05,'square',.04,.07),[1568,1976,2349,3136].forEach((f,i)=>beep(f,.2,'sine',.04,.14+i*.06))):jingle(784,988,1318);draw(b);if(k==='cut'){toss(b,d.i);burst($('mat').children[d.i],'',10)}nw?found(b):burst($('mat').children[b],k==='cut'?'チョキン！ 2つになった':'育った！',12);return}
- if(k==='merge'){const q=S.cells[b];count('merge');if(q.x){jingle(660,880);draw(b);burst($('mat').children[b]);return}if(q.l>=5)count('big');const nw=see(q.f,q.l);[0,4,7].forEach((s,j)=>beep(330*2**((q.l*2+s)/12),.16,'triangle',.07,j*.05));draw(b);if(nw)found(b);else burst($('mat').children[b]);if(extra_>=0){toss(b,extra_);burst($('mat').children[extra_],S.cells[extra_]?.b?'シャボン玉！':'おまけ！',7);extra_=-1}}else draw()};
+ if(k==='merge'){const q=S.cells[b];count('merge');if(q.g){fanfare();draw(b);burst($('mat').children[b],`${FAM[q.g].gen} LV.${genLv(q)}！`,18);return}if(q.x){jingle(660,880);draw(b);burst($('mat').children[b]);return}if(q.l>=5)count('big');const nw=see(q.f,q.l);[0,4,7].forEach((s,j)=>beep(330*2**((q.l*2+s)/12),.16,'triangle',.07,j*.05));draw(b);if(nw)found(b);else burst($('mat').children[b]);if(extra_>=0){toss(b,extra_);burst($('mat').children[extra_],S.cells[extra_]?.b?'シャボン玉！':'おまけ！',7);extra_=-1}}else draw()};
 /* 箱からマスへ、ぽんと飛ばす */
 const toss=(a,b)=>toss_($('mat').children[a],b);
 function toss_(el,b){if(calmFx())return;const A=el.getBoundingClientRect(),c=$('mat').children[b],B=c.getBoundingClientRect(),x=A.left-B.left,y=A.top-B.top,e=c.firstElementChild;if(!e)return;e.classList.remove('new');c.style.zIndex=3;const h=46+Math.hypot(x,y)*.16;e.animate(Array.from({length:13},(_,i)=>{const t=i/12;return{transform:`translate(${x*(1-t)}px,${y*(1-t)-h*4*t*(1-t)}px) scale(${.35+.65*Math.min(1,t*1.5)+.35*Math.sin(t*Math.PI)})`}}),{duration:430,easing:'linear'}).onfinish=()=>{c.style.zIndex=''}}
@@ -141,7 +143,7 @@ $('orders').onclick=e=>{const o=e.target.closest('[data-o]')||e.target.closest('
  if(o){const at=o.closest('.ord'),R=rect(at),T=S.orders[+o.dataset.o].need.map(q=>[pic(q),rect(CELL(find(q)))]),p0=S.packs,z0=S.zoo?.t||0,k=deliver(+o.dataset.o);if(!k)return;for(const[h,r]of T)fly(h,r,R,{size:46,d:380});burst(at,'+'+k.o.coin+' コイン',14);reward('coin',k.o.coin,R,{n:7,wait:260});reward('gem',k.o.gem||0,R,{n:3,wait:620});reward('xp',k.o.xp,R,{n:5,wait:820});setTimeout(()=>{if(k.o.gift)fly(tokPic(k.o.gift),R,$('bBox'),{size:34,d:800});if(S.packs>p0)fly(PACK,R,$('bBack'),{size:40,d:900});if(S.zoo?.t>z0)fly(NUT,R,$('bBack'),{size:30,d:900})},calmFx()?0:300);count('serve');jingle(784,1046);sel=-1;msg='';draw();if(k.ups.length)setTimeout(()=>levelUp(k.ups),calmFx()?0:1700)}
  else if(e.target.closest('[data-ev]'))openEv(e.target.closest('[data-ev]').dataset.ev);
  else if(w){const q=S.orders[+w.dataset.w];$('itext').innerHTML=`<p><strong>${WHO[q.w][0]}</strong>${q.need.map(n=>FAM[n.f].items[n.l-1]).join('と')}がほしいな</p>`+(S.served<3?'':`<button class="btn" id="skip">ほかの<br>注文に</button>`);if($('skip'))$('skip').onclick=()=>{S.orders.splice(S.orders.indexOf(q),1);refill();draw()}}};
-const STAR=I(p('M32 4L40 23L60 25L45 38L50 58L32 47L14 58L19 38L4 25L24 23Z','#4db4f5'));
+const STAR=I(art3(3));
 $('itext').onclick=e=>{const q=S.cells[sel];if(e.target.closest('#why'))return chain(q);if(e.target.closest('#take'))return take(sel);if(e.target.closest('#pop'))return pop(sel);if(e.target.closest('#sell')){S.coin+=sell(q.l);S.cells[sel]=null;sel=-1;count('sell');beep(300);draw()}
  else if(e.target.closest('#up')){const u=GUP[q.l];if(S.coin<u){msg='コインがたりないよ。注文にこたえてためよう！';info();msg='';beep(180);return}S.coin-=u;q.l++;jingle(523,659,784);const i=sel;draw(i);burst($('mat').children[i],'パワーアップ！',14)}};
 /* バッグ: とどけものと、とっておき棚 */
@@ -150,7 +152,7 @@ function unpack(n){const i=S.cells.findIndex(q=>!q);if(i<0){toast('空きスペ�
 $('inb').onclick=e=>{const b=e.target.closest('[data-in]');if(b)unpack(+b.dataset.in)};
 $('bBox').onclick=()=>{beep(520,.05);S.inbox.length===1&&!S.shelf.some(Boolean)?unpack(0):bag()};
 $('bBack').onclick=()=>go('home',()=>talk(S.coin>=10&&!S.done.length?'コインがたまった！「やること」から変身しよう。':rnd(LINES)));
-$('bWork').onclick=()=>go('work');$('bTask').onclick=tasks;$('bCloset').onclick=()=>closet();$('lv').onclick=levels;$('en').onclick=energy;
+$('bWork').onclick=()=>go('work');$('bTask').onclick=tasks;$('bCloset').onclick=()=>closet();$('lv').onclick=levels;$('en').onclick=energy;$('gp').onclick=()=>store();
 $('snd').onclick=sound;$('cx').onclick=()=>{if(fromCt&&$('ctitle').textContent==='クローゼット'){fromCt=false;contest();return}shut()};$('veil').onclick=e=>{if(e.target===$('veil'))shut()};
 $('poke').onclick=()=>{if(!S.pick){talk(rnd(LINES));beep(620)}};
 $('popts').onclick=e=>{const b=e.target.closest('[data-id]');if(!b)return;try_=b.dataset.id;beep(600);home();const R=$('room').getBoundingClientRect();if(!calmFx())for(let i=0;i<4;i++)setTimeout(()=>burst({getBoundingClientRect:()=>({left:R.left+R.width*(.25+Math.random()*.5),top:R.top+R.height*(.2+Math.random()*.5),width:0,height:0})},'',7),i*90)};
@@ -160,8 +162,9 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('veil').hidden)shut()});
 addEventListener('resize',()=>{if(screen==='work')matSize();else zoom()});
 /* 5秒さわらないと、重ねられる組を教える */
 function findPair(){for(let a=0;a<S.cells.length;a++)for(let b=0;b<S.cells.length;b++)if(a!==b&&same(S.cells[a],S.cells[b]))return[a,b];return[]}
-setInterval(()=>{tick();hud();if(expire()&&screen==='work'&&!drag)board();else if(screen==='work'&&S.cells[sel]?.b&&$('veil').hidden)info();if(screen==='work'&&$('veil').hidden)tray();if(screen==='work'&&!drag&&!hintPair.length&&Date.now()-hintAt>5000&&$('veil').hidden){hintPair=findPair();if(!hintPair.length&&S.tut===2)hintPair=[S.cells.findIndex(q=>q?.g)];if(hintPair.length)board()}},1000);
+setInterval(()=>{tick();hud();if(expire()&&screen==='work'&&!drag)board();else if(screen==='work'&&S.cells[sel]?.b&&$('veil').hidden)info();if(screen==='work'&&$('veil').hidden)tray();if(screen==='work'&&!drag&&!hintPair.length&&Date.now()-hintAt>5000&&$('veil').hidden){hintPair=findPair();if(!hintPair.length&&S.tut===0)hintPair=[S.cells.findIndex(q=>q?.g)];if(hintPair.length)board()}},1000);
 
+$('lv').firstChild.style.backgroundImage=`url(${pic1('i-cur')})`;
 for(const[i,k]of[['ic','coin'],['ig','gem'],['ie','ene']])$(i).innerHTML=UI[k];
 for(const[i,k]of[['bTask','task'],['bCloset','closet'],['bWork','spark'],['bBack','go'],['bBox','parcel']])$(i).querySelector('i').innerHTML=UI[k];
 load();tick();refill();[...SHEETS,'bg-shop'].forEach(fetchImg);window.claude?.hot?.snapshot?.(()=>S);bootExtra();bootPlus();

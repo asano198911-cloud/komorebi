@@ -37,10 +37,14 @@ function target(){if(tale||!$('chest').hidden||!$('curtain').hidden||!$('film').
  if(!S.skip&&S.tut<5){
   if(S.pick)return veil?null:try_?{el:[$('pok')],t:'気に入ったら<em>緑のチェック</em>で決定！'}:{el:[$('popts')],t:'3つの中から、<em>好きなもの</em>をさわって試してみてね。',top:1};
   if(veil){const b=S.tut===4&&$('cbody').querySelector('[data-buy="hair"]');return b?{el:[b],t:'ためたコインで、<em>髪をととのえよう</em>！'}:null}
-  if(S.tut===0){if(screen==='home')return{el:[$('bWork')],t:'まずは<em>作業台</em>を見てみよう！'};const L=S.cells.map((q,i)=>q&&!q.s&&!q.g&&q.f==='sew'&&q.l===1?i:-1).filter(i=>i>=0);return L.length>1?{el:[CELL(L[0]),CELL(L[1])],t:'同じ<em>ボタン</em>を指で運んで、もう片方に重ねてね。',drag:1}:null}
+  if(S.tut===0){if(screen==='home')return{el:[$('bWork')],t:'<em>作業台</em>で注文にこたえて、コインをかせごう！'};
+   /* いちばん先にすること: ポーチを重ねる → タップ2回 → コスメを重ねる */
+   const ok=f=>{for(let a=0;a<S.cells.length;a++)for(let b=0;b<S.cells.length;b++)if(a!==b&&f(S.cells[a])&&same(S.cells[a],S.cells[b])&&(S.cells[b].s||!S.cells.some((z,i)=>i!==a&&z?.s===1&&same(S.cells[a],z))))return[a,b]},
+    P=ok(q=>q?.x==='pou')||ok(q=>q?.f==='cosme'&&q.l<3);
+   if(P){const A=S.cells[P[0]],B=S.cells[P[1]];return{el:P.map(CELL),drag:1,t:A.x?A.l===1?'片方の<em>メイクポーチ</em>を、もう片方に重ねてレベルアップ！':A.l===2?'灰色のものは動かせないよ。<em>同じもの</em>を、その上に重ねてね。':'いい調子！ もう一度<em>合成</em>して、ポーチを完成させよう。':B.s?'<em>灰色のコスメ</em>にも、同じものを重ねられるよ。':'この2つを<em>合成</em>して、レベルを上げよう！'}}
+   const g=S.cells.findIndex(q=>q?.g==='cosme');return g<0?null:{el:[CELL(g)],t:S.cells.some(q=>q?.f==='cosme'&&q.l===1&&!q.s)?'もう一度タップ。<em>同じもの</em>が、もう1つほしいね。':'できた！ <em>メイクポーチ</em>をタップすると、コスメが出てくるよ。'}}
   if(screen==='home')return S.tut===4?{el:[$('bTask')],t:'コインがたまったよ。<em>やること</em>を開いてみよう！'}:S.tut<3?{el:[$('bWork')],t:'<em>作業台</em>にもどろう！'}:null;
-  if(S.tut===1){const b=$('orders').querySelector('[data-o]');return b?{el:[b],t:'お客さんのほしい糸まきができた！<em>完了</em>をおしてね。'}:null}
-  if(S.tut===2){const g=S.cells.findIndex(q=>q?.g);return{el:[CELL(g)],t:`<em>さいほうポーチ</em>をタップすると、材料が出てくるよ。あと${Math.max(1,S.e-EMAX+2)}回！`}}
+  if(S.tut===1){const b=$('orders').querySelector('[data-o]');return b?{el:[b],t:'注文のコスメができた！ <em>「完了」</em>をタップして、コインを受け取ろう。'}:null}
   if(S.tut===4)return{el:[$('bBack')],t:'10コインたまった！<em>お店にもどって</em>みよう。'};
   return null}
  if(veil||S.pick)return null;
