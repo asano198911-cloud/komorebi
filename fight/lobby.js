@@ -54,10 +54,11 @@ function lobbyTag(c,id,x,y,top,z){const f=FIGHTERS[id],w=S.own[id]||{lv:1,star:1
  c.textBaseline='middle';const r=7.500*z,bx=x-19*z;c.fillStyle='#160a24';c.beginPath();c.arc(bx,top,r+1.600,0,TAU);c.fill();c.fillStyle=TYPE[f.type].col;c.beginPath();c.arc(bx,top,r,0,TAU);c.fill();T(f.type,bx,top+.5,10*z,'#fff',{w:900});T('Lv.'+w.lv,x+12*z,top,13*z,'#fff');
  c.font=`${10.500*z}px sans-serif`;T('★'.repeat(w.star),x,top+14*z,11*z,'#ffd23c',{f:'sans-serif',k:'#4a1a08'});T(f.name,x,y+15*z,11.500*z,RANK[rkOf(w)].c,{k:'#1a0638'});c.textBaseline='alphabetic'}
 homeSpots=()=>{const tall=H>W,t=S.team.filter(Boolean),n=t.length,k=tall?clamp(H/820,.72,1.140):.9;return t.map((id,i)=>tall?{id,x:W*(.19+(i%3)*.29+(i/3|0)*.04),y:HZ+H*(.113+(i/3|0)*.198),s:k}:{id,x:W*.535+(i-(n-1)/2)*W*.106,y:HZ+H*(.235+(i%2)*.045),s:k}).sort((a,b)=>a.y-b.y)};
+const tagUp=id=>SHEETS[id]?SHEETS[id][1][5]*artK(id,SHEETS[id]):118;
 function lobbyDraw(c,now){c.imageSmoothingEnabled=true;c.drawImage(neonCity(W,H,HZ),0,0,W,H);c.imageSmoothingEnabled=false;const sp=homeSpots();
  for(const p of sp){const g=RANK[rkOf(S.own[p.id])].c;c.fillStyle='#05031cb0';c.beginPath();c.ellipse(p.x,p.y+1,39*p.s,11*p.s,0,0,TAU);c.fill();c.strokeStyle=g+'cc';c.lineWidth=1.600;c.stroke()}
  for(const[i,p]of sp.entries()){const hot=bubble&&bubble.id===p.id;drawFighter(c,p.id,hot&&bubble.t<700?'win':'idle',hot&&bubble.t<700?bubble.t:now+i*170,p.x,p.y,p.s)}
- if(scene==='home')for(const p of sp)lobbyTag(c,p.id,p.x,p.y,p.y-(FIGHTERS[p.id].tall?140:FIGHTERS[p.id].sex==='f'?112:122)*p.s,Math.max(.9,Math.min(1.1,p.s*(H>W?1:.96))))}
+ if(scene==='home')for(const p of sp)lobbyTag(c,p.id,p.x,p.y,p.y-tagUp(p.id)*p.s-22,Math.max(.9,Math.min(1.1,p.s*(H>W?1:.96))))}
 
 /* ----- お金・ダイヤ・体力の「＋」 ----- */
 const WAYS={coin:['コイン','クエストの勝利、探索、ミッションでもらえます。',[['map','クエスト'],['trip','探索'],['mission','ミッション']]],gem:['ダイヤ','ミッション、はじめてのクエスト勝利、アリーナの順位報酬でもらえます。課金はありません。',[['mission','ミッション'],['map','クエスト'],['arena','アリーナ']]],sta:['体力','2分で1回復します。プレイヤーレベルが上がると満タンになります。',[['map','クエスト']]]};
