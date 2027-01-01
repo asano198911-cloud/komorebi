@@ -2,7 +2,7 @@
 'use strict';
 const $=s=>document.querySelector(s),app=$('#app'),KEY='yakata1',DAY=864e5;
 const S=Object.assign({lv:1,coin:200,lens:8,comp:3,mush:0,butter:0,cake:0,mE:0,bE:0,cE:0,mC:0,bC:0,cC:0,spin:3,spinD:'',gift:'',giftN:0,pack:3,packD:'',cards:{},map:0,two:0,twoD:'',se:1,bgm:1,vib:1,ava:'bear',found:0,clear:0,best:0,med:{},cur:null,pend:null,x2D:'',x2:0,tut:0,hint:0,album:0},(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{return{}}})());
-if(S.ver!==3){S.cur=null;if(!(S.ver>=2)&&!['rabbit','cat','fox','panda','dog'].includes(S.ava))S.ava='bear';S.ver=3}
+if(S.ver!==4){S.cur=null;if(!(S.ver>=2)&&!['rabbit','cat','fox','panda','dog'].includes(S.ava))S.ava='bear';S.ver=4}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 /* くり返すイベント：期間ごとに集めた数を0にもどす */
@@ -28,7 +28,7 @@ function reward(k,n,done){if(k==='pack'){S.pack+=n;save();return openPack(done)}
 const claimable=k=>{const v=EV[k];return v.s[S[v.c]]&&S[v.k]>=v.s[S[v.c]][0]};
 const MED=[['found','めざとい目','物を見つける',[30,100,300,800,2000]],['clear','さがしもの名人','レベルをクリアする',[1,5,15,30,60]],['best','神業の持ち主','れんぞく発見の記録',[3,5,8,12,20]],['cardN','カード収集家','カードの種類を集める',[6,12,18,24]]];
 const medV=k=>k==='cardN'?Object.keys(S.cards).length:S[k],medReady=()=>MED.some(([k,,,g])=>{const i=S.med[k]||0;return i<g.length&&medV(k)>=g[i]});
-function refresh(){if(app.dataset.mode!=='home')return;roll();const nx=STAGES[(S.lv-1)%4];$('#nextS').textContent=nx.n;$('#nextS').className=nx.d?'n':'';const d=(n,l)=>n?`<em class="dot ${l?'L':''}" style="font-style:normal">${n}</em>`:'';
+function refresh(){if(app.dataset.mode!=='home')return;roll();const nx=stageOf(S.lv);$('#nextS').textContent=nx.n;$('#nextS').className=nx.d?'n':'';const d=(n,l)=>n?`<em class="dot ${l?'L':''}" style="font-style:normal">${n}</em>`:'';
  $('#me').innerHTML=im(S.ava);$('#bMedal').innerHTML=im('medal')+d(medReady()?'!':0);$('#coinbar img').src=ic('coin');coinUI();$('#lv').textContent=S.lv;
  const ev=(id,k,img)=>{const v=EV[k],n=v.s[S[v.c]],p0=S[v.c]?v.s[S[v.c]-1][0]:0,e=$(id);e.setAttribute('aria-label',v.n);e.innerHTML=`<div class="disc" style="--p:${n?clamp((S[v.k]-p0)/(n[0]-p0)*100,0,100):100};--a:${v.a};--b:${v.b}"><i></i>${im(img)}</div>${d(claimable(k)?'!':k==='cake'?S.cake:0)}<span>${left(v.d)}</span>`};
  ev('#eMush','mush','mush');ev('#eButter','butter','butter');ev('#eCake','cake','cake');

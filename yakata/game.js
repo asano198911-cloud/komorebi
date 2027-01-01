@@ -2,8 +2,20 @@
    背景は作者の絵（art/src/）を切り分けた i/<ステージ>/m??.webp を並べて見せるだけなので、どの電話でも軽く動く */
 'use strict';
 const V2=(a,b,k)=>[a[0]+b[0]*k,a[1]+b[1]*k],TAU=Math.PI*2,clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v,lerp=(a,b,k)=>a+(b-a)*k,rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-/* ステージ。レベルごとに順にかわる。d:1 は夜（さがす物もおばけの小物になる）。no は、背景に同じような物が描いてあるので出さない物 */
-const STAGES=[{id:'sun',n:'ひだまり館',d:0,t:'#fff3e2',sky:'#cfe6ee',no:['teddy','yarn','clock']},{id:'night',n:'おばけ館',d:1,t:'#f6e2cb',sky:'#141a2a',no:['chgh']},{id:'port',n:'みなと市場',d:0,t:'#fff6ea',sky:'#6fb4dc',no:['hat']},{id:'yard',n:'おばけの夜市',d:1,t:'#dcd6ee',sky:'#16203c',no:['chgh','lant']}],stageOf=lv=>STAGES[(lv-1)%4];
+/* ステージ。レベルごとに順にかわる。d:1 は夜（さがす物もおばけの小物になる）。fav は、その場面に合うので出やすくする物。no は、背景に同じような物が描いてあるので出さない物 */
+const STAGES=[
+ {id:'sun',n:'ひだまり館',d:0,t:'#fff3e2',sky:'#cfe6ee',no:['teddy','yarn','clock'],fav:['berry','pot','pen','boot']},
+ {id:'night',n:'おばけ館',d:1,t:'#f6e2cb',sky:'#141a2a',no:['chgh','hmir'],fav:['jack','fang','eye','cape','skul','spid']},
+ {id:'snow',n:'雪の山小屋村',d:0,t:'#ffffff',sky:'#bfe0f2',no:['scarf','glove','mug','cone'],fav:['flake','bell','ginger','acorn','sock','choc']},
+ {id:'magic',n:'魔法学校',d:1,t:'#f2e4d2',sky:'#16223c',no:['mbook','orb','cand','whhat','poti','tele','caul','owl'],fav:['ring','scro','sandg','chess','broom','feat','skey']},
+ {id:'candy',n:'おかしの工場',d:0,t:'#fff6ec',sky:'#f0c8bc',no:['lolly','donut','choc','cupc','cook','maca','clock','berry','ginger'],fav:['taiy','dango','puri','ice','bana','bow','duck']},
+ {id:'pirate',n:'海賊の洞くつ',d:1,t:'#e6e2d6',sky:'#12161c',no:['coin2','phat','tmap','tele','ruby','lant','skul','bone','torch'],fav:['hook','patch','rum','comp','tooth','star2','crown','screw']},
+ {id:'ski',n:'ゲレンデの村',d:0,t:'#ffffff',sky:'#bfe0f2',no:['scarf','glove','mug','cone'],fav:['bino','harm','flake','cam','koma','loupe']},
+ {id:'park',n:'夜の遊園地',d:1,t:'#e2d4ea',sky:'#1c1834',no:['chgh','whhat','ghc'],fav:['jest','card','dice','drum','mask','papple','torch']},
+ {id:'onsen',n:'温泉旅館',d:0,t:'#fff2de',sky:'#6a4a3a',no:['taiy'],fav:['daru','fan','crane','kend','koma','dango','pinw','bell']},
+ {id:'yard',n:'おばけの夜市',d:1,t:'#dcd6ee',sky:'#16203c',no:['chgh','lant'],fav:['jack','poti','seal','moon','brose','owl']},
+ {id:'port',n:'みなと市場',d:0,t:'#fff6ea',sky:'#6fb4dc',no:['hat'],fav:['shell','bino','umb','plane','ball','tamb']},
+ {id:'lodge',n:'たき火の広場',d:0,t:'#ffffff',sky:'#bfe0f2',no:['scarf','glove','mug','cone'],fav:['acorn','clov','teddy','yarn','ginger','harm']}],stageOf=lv=>STAGES[(lv-1)%STAGES.length];
 const Game=(()=>{
  const cv=$('#cv'),g=cv.getContext('2d',{alpha:false}),fxl=$('#fxl'),load=$('#load'),panel=$('#panel'),tray=$('#tray'),IM_={},SP={};let mode='load',L=null,T=0,last=0,cw=0,ch=0,dpr=1,refl=null;
  const C={x:0,y:0,h:26,tx:null,vx:0,vy:0},parts=[];let H0=26;
@@ -55,7 +67,7 @@ const Game=(()=>{
  addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden&&modal.querySelector('.x'))return shut();if(mode!=='play'||!modal.hidden)return;const s=C.h*.12,k={ArrowLeft:[-s,0],ArrowRight:[s,0],ArrowUp:[0,s],ArrowDown:[0,-s]}[e.key];if(k)C.tx=[C.x+k[0]*2,C.y+k[1]*2,C.h];else if(e.key==='+')C.tx=[C.x,C.y,C.h*.8];else if(e.key==='-')C.tx=[C.x,C.y,C.h*1.25]});
  const scr=p=>[(p[0]-C.x)/C.h*ch+cw/2,(C.y-p[1])/C.h*ch+ch/2];
  /* ---- レベルをつくる（同じ番号なら、いつも同じならび） ---- */
- function plan(lv){const r=rng(lv*7919+13),tot=lv<7?[0,12,18,24,30,38,45][lv]:50,nk=Math.min(5+lv,16),st=stageOf(lv),SPOTS=SPOTSET[st.id],al=THINGS.map((t,i)=>i).filter(i=>THINGS[i].d===st.d&&!st.no.includes(THINGS[i].id));for(let i=al.length-1;i>0;i--){const j=r()*(i+1)|0;[al[i],al[j]]=[al[j],al[i]]}const K=al.slice(0,nk),n=K.map(i=>1);let left=tot-nk;let g=0;while(left>0&&g++<999){const j=r()*nk|0;if(n[j]<(THINGS[K[j]].max||4)){n[j]++;left--}}
+ function plan(lv){const r=rng(lv*7919+13),tot=lv<7?[0,12,18,24,30,38,45][lv]:50,nk=Math.min(5+lv,16),st=stageOf(lv),SPOTS=SPOTSET[st.id],al=THINGS.map((t,i)=>i).filter(i=>THINGS[i].d===st.d&&THINGS[i].id!=='pmush'&&!st.no.includes(THINGS[i].id));const key=new Map(al.map(i=>[i,r()*(st.fav.includes(THINGS[i].id)?.42:1)]));al.sort((a,b)=>key.get(a)-key.get(b));const K=al.slice(0,nk),n=K.map(i=>1);let left=tot-nk;let g=0;while(left>0&&g++<999){const j=r()*nk|0;if(n[j]<(THINGS[K[j]].max||4)){n[j]++;left--}}
   const sp=SPOTS.map((s,i)=>i);for(let i=sp.length-1;i>0;i--){const j=r()*(i+1)|0;[sp[i],sp[j]]=[sp[j],sp[i]]}const used=[],take=ok=>{for(const i of sp){if(used.includes(i))continue;const s=SPOTS[i];if(!ok(s))continue;if(used.some(u=>Math.hypot(SPOTS[u][0]-s[0],SPOTS[u][1]-s[1])<1.85))continue;used.push(i);return s}return SPOTS[sp.find(i=>!used.includes(i))]};
   const it=[];K.forEach((i,k)=>{for(let c=0;c<n[k];c++){const t=THINGS[i],wall=t.w&&r()<.42,s=take(s=>wall?s[2]>0:s[2]===0);it.push({id:t.id,s,a:r()*.9-.45,z:.92+r()*.2})}});
   const sp2=(id,n)=>{for(let i=0;i<n;i++)it.push({id,sp:1,s:take(s=>id==='mush'?s[2]===0:true),a:r()*.6-.3,z:id==='mush'?1:1.05})};sp2('mush',3);sp2('butter',4);return{lv,st,it,tot:it.filter(i=>!i.sp).length,kinds:K.map((i,k)=>[THINGS[i].id,n[k]])}}
