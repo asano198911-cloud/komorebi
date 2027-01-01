@@ -161,33 +161,39 @@ const EFF={burn:['炎','#e2451a'],stun:['止','#2a8fc9'],defdn:['弱','#8a4ad0']
 const DISP='"Dela Gothic One","Hiragino Kaku Gothic StdN","Arial Black",sans-serif';
 function txt(c,s,x,y,size,col,o={}){c.save();c.translate(x,y);c.transform(1,0,o.skew??-.18,1,0,0);if(o.sc)c.scale(o.sc,o.sc);c.font=`${size}px ${DISP}`;c.textAlign=o.al||'center';c.lineJoin='round';c.strokeStyle=o.ink||INK;c.lineWidth=size*.24;c.strokeText(s,0,0);if(o.g){const g=c.createLinearGradient(0,-size*.8,0,size*.1);o.g.forEach((k,i)=>g.addColorStop(i/(o.g.length-1),k));c.fillStyle=g}else c.fillStyle=col;c.fillText(s,0,0);c.restore()}
 
-/* 全ステージ共通の紅金リング。元の街・寺・古城などの背景は遠景に残す。 */
+/* 全ステージ共通の大会スタジアム。元の街・寺・古城などの景色は、客席の向こうに残す */
 const ringCache=new Map();
 function battleBackdrop(kind,w,h,hz){
  const key=[kind,w,h,hz].map(v=>typeof v==='number'?Math.round(v):v).join(':');
  if(ringCache.has(key))return ringCache.get(key);if(ringCache.size>=6)ringCache.delete(ringCache.keys().next().value);
- const q=cv(Math.ceil(w*1.6),Math.ceil(h*1.6)),c=q.getContext('2d');c.scale(1.6,1.6);
- c.drawImage(backdrop(kind,w,h,hz),0,0,w,h);
- const R=seeded(215+kind.length*73),g=(y,z,...colors)=>{const p=c.createLinearGradient(0,y,0,z);colors.forEach((v,i)=>p.addColorStop(i/(colors.length-1),v));return p};
- c.fillStyle=g(0,hz,'#100e15dd','#170f1766','#19101920');c.fillRect(0,0,w,hz);
- // venue tier and barrier
- const tierY=hz*.76;
- c.fillStyle='#151318d4';c.fillRect(0,tierY-hz*.14,w,hz*.38);
- for(let j=0;j<3;j++){const y=tierY+j*hz*.065;c.fillStyle=j%2?'#4a2328':'#271e24';c.fillRect(0,y-2,w,4);for(let x=3;x<w;x+=8+R()*5){c.fillStyle=['#9c6b48','#6c4850','#bd9865','#4d4444'][R()*4|0];c.beginPath();c.arc(x,y-5,1.8+R()*1.2,0,TAU);c.fill();c.fillRect(x-2,y-2,4,4)}}
- c.fillStyle='#211619';c.fillRect(0,hz-8,w,9);c.fillStyle='#a97946';c.fillRect(0,hz-8,w,1.5);
- // arena lights
- const tall=h>w;for(const x of[w*.09,w*.91]){const y=tall?Math.max(hz*.27,134/view.s):hz*.27;const light=c.createLinearGradient(x,tall?y:0,w/2,h*.9);light.addColorStop(0,'#fff3ca44');light.addColorStop(1,'#fff3ca00');c.fillStyle=light;c.beginPath();c.moveTo(x-12,tall?y:-9);c.lineTo(x+12,tall?y:-9);c.lineTo(w*.78,h*.9);c.lineTo(w*.22,h*.9);c.closePath();c.fill();if(tall){c.fillStyle='#181518';c.fillRect(x-24,y-9,48,15)}for(let j=0;tall&&j<5;j++){c.fillStyle='#fff0c4';c.fillRect(x-21+j*9,y-6,6,8)}}
- // perspective floor, lane joints and gold double boundary
- c.fillStyle=g(hz,h,'#53433e','#2e292a','#19191d');c.fillRect(0,hz,w,h-hz);
- const p=(x,y)=>[w/2+(x-w/2)*(.40+.90*y),hz+y*(h-hz)];
- const line=(a,b,col,ww=1)=>{c.strokeStyle=col;c.lineWidth=ww;c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke()};
- for(let i=-12;i<=12;i++)line(p(w/2+i*w/12,0),p(w/2+i*w/12,1),'#c5b5a61e');
- for(let i=0;i<=9;i++){const y=(i/9)**1.65;line([0,hz+y*(h-hz)],[w,hz+y*(h-hz)],'#d9c2a31c')}
- for(const k of[0,.025]){const a=p(w*.06+k*w,.11+k),b=p(w*.94-k*w,.11+k),d=p(w*.94-k*w,.86-k),e=p(w*.06+k*w,.86-k);c.strokeStyle=k?'#dcad6277':'#171215';c.lineWidth=k?1.5:10;c.beginPath();c.moveTo(...a);c.lineTo(...b);c.lineTo(...d);c.lineTo(...e);c.closePath();c.stroke()}
- const cy=hz+(h-hz)*.42;c.strokeStyle='#d6ad6d35';c.lineWidth=2;c.beginPath();c.ellipse(w/2,cy,w*.145,w*.05,0,0,TAU);c.stroke();c.beginPath();c.ellipse(w/2,cy,w*.126,w*.043,0,0,TAU);c.stroke();
- // understated original tournament emblem (four diamond points)
- c.fillStyle='#d6ad6d25';c.beginPath();c.moveTo(w/2,cy-w*.035);c.lineTo(w/2+w*.065,cy);c.lineTo(w/2,cy+w*.035);c.lineTo(w/2-w*.065,cy);c.closePath();c.fill();
- c.fillStyle=g(hz,hz+22,'#00000055','#00000000');c.fillRect(0,hz,w,22);
+ const q=cv(Math.ceil(w*1.6),Math.ceil(h*1.6)),c=q.getContext('2d'),tall=h>w;c.scale(1.6,1.6);
+ const R=seeded(215+kind.length*73),g=(y,z,...k)=>{const p=c.createLinearGradient(0,y,0,z);k.forEach((v,i)=>p.addColorStop(i/(k.length-1),v));return p},poly=(a,col)=>{c.fillStyle=col;c.beginPath();a.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.closePath();c.fill()},line=(a,b,col,ww=1)=>{c.strokeStyle=col;c.lineWidth=ww;c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke()};
+ c.drawImage(backdrop(kind,w,h,hz),0,0,w,h);c.fillStyle=g(0,hz,'#08060ae0','#14080c55','#14080c33');c.fillRect(0,0,w,hz);
+ /* 客席：奥ほど高く、真ん中がへこんだ段 */
+ const T=hz*.66,ty=(x,r)=>T-hz*.1*((x/w-.5)*2)**2+r*hz*.062;
+ c.fillStyle='#0f090cf2';c.beginPath();c.moveTo(0,ty(0,-1));for(let i=0;i<=20;i++)c.lineTo(w*i/20,ty(w*i/20,-1));c.lineTo(w,hz);c.lineTo(0,hz);c.fill();
+ const ppl=['#8a3a34','#c08a52','#5c3a40','#e0b070','#6c4850','#3d2a30'];
+ for(let r=0;r<5;r++){for(let x=(r%2)*4;x<w;x+=7.5+R()*3.5){const y=ty(x,r)+R()*2,l=R();c.globalAlpha=.45+r*.11;c.fillStyle=ppl[R()*6|0];c.beginPath();c.arc(x,y-4.5,2.2,0,TAU);c.fill();c.fillRect(x-3,y-2.4,6,6);if(l>.93){c.globalAlpha=.95;c.fillStyle='#fff6d8';c.fillRect(x+2,y-8,1.6,1.6)}}c.globalAlpha=1}
+ c.fillStyle=g(T-hz*.1,hz,'#00000066','#3a0c1222','#00000088');c.fillRect(0,T-hz*.16,w,hz-T+hz*.16);
+ /* 横断幕の帯：赤い幕に金の三角 */
+ const by=hz-Math.min(hz*.1,20);c.fillStyle=g(by,hz,'#a3262b','#5d1219','#2a090d');c.fillRect(0,by,w,hz-by);line([0,by],[w,by],'#f0c469',1.6);line([0,hz-1],[w,hz-1],'#8d5c26',2);
+ const pw=tall?86:118;c.textAlign='center';c.textBaseline='middle';c.font=`${(hz-by)*.42}px ${DISP}`;for(let x=w/2-Math.ceil(w/pw)*pw/2,i=0;x<w+pw;x+=pw,i++){c.fillStyle='#f3c76c8c';c.save();c.translate(x,(by+hz)/2+.5);c.transform(1,0,-.18,1,0,0);c.fillText(i%2?'轟拳':'GOKEN',0,0);c.restore();poly([[x+pw/2-5,(by+hz)/2],[x+pw/2,(by+hz)/2-4],[x+pw/2+5,(by+hz)/2],[x+pw/2,(by+hz)/2+4]],'#f3c76c55')}c.textBaseline='alphabetic';
+ /* 天井の鉄骨と照明 */
+ const ry=tall?Math.max(hz*.3,142/view.s):hz*.16,n=tall?5:8;c.strokeStyle='#2b2023';c.lineWidth=2;for(const d of[0,9])line([0,ry+d],[w,ry+d],'#3a2c2c',2.4);for(let x=0;x<w;x+=12){line([x,ry],[x+6,ry+9],'#33272a',1.2);line([x+6,ry+9],[x+12,ry],'#33272a',1.2)}
+ c.save();c.globalCompositeOperation='lighter';for(let i=0;i<n;i++){const x=w*(i+.5)/n,tx=w/2+(x-w/2)*.35+(i%2?1:-1)*w*.1,b=w*.085,col=i%3===1?'255,120,80':'255,232,180',k=c.createLinearGradient(x,ry,tx,h*.86);k.addColorStop(0,`rgba(${col},.3)`);k.addColorStop(.55,`rgba(${col},.07)`);k.addColorStop(1,`rgba(${col},0)`);poly([[x-3,ry+9],[x+3,ry+9],[tx+b,h*.86],[tx-b,h*.86]],k);const o=c.createRadialGradient(x,ry+10,0,x,ry+10,22);o.addColorStop(0,`rgba(${col},.95)`);o.addColorStop(.25,`rgba(${col},.4)`);o.addColorStop(1,`rgba(${col},0)`);c.fillStyle=o;c.fillRect(x-24,ry-14,48,48)}c.restore();
+ /* 床：奥へすぼまる。黒鉄の板と赤い帯 */
+ c.fillStyle=g(hz,h,'#3b2a2b','#241b1e','#100d10');c.fillRect(0,hz,w,h-hz);
+ const p=(x,y)=>[w/2+(x-w/2)*(.42+.95*y),hz+y*(h-hz)],Y=[...Array(11)].map((_,i)=>(i/10)**1.75),X=[...Array(25)].map((_,i)=>w*(i-12)/10+w/2);
+ for(let r=0;r<10;r++)for(let i=0;i<24;i++)if((i+r)%2)poly([p(X[i],Y[r]),p(X[i+1],Y[r]),p(X[i+1],Y[r+1]),p(X[i],Y[r+1])],'#ffffff07');
+ const ring=(a,b,t,u,col)=>poly([p(a,t),p(b,t),p(b,u),p(a,u)],col);ring(w*.04,w*.96,.07,.9,'#6d151c3d');ring(w*.1,w*.9,.12,.83,'#1a1215b8');
+ for(const x of X)line(p(x,0),p(x,1),'#d9a95a2e');for(const y of Y)line([0,hz+y*(h-hz)],[w,hz+y*(h-hz)],'#d9a95a2b');
+ for(const[a,t,u,col,ww]of[[.04,.07,.9,'#120b0d',7],[.04,.07,.9,'#e0ae58',2],[.1,.12,.83,'#a8282f',3],[.108,.128,.82,'#e0ae5877',1]]){c.strokeStyle=col;c.lineWidth=ww;c.lineJoin='round';c.beginPath();[p(w*a,t),p(w*(1-a),t),p(w*(1-a),u),p(w*a,u)].forEach((k,i)=>i?c.lineTo(...k):c.moveTo(...k));c.closePath();c.stroke()}
+ /* 真ん中の紋章 */
+ const cy=hz+(h-hz)*.42,er=w*(tall?.2:.15),ek=.34;c.save();c.translate(w/2,cy);c.scale(1,ek);for(const[r,col,ww]of[[1,'#e0ae5899',3],[.9,'#a8282f99',5],[.8,'#e0ae5866',1.5]]){c.strokeStyle=col;c.lineWidth=ww;c.beginPath();c.arc(0,0,er*r,0,TAU);c.stroke()}for(let i=0;i<8;i++){c.save();c.rotate(i*TAU/8);poly([[er*.8,0],[er*.66,-er*.05],[er*.66,er*.05]],'#e0ae5877');c.restore()}for(let i=0;i<4;i++){c.save();c.rotate(i*TAU/4);poly([[er*.6,0],[er*.13,er*.13],[0,0]],'#e0ae5866');poly([[er*.6,0],[er*.13,-er*.13],[0,0]],'#a8282f88');c.restore()}c.restore();
+ /* 床に落ちる光だまり */
+ c.save();c.globalCompositeOperation='lighter';for(const[x,y,r,a]of[[.5,.4,.42,.2],[.27,.5,.2,.1],[.73,.5,.2,.1]]){c.save();c.translate(w*x,hz+(h-hz)*y);c.scale(1,.3);const k=c.createRadialGradient(0,0,0,0,0,w*r);k.addColorStop(0,`rgba(255,214,150,${a})`);k.addColorStop(1,'rgba(255,190,120,0)');c.fillStyle=k;c.beginPath();c.arc(0,0,w*r,0,TAU);c.fill();c.restore()}c.restore();
+ c.fillStyle=g(hz,hz+22,'#000000aa','#00000000');c.fillRect(0,hz,w,22);
+ const v=c.createRadialGradient(w/2,h*.5,Math.min(w,h)*.45,w/2,h*.5,Math.hypot(w,h)*.56);v.addColorStop(0,'#00000000');v.addColorStop(1,'#000000a0');c.fillStyle=v;c.fillRect(0,0,w,h);
  ringCache.set(key,q);return q
 }
 
