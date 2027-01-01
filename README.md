@@ -26,7 +26,7 @@ iPhoneでは、Safariで開いて「共有」→「ホーム画面に追加」�
 
 - 遊ぶときは、書き出した絵（`yakata/i/`）を並べて見せるだけなので、電話でも軽く動きます
 - 遊びの流れとステージの一覧（`STAGES`）は `yakata/game.js`、イベントやショップなどは `yakata/meta.js`
-- かくし場所は `yakata/spots.js`（ステージごとに `[x, 高さ, z, 置き方]`。絵の形を変えたら見なおす）
-- 絵のもとは `yakata/art/`。家は `mansion.js` と `mansion_night.js`、街は `town.js`、人と動物は `draw2d.js` `sunny.js` `cast.js`、さがす物は `items.js` `itemsn.js`、ホームは `homescene.js`
-- 絵を変えたら `yakata/i/<ステージ>/` を消して `node yakata/art/bake.js <ステージ>`（小物は `items`、アイコンとホームは `ui`）で書き出す
+- 背景4枚とさがす物50個は、持ち主の絵（`yakata/art/src/`）。描きなおさない。Real-ESRGAN（realesr-animevideov3-x4）で4倍にしてから、`tools/pic.py` で区画に切り分け、`tools/items.py` で1つずつ切り抜く
+- かくし場所は `tools/spots.py` が `yakata/spots.js` に書き出す。床、壁、人のいる所を絵の画素で書いてある。背景を変えたら見なおす
+- アイコンとホーム画面（立体）は `node yakata/art/bake.js` で書き出す
 - 最後に `python3 yakata/tools/make.py` を実行する。文章を変えたときは M PLUS Rounded 1c ExtraBold の ttf を引数に付ける

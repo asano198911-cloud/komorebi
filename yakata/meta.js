@@ -2,7 +2,7 @@
 'use strict';
 const $=s=>document.querySelector(s),app=$('#app'),KEY='yakata1',DAY=864e5;
 const S=Object.assign({lv:1,coin:200,lens:8,comp:3,mush:0,butter:0,cake:0,mE:0,bE:0,cE:0,mC:0,bC:0,cC:0,spin:3,spinD:'',gift:'',giftN:0,pack:3,packD:'',cards:{},map:0,two:0,twoD:'',se:1,bgm:1,vib:1,ava:'bear',found:0,clear:0,best:0,med:{},cur:null,pend:null,x2D:'',x2:0,tut:0,hint:0,album:0},(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{return{}}})());
-if(S.ver!==2){S.ver=2;S.cur=null;if(!['rabbit','cat','fox','panda','dog'].includes(S.ava))S.ava='bear'}
+if(S.ver!==3){S.cur=null;if(!(S.ver>=2)&&!['rabbit','cat','fox','panda','dog'].includes(S.ava))S.ava='bear';S.ver=3}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 /* くり返すイベント：期間ごとに集めた数を0にもどす */
