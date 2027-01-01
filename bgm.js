@@ -34,7 +34,7 @@ function render(id){return songs[id]??=(async()=>{const q=SONG[id],b=60/q.bpm,le
 /* ----- 流す ----- */
 const VOL=[0,.12,.24,.42];let woke=false,cur=null,want='',bus=null;
 function audio(){if(!ac){try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}ac=new AudioContext()}return ac}
-const scene=()=>tale?(STORY[tale.id].bg==='night'?'night':'tale'):!$('photo').hidden&&S.ph==='night'?'night':screen==='work'?'work':'home';
+const scene=()=>tale?(/night|stage/.test(STORY[tale.id].bg)?'night':'tale'):!$('photo').hidden&&S.ph==='night'?'night':screen==='work'?'work':'home';
 function fade(g,v,s){const t=ac.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(v,t+s)}
 function halt(){if(!cur)return;const c=cur;cur=null;fade(c.g,0,.8);c.n.stop(ac.currentTime+.9);c.n.onended=()=>c.g.disconnect()}
 async function tune(){if(!woke||document.hidden)return;const id=S.bgm?scene():'';if(id===want)return;want=id;if(!id)return halt();
@@ -47,5 +47,4 @@ function wake(){try{audio();if(ac.state!=='running')ac.resume();woke=true;tune()
 for(const t of['pointerup','click','keydown'])addEventListener(t,()=>{if(!woke||ac.state!=='running')wake()},true);
 document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend();else ac.resume().catch(()=>{})});
 setInterval(()=>{if(woke)tune()},250);
-function sound(){const L=['切','小','中','大'];modal('音の設定',`<h3>音楽</h3><div class="tabs snds">${L.map((t,i)=>`<button data-m="${i}" class="${S.bgm===i?'on':''}">${t}</button>`).join('')}</div><h3>効果音</h3><div class="tabs snds">${['切','入'].map((t,i)=>`<button data-e="${i}" class="${+S.snd===i?'on':''}">${t}</button>`).join('')}</div><p><small>音が出ないときは、iPhoneの消音モードと音量を確かめてね。</small></p>`);
- $('cbody').onclick=e=>{const b=e.target.closest('[data-m],[data-e]');if(!b)return;if(b.dataset.m)setBgm(+b.dataset.m);else{S.snd=b.dataset.e==='1';hud();save()}beep(660);sound()}}
+const sound=()=>settings();
