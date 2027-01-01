@@ -140,3 +140,6 @@ textarea{width:100%;height:110px;font-size:16px;font-family:monospace;background
 @media(orientation:portrait){#nav2{max-width:200px}}
 .chn{display:none}
 @media(orientation:portrait){.chs{display:grid;grid-template-columns:repeat(4,1fr)}.chs button{min-width:0;padding-inline:2px}.chs span{display:none}.chs .el{grid-column:span 2}.chn{display:block;font:400 19px/1.2 var(--disp);color:var(--sun);margin-top:2px}}
+/* 演出の設定と、演出の試し見（開発用） */
+.vopt{flex-wrap:wrap}.vopt button{flex:1 1 30%;font-size:12px;line-height:1.35}.vopt b{display:block;font-size:14px}
+#fxlab{position:fixed;inset:0;z-index:99;background:#150a26;display:flex;flex-direction:column}#fxlab canvas{flex:1;min-height:0;width:100%}#fxlab form{display:flex;flex-wrap:wrap;gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));align-items:center;color:#fff;font-size:13px}#fxlab button,#fxlab select{min-height:38px;padding:4px 10px;font-size:14px}#fxlab input{width:96px}
