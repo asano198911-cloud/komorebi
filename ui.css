@@ -174,3 +174,9 @@
 @media(max-width:350px){.tree .book .btn{font-size:10px;letter-spacing:-.06em}}
 /* 長い中身でも、窓は画面に収まり、中だけが動く */
 #veil{grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr)}#cbody{flex:0 1 auto;min-height:0}
+/* 音量ボタンと、下にならぶメニューの間をあける */
+#snd{top:calc(64px + var(--t,0px));width:36px;height:36px}#side>div:last-child{padding-top:52px}
+@media(max-height:700px){#snd{top:calc(62px + var(--t,0px));width:32px;height:32px}#side>div:last-child{padding-top:50px}}
+@media(max-height:620px){#side>div{gap:2px}#side button>i{width:36px;height:36px}#side>div:last-child{padding-top:47px}}
+#side .dot.on{top:-2px;right:2px;width:22px;height:22px}#side .dot.on::after{font-size:13px;line-height:17px}#side button>span{z-index:1}
+@media(max-height:700px){#side>div:first-child{padding-top:10px}#side .dot.on{right:10px;width:20px;height:20px}#side .dot.on::after{line-height:15px}}
