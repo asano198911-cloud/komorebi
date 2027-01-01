@@ -4,18 +4,19 @@
 const V2=(a,b,k)=>[a[0]+b[0]*k,a[1]+b[1]*k],TAU=Math.PI*2,clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v,lerp=(a,b,k)=>a+(b-a)*k,rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 /* ステージ。レベルごとに順にかわる。d:1 は夜（さがす物もおばけの小物になる）。fav は、その場面に合うので出やすくする物。no は、背景に同じような物が描いてあるので出さない物 */
 const STAGES=[
- {id:'sun',n:'ひだまり館',d:0,t:'#fff3e2',sky:'#cfe6ee',no:['teddy','yarn','clock'],fav:['berry','pot','pen','boot']},
- {id:'night',n:'おばけ館',d:1,t:'#f6e2cb',sky:'#141a2a',no:['chgh','hmir'],fav:['jack','fang','eye','cape','skul','spid']},
- {id:'snow',n:'雪の山小屋村',d:0,t:'#ffffff',sky:'#bfe0f2',no:['scarf','glove','mug','cone'],fav:['flake','bell','ginger','acorn','sock','choc']},
+ {id:'sun',n:'ひだまり館',d:0,t:'#fff3e2',sky:'#fbf8f0',no:['teddy','yarn','clock','ball','bino'],fav:['berry','pot','pen','boot']},
+ {id:'night',n:'おばけ館',d:1,t:'#f6e2cb',sky:'#1a2030',no:['chgh','hmir','broom','cand'],fav:['jack','fang','eye','cape','skul','spid']},
+ {id:'snow',n:'雪の山小屋村',d:0,t:'#ffffff',sky:'#c6dbe4',no:['scarf','glove','mug','cone'],fav:['flake','bell','ginger','acorn','sock','choc']},
  {id:'magic',n:'魔法学校',d:1,t:'#f2e4d2',sky:'#16223c',no:['mbook','orb','cand','whhat','poti','tele','caul','owl'],fav:['ring','scro','sandg','chess','broom','feat','skey']},
  {id:'candy',n:'おかしの工場',d:0,t:'#fff6ec',sky:'#f0c8bc',no:['lolly','donut','choc','cupc','cook','maca','clock','berry','ginger'],fav:['taiy','dango','puri','ice','bana','bow','duck']},
  {id:'pirate',n:'海賊の洞くつ',d:1,t:'#e6e2d6',sky:'#12161c',no:['coin2','phat','tmap','tele','ruby','lant','skul','bone','torch'],fav:['hook','patch','rum','comp','tooth','star2','crown','screw']},
- {id:'ski',n:'ゲレンデの村',d:0,t:'#ffffff',sky:'#bfe0f2',no:['scarf','glove','mug','cone'],fav:['bino','harm','flake','cam','koma','loupe']},
+ {id:'port',n:'みなと市場',d:0,t:'#fff6ea',sky:'#6fb4dc',no:['hat'],fav:['shell','bino','umb','plane','ball','tamb']},
  {id:'park',n:'夜の遊園地',d:1,t:'#e2d4ea',sky:'#1c1834',no:['chgh','whhat','ghc'],fav:['jest','card','dice','drum','mask','papple','torch']},
  {id:'onsen',n:'温泉旅館',d:0,t:'#fff2de',sky:'#6a4a3a',no:['taiy'],fav:['daru','fan','crane','kend','koma','dango','pinw','bell']},
- {id:'yard',n:'おばけの夜市',d:1,t:'#dcd6ee',sky:'#16203c',no:['chgh','lant'],fav:['jack','poti','seal','moon','brose','owl']},
- {id:'port',n:'みなと市場',d:0,t:'#fff6ea',sky:'#6fb4dc',no:['hat'],fav:['shell','bino','umb','plane','ball','tamb']},
- {id:'lodge',n:'たき火の広場',d:0,t:'#ffffff',sky:'#bfe0f2',no:['scarf','glove','mug','cone'],fav:['acorn','clov','teddy','yarn','ginger','harm']}],stageOf=lv=>STAGES[(lv-1)%STAGES.length];
+ {id:'yard',n:'おばけの夜市',d:1,t:'#dcd6ee',sky:'#16203c',no:['chgh','lant','caul','poti','whhat'],fav:['jack','seal','moon','brose','owl','star2']},
+ {id:'river',n:'小川の雪里',d:0,t:'#ffffff',sky:'#c6dbe4',no:['scarf','glove','mug','cone','boot'],fav:['harm','bino','cam','koma','loupe','teddy']},
+ {id:'tower',n:'魔法の塔',d:1,t:'#f2e4d2',sky:'#16223c',no:['mbook','orb','cand','whhat','poti','tele','caul','broom','feat','scro','lant'],fav:['owl','moon','skey','hmir','crown','comp']},
+ {id:'fair',n:'おばけカーニバル',d:1,t:'#e2d4ea',sky:'#171a2e',no:['chgh','whhat','papple','skul','ghc'],fav:['mask','jest','ring','card','bsock','eye']}],stageOf=lv=>STAGES[(lv-1)%STAGES.length];
 const Game=(()=>{
  const cv=$('#cv'),g=cv.getContext('2d',{alpha:false}),fxl=$('#fxl'),load=$('#load'),panel=$('#panel'),tray=$('#tray'),IM_={},SP={};let mode='load',L=null,T=0,last=0,cw=0,ch=0,dpr=1,refl=null;
  const C={x:0,y:0,h:26,tx:null,vx:0,vy:0},parts=[];let H0=26;
@@ -32,7 +33,7 @@ const Game=(()=>{
  /* ---- 場面を描く ---- */
  function size(){const w=app.clientWidth,h=mode==='play'&&!panel.classList.contains('fold')?app.clientHeight-panel.offsetHeight+2:app.clientHeight,d=Math.min(devicePixelRatio||1,3);if(w!==cw||h!==ch||d!==dpr){cw=w;ch=h;dpr=d;cv.width=Math.round(w*d);cv.height=Math.round(h*d);cv.style.height=h+'px'}}
  function draw(dt){size();g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';if(mode==='home')return homeDraw(dt);if(mode!=='play')return;
-  const k=ch/C.h*dpr,W=cv.width,H=cv.height,X=x=>Math.round((x-C.x)*k+W/2),Y=y=>Math.round((C.y-y)*k+H/2),Q=L.st.id+'/m',all=img(Q);g.fillStyle=L.st.sky;g.fillRect(0,0,W,H);let miss=0;const vis=[];for(let y=0;y<4;y++)for(let x=0;x<4;x++){const a=X(x*14-28),b=X(x*14-14),c=Y(20-y*10),d=Y(10-y*10);if(b<0||a>W||d<0||c>H)continue;const i=img(L.st.id+'/t'+x+y);if(!i.ok)miss=1;vis.push([i,a,c,b-a,d-c])}
+  const k=ch/C.h*dpr,W=cv.width,H=cv.height,X=x=>Math.round((x-C.x)*k+W/2),Y=y=>Math.round((C.y-y)*k+H/2),Q=L.st.id+'/m',all=img(Q);g.fillStyle=L.st.sky;g.fillRect(0,0,W,H);let miss=0;const vis=[];for(let y=0;y<4;y++)for(let x=0;x<5;x++){const a=X(x*947*56/4732-28),b=X(Math.min((x+1)*947*56/4732,56)-28),c=Y(20-y*10),d=Y(10-y*10);if(b<0||a>W||d<0||c>H)continue;const i=img(L.st.id+'/t'+x+y);if(!i.ok)miss=1;vis.push([i,a,c,b-a,d-c])}
   if(miss&&all.ok)g.drawImage(all,X(-28),Y(20),X(28)-X(-28),Y(-20)-Y(20));for(const[i,...r]of vis)if(i.ok)g.drawImage(i,...r);
   things(dt);for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.t+=dt;if(p.t>p.l){parts.splice(i,1);continue}const q=p.t/p.l;p.p=V2(p.p,p.v,dt);p.v[1]-=p.g*dt;put(sp('star',p.c),p.p,p.s*(1-q*.5),{a:Math.min(1,(1-q)*2),r:p.r+p.t*3})}g.globalAlpha=1}
  /* ---- ホーム：立体で描いた層を、奥行きの分だけずらして見せる ---- */
@@ -124,7 +125,7 @@ const Game=(()=>{
  async function gifts(){const g=S.pend;if(!g)return;S.pend=null;const c0=S.coin;S.coin+=g.coin;save();const r=app.getBoundingClientRect(),from=[cw*.47,app.clientHeight*.53],to=(el,src,n,sz,each)=>{const b=$(el).getBoundingClientRect(),x=b.left-r.left+b.width/2,y=b.top-r.top+b.height*.4,u=U();for(let i=0;i<n;i++){const im=new Image();im.src=icon(src);im.className='fly';fxl.append(im);const a=i/n*TAU,sx=from[0]+Math.cos(a)*u*7*(n>1),sy=from[1]+Math.sin(a)*u*6*(n>1);im.animate([{transform:`translate(${from[0]}px,${from[1]}px) scale(0)`},{transform:`translate(${sx}px,${sy}px) scale(${sz})`,offset:.25},{transform:`translate(${sx}px,${sy-u*3}px) scale(${sz}) rotateY(180deg)`,offset:.42,easing:'ease-in'},{transform:`translate(${x}px,${y}px) scale(${sz*.7}) rotateY(720deg)`}],{duration:1000+i*90,easing:'ease-out',fill:'both'}).onfinish=()=>{im.remove();each&&each(i)}}};
   $('#coins').textContent=c0;const e=document.createElement('div');e.className='praise';e.textContent='+'+g.coin;e.style.cssText=`left:${from[0]}px;top:${from[1]-U()*12}px`;fxl.append(e);setTimeout(()=>e.remove(),1300);to('#coinbar img','coin',6,.62,i=>{$('#coins').textContent=Math.round(lerp(c0,c0+g.coin,(i+1)/6));const p=$('#coinbar');p.classList.remove('hit');void p.offsetWidth;p.classList.add('hit');Snd.fx('coin')});await wait(1000);if(g.mush)to('#eMush','mush',Math.min(3,g.mush),.6,()=>Snd.fx('land'));await wait(420);if(g.butter)to('#eButter','butter',Math.min(4,g.butter),.6,()=>Snd.fx('land'));await wait(420);to('#eCake','bolt',1,.7,()=>{Snd.fx('done');refresh()})}
  /* ---- 場面の切りかえ ---- */
- const TL=lv=>['m',...[...Array(16)].map((_,i)=>'t'+i%4+(i>>2))].map(n=>stageOf(lv).id+'/'+n);
+ const TL=lv=>['m',...[...Array(20)].map((_,i)=>'t'+i%5+(i/5|0))].map(n=>stageOf(lv).id+'/'+n);
  const cover=async f=>{load.classList.add('up');await wait(90);await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const t=performance.now();f();await wait(Math.max(60,650-(performance.now()-t)));load.classList.remove('up')};
  const setMode=m=>{mode=m;app.dataset.mode=m;cw=0};
  async function home_(){ptr.clear();const q=load.querySelector('p');if(mode==='play'){q.textContent='ホームへ';load.classList.remove('dark')}load.classList.add('up');setTimeout(()=>TL(S.lv).forEach(img),2500);await ready(['h1','h2','h3'],6000);await cover(()=>{L=null;parts.length=0;$('#toasts').innerHTML='';$('#arrow').classList.remove('on');$('#pcoin').classList.remove('on');$('#tip').classList.remove('on');modal.hidden=true;setMode('home');refresh();Snd.play('home')});gifts()}
