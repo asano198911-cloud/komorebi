@@ -42,8 +42,18 @@ const XOPEN={yuki:'xcalm'},XPLAY={
   const at=on().map(t=>[t.x,t.y]);for(const t of ts)t.hold=0;blow('palm',1);
   /* 氷の柱を消して、かけらを飛び散らせる */for(let i=fxs.length;i--;)if(fxs[i].k==='ice')fxs.splice(i,1);
   for(const[x,y]of at){fx('dust',x,y,'氷',{ms:420});for(let i=0;i<7;i++){const a=-Math.PI*(.05+i*.15),r=rnd(150,90);fly(x+rnd(14,-14),y-46+rnd(30,-30),x+Math.cos(a)*r,y-30+Math.sin(a)*r*.8,rnd(20,11),rnd(430,300),14)}}await wait(480);u.front=0;u.face=0}};
+/* 専用の8コマの振り付け：「一撃目 二撃目 決め方 決めの演出」
+ 一撃目・二撃目：m=なぐる・ける（近づく）、ほかは飛ばす形（PAT の名前）
+ 決め方：rise=打ち上げ dive=跳んで落ちる lunge=踏みこみ pass=突き抜け slam=地面をたたく burst=その場で大技 cast=離れて放つ sky=跳びながら放つ beam=光線 heal=回復 */
+const XP={gonzo:'m m dive quake+gey',raika:'m m pass ring',hayate:'m m pass swl',mei:'swl ring heal rain',max:'m m lunge gey',rosa:'m m burst swl+ring',balga:'m m dive gey',sayo:'shot gey cast gey+orb',jin:'m m pass fan',kai:'m m dive quake+gey',
+ zeon:'shot fan beam ring',dolga:'m m slam quake',weiss:'shot fan cast rain+ring',taiga:'m m pass quake',konatsu:'m m dive gey',tetsu:'m m slam gey',ruri:'shot shot beam fan',kofi:'m m slam quake+ring',sumire:'fan shot cast rain',gorota:'m m lunge quake',
+ pico:'m m rise ring',shun:'m m pass swl',marin:'m m beam gey',kanta:'m m lunge orb',rio:'m m rise swl',ako:'m m lunge gey',genji:'swl shot cast rain+swl',nina:'m m dive quake+rain',touma:'shot shot sky rain+orb',karin:'ring gey heal ring',
+ ryuji:'m m lunge ring',shion:'shot fan cast ring+orb',elsa:'m m pass fan',gatto:'m m pass quake',tsubaki:'m m burst swl+rain',gantz:'m m beam quake',ouka:'m m lunge swl',kagerou:'m m pass orb',isolde:'shot ring cast gey+ring',hachi:'m m slam ring+gey',
+ amina:'m m burst swl+fan',viktor:'m m slam orb',amane:'ring gey heal rain',bakuen:'m m slam gey+rain',nocturna:'fan shot cast orb+fan',ryuga:'m m rise gey',shizuku:'m m pass ring',hakuun:'m m beam swl'};
+/* 決めのあとのコマが宙に浮いている人 */
+const XHOP='ako amane amina hachi karin kofi rosa sayo tsubaki'.split(' ');
 /* 1人ぶんを演じる。blow(型,最後か) がダメージ */
-async function perform(u,sp,ts,blow,aim){if(sheets.get(u.id)?.x&&sp.kind!=='heal')return(XPLAY[u.id]||performX)(u,sp,ts,blow,aim);const el=u.f.el,mk=NORMAL[u.id][3],rand=sp.kind==='rand',toks=PLAY[u.id].split(' '),MOVE=/^(far|up|bk|fr|chg)$/,hits=toks.filter(t=>!MOVE.test(t)&&t[0]!=='!').length,n=Math.max(0,sp.hits-1);
+async function perform(u,sp,ts,blow,aim){const X=sheets.get(u.id)?.x;if(X&&!XP[u.id])return(XPLAY[u.id]||performX)(u,sp,ts,blow,aim);const el=u.f.el,mk=NORMAL[u.id][3],rand=sp.kind==='rand',toks=PLAY[u.id].split(' '),MOVE=/^(far|up|bk|fr|chg)$/,hits=toks.filter(t=>!MOVE.test(t)&&t[0]!=='!').length,n=Math.max(0,sp.hits-1);
  const cx=ts.reduce((s,t)=>s+t.x,0)/ts.length,cy=ts.reduce((s,t)=>s+t.y,0)/ts.length,heal=sp.kind==='heal',C=x=>Math.max(26,Math.min(W-26,x));let sd=u.dir,near=0,hi=0,foe=null;
  const pickFoe=()=>{if(rand)foe=aim();return foe||{x:cx,y:cy,sc:ts.length===1?ts[0].sc:1}},spot2=f=>({x:C(f.x-sd*(reach(u)+4)*f.sc**.6),y:f.y+1}),turn=()=>u.face=sd===u.dir?0:sd;
  const come=async()=>{const f=pickFoe();if(near&&!rand)return;turn();sfx('whoosh');play(u,'run');const p=spot2(f);await tween(u,p,Math.min(150,40+Math.abs(p.x-u.x)*.35));near=1};
@@ -60,6 +70,25 @@ async function perform(u,sp,ts,blow,aim){if(sheets.get(u.id)?.x&&sp.kind!=='heal
   swl(b){const f=pickFoe();for(let i=0;i<(b?3:2);i++)fx('swirl',f.x,f.y-24-i*34,el,{ms:460,r:(b?150:96)-i*22});for(let i=0;i<5;i++)fly(f.x-60+i*30,f.y,f.x+60-i*30,f.y-120,16,{ms:380,arc:(i-2)*40});return 90},
   quake(b){const l=heal?ts:some(6);l.forEach((t,i)=>fx('crack',t.x,t.y+4,el,{ms:b?700:420,r:b?1.4:.9}));for(const t of l)fly(t.x,t.y,t.x+rnd(30,-30),t.y-80,20,{ms:260});shake(b?15:9);return 30}};
  const POSEOF={shot:'palm',fan:'slash',rain:'raise',ring:'cast',gey:'raise',orb:'raise',swl:'spin',quake:'hammer',beam:'cast'};
+ if(X){const[A,Z,fin,ex]=XP[u.id].split(' '),D=u.dir,boom=async()=>{pickFoe();let d=0;for(const k of ex.split('+'))d=Math.max(d,PAT[k](1));return d},hopUp=(h,ms)=>{u.hop=h;u.hopT=0;u.hopMs=ms};
+  const back=async()=>{near=0;sfx('whoosh');u.ghost=220;await tween(u,{x:W/2-D*W*.17,y:HZ+(H-HZ)*.36},190)},close=async ms=>{const f=pickFoe();if(near&&!rand)return;const p=spot2(f),l=Math.abs(p.x-u.x)+Math.abs(p.y-u.y);near=1;if(l<6)return;sfx('whoosh');u.ghost=ms+60;if(l>40)play(u,'xstep');await tween(u,p,Math.min(ms,50+l*.35),x=>x)};
+  play(u,'xcharge');fx('aura',u.x,u.y,el,{ms:440,u});fx('charge',u.x,mid(u),el,{ms:380});await wait(380);
+  play(u,'xstep');fx('dust',u.x,u.y,'地',{ms:300});if(A==='m')await close(160);else if(!heal)await back();
+  for(let i=0,m=heal?2:n;i<m;i++){const k=i%2?Z:A,v=i<2?1.05:m>5?1.75:1.45;
+   if(k==='m'){await close(95);u.ghost=110;await strike(u,i%2?'xhitB':'xhitA',v);blow(i%2?'hook':'straight',0);if(i<2)await wait(70);u.x=C(u.x+D*2.4);await wait(36)}
+   else{pickFoe();await strike(u,i%2?'xrb':'xra',v);if(k==='shot'||k==='fan')sfx('whoosh');await wait(PAT[k](0));blow('palm',0);await wait(heal?160:i<2?90:44)}}
+  await wait(60);if(near&&/cast|sky|beam/.test(fin)){play(u,'xgather');await back()}
+  if(fin==='pass'){const f=pickFoe();play(u,'xgather');sfx('whoosh');await tween(u,{x:C(f.x-D*W*.2),y:f.y+1},130)}
+  play(u,'xgather');cam.stop=45;fx('charge',u.x+D*10,mid(u),el,{ms:300});fx('aura',u.x,u.y,el,{ms:420,u});await wait(300);sfx('whoosh');u.front=1;
+  if(fin==='heal'){await strike(u,'xfin');hopUp(20,420);await wait(await boom());play(u,'xaft');hopUp(26,460);await boom();await wait(460);play(u,'xend');u.front=0;await wait(160);return}
+  if(fin==='rise'){await close(90);u.ghost=520;await strike(u,'xfin');await boom();u.vz=.34;u.lift=1;fx('crack',u.x+D*30,u.y+3,el,{ms:600,r:1.2});blow('upper',1);await wait(220);play(u,'xaft');for(let i=0;i<60&&u.lift>4;i++)await wait(16)}
+  else if(fin==='dive'){const f=pickFoe();u.air=1;u.ghost=560;play(u,'xdash');await tween(u,{lift:H>W?120:96,x:C(f.x-D*46),y:f.y+1},260,x=>1-(1-x)**2);await wait(80);play(u,'xaft');await tween(u,{lift:0,x:C(f.x-D*16)},130,x=>x*x);u.air=0;fx('crack',u.x+D*16,u.y+4,el,{ms:760,r:1.7});await boom();blow('hammer',1);shake(15);await wait(110)}
+  else if(fin==='pass'){const f=foe||{x:cx,y:cy};u.ghost=420;play(u,'xdash');fx('dash',f.x,f.y-50,el,{ms:460,d:D});await tween(u,{x:C(f.x+D*(H>W?84:118))},110,x=>x);play(u,'xaft');if(u.id==='taiga'||u.id==='raika'||u.id==='shun'||u.id==='shizuku'||u.id==='hayate'||u.id==='kagerou')hopUp(34,380);await wait(190);await wait(await boom()*.6);blow('slash',1);await wait(170)}
+  else if(fin==='sky'){u.air=1;u.ghost=500;play(u,'xdash');await tween(u,{lift:92,x:C(u.x-D*22)},240,x=>1-(1-x)**2);play(u,'xaft');await wait(await boom());blow('palm',1);await wait(300);await tween(u,{lift:0},200,x=>x*x);u.air=0}
+  else if(fin==='beam'){await strike(u,'xfin');u.hold=1;sfx('heavy');const ty=cy-42,y0=mid(u)-2;fx('beam',u.x+D*52,y0,el,{ms:640,d:D,w:sp.kind==='all'?42:30,tilt:Math.atan2(ty-y0,Math.abs(cx-u.x))*D});for(let i=0;i<5;i++){shake(5);await wait(72)}boom();blow('palm',1);u.hold=0;play(u,'xaft');await wait(260)}
+  else if(fin==='cast'){await strike(u,'xfin');const d=await boom();fx('ring',u.x,mid(u),el,{ms:460,r:90});await wait(d);blow('palm',1);await wait(90);play(u,'xaft');if(XHOP.includes(u.id))hopUp(30,520);await wait(330)}
+  else{await close(90);if(fin==='lunge')tween(u,{x:C(u.x+D*20)},100);u.ghost=240;await strike(u,'xfin');if(fin==='slam'){fx('crack',u.x+D*44,u.y+4,el,{ms:760,r:1.6});shake(14)}await boom();blow(fin==='slam'?'hammer':'straight',1);await wait(fin==='lunge'?170:210);play(u,'xaft');if(XHOP.includes(u.id))hopUp(44,480);await wait(300)}
+  u.lift=0;u.vz=0;u.air=0;play(u,'xend');fx('dust',u.x,u.y,'地',{ms:320});await wait(430);u.front=0;u.face=0;u.hold=0;return}
  const step=async(tk,c,last,nx='')=>{const j=tk.startsWith('j.'),[a,b]=tk.split(':'),pat=b||(PAT[a]||a==='beam'?a:''),k=Math.max(1,c);
   if(a==='far'){near=0;sd=u.dir;turn();play(u,'hop');u.ghost=200;await tween(u,{x:W/2-u.dir*W*.17,y:HZ+(H-HZ)*.34},170)}
   else if(a==='up'){play(u,'rise');sfx('whoosh');u.ghost=260;u.air=1;u.vz=0;if(MV[nx]&&!heal)for(const t of ts)if(t.hp>0){t.air=1;t.vz=0;play(t,'air');tween(t,{lift:t.boss?40:74},210)}await tween(u,{lift:88},210);await wait(40)}

@@ -33,10 +33,15 @@ const APOSE={
  xw0:Q(12,26,0,4),xw1:Q(12,22,0,8,{sq:8,sx:1.04}),xr0:Q(12,30,0,0,{sq:-4}),xr1:Q(13,40,2,6,{sy:1.12,sx:.94}),xr2:Q(13,42,4,-2,{sy:1.04}),xt0:Q(14,42,4,-4,{mid:1}),xt1:Q(14,42,4,-16,{mid:1}),xl0:Q(15,40,0,6,{sq:12,sx:1.05}),xl1:Q(15,40,0,0),
  /* その場で操る技（ユキ） */
  yc0:Q(8,0,0,0),yc1:Q(8,0,0,0,{sy:1.012}),yg0:Q(9,0,2,0),yg1:Q(9,2,5,2,{sx:1.02}),yp0:Q(11,-6,0,-4,{sx:.94}),yp1:Q(10,8,0,2,{sx:1.05,sh:2}),yp2:Q(10,6,0,0),ys0:Q(10,-3,0,-4,{sh:-3}),ys1:Q(11,8,0,3,{sx:1.05,sh:3}),ys2:Q(11,6,0,0),
+ /* 48人の共通：飛び道具・決め・決めのあと・しめ */
+ zr0:Q(10,-9,0,-6,{sh:-4,sx:.97}),zr1:Q(10,9,0,3,{sx:1.06,sh:2}),zr2:Q(10,6,0,0),zq0:Q(11,-8,0,-6,{sh:-4,sx:.97}),zq1:Q(11,9,0,3,{sx:1.06,sh:2}),zq2:Q(11,6,0,0),
+ zg0:Q(12,0,0,0),zg1:Q(12,-3,0,-2,{sq:5,sx:1.03}),zf0:Q(12,-6,0,-5,{sq:5}),zf1:Q(13,14,0,3,{sx:1.08,sy:1.02}),zf2:Q(13,10,0,0),zd0:Q(13,0,0,3,{mid:1,sx:1.06}),zd1:Q(13,3,0,6,{mid:1,sx:1.1}),
+ za0:Q(14,10,0,0,{sx:1.04}),za1:Q(14,8,0,-1),ze0:Q(15,4,0,2,{sq:5}),ze1:Q(15,0,0,0),
  yw0:Q(12,0,0,3,{sq:4}),yw1:Q(12,0,0,0),yr0:Q(12,0,0,-2,{sq:6}),yr1:Q(13,0,0,-3,{sy:1.05}),yr2:Q(13,0,0,0),yt0:Q(14,0,0,0,{mid:1}),yt1:Q(14,0,0,-4,{mid:1}),yl0:Q(15,0,0,2,{sq:4}),yl1:Q(15,0,0,0)};
 {const T=(n,loop,...k)=>{const p=[],d=[];for(let i=0;i<k.length;i+=2){p.push(k[i]);d.push(k[i+1])}const ms=d.reduce((a,b)=>a+b,0);ANIM[n]={k:p,d,ms,n:4,loop}};T('xcharge',1,'xc1',90,'xc0',90);T('xstep',1,'xs1',80,'xs0',80);T('xwind',0,'xw0',60,'xw1',400);T('xtop',0,'xt0',60,'xt1',420);T('xland',0,'xl0',70,'xl1',400);
  T('xcalm',1,'yc1',420,'yc0',420);T('xglide',1,'yg1',130,'yg0',130);T('xkneel',0,'yw0',70,'yw1',500);T('xfloat',0,'yt0',120,'yt1',700);T('xclose',0,'yl0',90,'yl1',600);
  MV.xpalm=M(100,'yp0',55,'yp1',55,'yp2',260);MV.xsweep=M(110,'ys0',60,'ys1',60,'ys2',260);MV.xlift=M(130,'yr0',80,'yr1',90,'yr2',500);for(const k of['xpalm','xsweep','xlift'])T(k,0,...MV[k].k);
+ T('xgather',1,'zg1',110,'zg0',110);T('xdash',1,'zd1',60,'zd0',60);T('xaft',0,'za0',80,'za1',500);T('xend',0,'ze0',90,'ze1',600);MV.xra=M(90,'zr0',55,'zr1',55,'zr2',260);MV.xrb=M(90,'zq0',55,'zq1',55,'zq2',260);MV.xfin=M(100,'zf0',65,'zf1',80,'zf2',500);for(const k of['xra','xrb','xfin'])T(k,0,...MV[k].k);
  MV.xhitA=M(80,'xa0',55,'xa1',50,'xa2',200);MV.xhitB=M(80,'xb0',50,'xb1',50,'xb2',200);MV.xrise=M(90,'xr0',55,'xr1',90,'xr2',200);for(const k of['xhitA','xhitB','xrise'])T(k,0,...MV[k].k)}
 /* 絵の置き場所：8番からは必殺技の絵 */
 const cellOf=(s,c)=>c<8?[s.m[c+1],s.q]:[s.x.m[c-7],s.x.q];
@@ -65,5 +70,5 @@ function drawArt(c,id,an,t,x,y,sc,dir,tint){if(!SHEETS[id]||noSheet.has(id))retu
 /* 技の先端（こぶし・足）の場所 */
 function artTip(id,an,t){const p=artAt(an,t),m=SHEETS[id],k=artK(id,m),[,,,,ax,ay,tx,ty]=p.c<8?m[p.c+1]:XSHEETS[id][p.c-7];let x=(tx-ax)*k*p.sx*p.fl,y=(ty-ay)*k*p.sy;/* 体当たりは肩、ひざ蹴りはひざ */if(p.c===1)[x,y]=an==='knee'?[30,-50]:[30,-84];const r=p.rot*Math.PI/180;if(p.mid)y+=54;[x,y]=[x*Math.cos(r)-y*Math.sin(r),x*Math.sin(r)+y*Math.cos(r)];if(p.mid)y-=54;return[x+p.dx,y-p.up]}
 /* 軌跡の始まり：先端から見た[x,y]と、ふくらむ向き */
-const SWING={jab:[-46,2,0,-5],straight:[-74,6,0,-8],hook:[-62,-14,16,-34],upper:[4,92,44,34],lariat:[-86,-8,10,-26],hammer:[-40,-80,12,-26],tackle:[-80,-8,0,-10],low:[-44,34,10,30],round:[-52,66,26,34],spin:[-84,20,10,46],axe:[-40,-78,12,-22],knee:[-30,52,14,22],fly:[-84,-24,0,-20],palm:[-54,4,0,-8],slash:[-52,-58,14,-20],back:[-66,26,10,34],rise:[-26,88,42,36],xhitA:[-78,8,0,-10],xhitB:[-50,24,16,34],xrise:[-34,104,46,30],xpalm:[-56,4,0,-8],xsweep:[-70,-34,10,-30],xlift:[20,80,-20,20]};
+const SWING={jab:[-46,2,0,-5],straight:[-74,6,0,-8],hook:[-62,-14,16,-34],upper:[4,92,44,34],lariat:[-86,-8,10,-26],hammer:[-40,-80,12,-26],tackle:[-80,-8,0,-10],low:[-44,34,10,30],round:[-52,66,26,34],spin:[-84,20,10,46],axe:[-40,-78,12,-22],knee:[-30,52,14,22],fly:[-84,-24,0,-20],palm:[-54,4,0,-8],slash:[-52,-58,14,-20],back:[-66,26,10,34],rise:[-26,88,42,36],xhitA:[-78,8,0,-10],xhitB:[-50,24,16,34],xrise:[-34,104,46,30],xpalm:[-56,4,0,-8],xsweep:[-70,-34,10,-30],xlift:[20,80,-20,20],xra:[-56,4,0,-8],xrb:[-60,-20,10,-26],xfin:[-84,-18,14,-30]};
 function artTrail(an,id,t){const m=MV[an],A=ANIM[an],t0=A.d[0],u=clamp((t-t0)/Math.max(30,m.at-t0),0,1);if(u<.2)return null;const[x,y]=artTip(id,an,Math.min(t,m.at+60)),[a,b,cx,cy]=SWING[an],pt=[];for(let i=0;i<=10;i++){const v=u*i/10,q=1-v;pt.push([x+a*q*q+2*q*v*(a/2+cx),y+b*q*q+2*q*v*(b/2+cy)])}return pt}
