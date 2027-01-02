@@ -180,10 +180,10 @@ LS.D = {
   need: l => Math.round(30 * Math.pow(l, 1.5)),   // 次のレベルまでの経験値
   lvOf(e) { let l = 1; while (l < 100 && e >= this.need(l)) e -= this.need(l++); return { lv: l, e, n: this.need(l) }; },
   LEARN: { sk: [1, 5, 9], ult: 7, mg: [1, 4, 10], ps: [2, 6, 10, 1] },   // 覚えるレベル（特技1〜3、超必殺技、魔法、パッシブ）
-  stat(id, lv, m = 1) { const d = this.UNITS[id], k = this.g(lv) * m, o = { mp: Math.round(d.mp * (.36 + .64 * Math.min(1, (lv - 1) / 99)) * m) }; for (const a of ['hp', 'str', 'def', 'int', 'mnd']) o[a] = Math.max(1, Math.round(d[a] * k)); return o; },
+  stat(id, lv, m = 1, mod = {}) { const d = this.UNITS[id], k = this.g(lv) * m, o = { mp: Math.round(d.mp * (.36 + .64 * Math.min(1, (lv - 1) / 99)) * m) }; for (const a of ['hp', 'str', 'def', 'int', 'mnd']) o[a] = Math.max(1, Math.round(d[a] * k)); for (const a in o) if (mod[a]) o[a] = Math.round(o[a] * (1 + mod[a])); return o; },
   learned(a, b, id) { const L = this.LEARN, u = this.UNITS[id], r = [], t = l => l > a && l <= b; u.sk.forEach((k, i) => t(L.sk[i]) && r.push('特技「' + this.SK[k].n + '」')); if (t(L.ult)) r.push('超必殺技「' + u.ult.n + '」'); u.mg.forEach((k, i) => t(L.mg[i]) && r.push('魔法「' + this.MAGIC[k].n + '」')); return r; },
   /* いまの戦い。クエスト・編成・サポートから組み立てる。lv(id) は仲間のレベル */
-  stage(qid, party, sup, lv) { const q = this.QUESTS.find(a => a.id === qid); lv ||= () => q.lv; const top = Math.max(...party.map(lv)), s = this.SUPPORTS.find(a => a.id === sup), P = party.map(id => ({ id, lv: lv(id) })); if (s) P.push({ id: s.u, sup: s.n, lv: top + s.plus, mul: s.mul }); else if (q.guest && sup === undefined) P.push({ id: q.guest, sup: 'GUEST', lv: top + 2 });
+  stage(qid, party, sup, lv, kit = () => ({})) { const q = this.QUESTS.find(a => a.id === qid); lv ||= () => q.lv; const top = Math.max(...party.map(lv)), s = this.SUPPORTS.find(a => a.id === sup), P = party.map(id => ({ id, lv: lv(id), ...kit(id) })); if (s) P.push({ id: s.u, sup: s.n, lv: top + s.plus, mul: s.mul, mod: s.ark && LS.grow.arkSt(s.ark, 5) }); else if (q.guest && sup === undefined) P.push({ id: q.guest, sup: 'GUEST', lv: top + 2 });
     return { ...q, q: q.no + ' ' + q.n, n: this.PLACES.find(p => p.id === q.place).n, party: P, terrain: this.TERRAIN[q.ter] }; },
   mis(k) { const [a, n] = k.split(':'); return this.MIS[a].replace('$', n); },
 };

@@ -13,7 +13,7 @@ function ally(b, u) {
     if (has('cure') && (dead || hurt >= 2 || L.some(a => a.hp > 0 && a.hp < a.mhp * .36)) && b.order(u, 'magic', 'cure')) return;
     for (const k of u.mg) { const m = D.MAGIC[k]; if (m.t === 'buff' && !b.buff(u, m.buff[0]) && Math.random() < .5 && b.order(u, 'magic', k)) return; if (m.t === 'debuff' && tg && !b.buff(tg, m.debuff[0]) && Math.random() < .4 && b.order(u, 'magic', k)) return; if (m.t === 'atk' && tg && u.mp > m.mp * (u.d.healer ? 3 : 1.4) && Math.random() < (u.d.healer ? .3 : .12) && b.order(u, 'magic', k)) return; }
   }
-  const o = u.sk.map((s, i) => i).filter(i => u.sk[i].c > 0).filter(i => { const s = D.SK[u.d.sk[i]]; if (s.heal) return hurt >= 1; if (!s.hits) return !b.buff(u, s.buff[0]); return !!tg; });
+  const o = u.sk.map((s, i) => i).filter(i => u.sk[i].c > 0).filter(i => { const s = D.SK[u.skl[i]]; if (s.heal) return hurt >= 1; if (!s.hits) return !b.buff(u, s.buff[0]); return !!tg; });
   if (o.length && Math.random() < .5 && b.order(u, 'skill', pick(o))) return;
   if (tg) b.order(u, 'atk');
 }
