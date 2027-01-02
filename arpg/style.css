@@ -99,3 +99,6 @@ button:focus-visible{outline:2px solid #8ff;outline-offset:2px}
 .tut .fc{flex:none;width:66px}.tut .fc svg{display:block;width:100%}.tut .tx{flex:1;min-width:0}.tut em{font:800 13px/1 var(--serif);color:#8ff0e4}.tut p{margin:3px 0 7px;font-size:14px;line-height:1.6}.tut p b{color:#ffe08a}.tut p b.r{color:#ff8a70}.bt2{display:flex;align-items:center;justify-content:space-between;gap:8px}.bt2 button{font-size:13px;line-height:32px;min-height:34px;padding:0 12px;border-radius:5px;border:1px solid #7a88a4;background:#141e30;color:#c8d2e6}.bt2 .tnx{min-width:88px;border-color:#9feee0;background:linear-gradient(#3aa898,#126a60);color:#fff;font-weight:700}.bt2 span{font:700 12px/1 var(--num);color:#8a98b4}[hidden]{display:none!important}
 .mi{max-height:calc(var(--u)*17)}#magic{justify-content:flex-end}
 .bst.w span{font-size:calc(var(--u)*11)}
+
+/* 持ち主の絵（ドット絵なので、くっきり出す） */
+.sk .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.4) saturate(.75);transition:filter .15s}.sk.ok .pic img{filter:none}.sk.lk .pic img{filter:brightness(.16) saturate(.2)!important}#stFace img,.tut .fc img{display:block;width:100%;height:100%;object-fit:contain}#tGo:disabled{opacity:.35}

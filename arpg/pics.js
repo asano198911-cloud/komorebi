@@ -1,0 +1,27 @@
+/* 持ち主の絵を読みこんで、ゲームの各所で使えるようにする。読めない絵があれば、プログラムで描いた前の絵を使う */
+(() => {
+const D = LS.D, P = LS.pic = {}, S = Math.sin, PI = Math.PI;
+LS.picsReady = Promise.race([new Promise(r => setTimeout(r, 15000)), Promise.all(LS.PFILES.map(n => new Promise(r => { const i = new Image(); i.onload = () => { P[n] = i; r(); }; i.onerror = r; i.src = 'img/' + n + '.webp'; })))]);
+/* 顔。小さく出すときは、顔のまわりだけを大きく見せる。mood: smile / angry / troubled */
+const old = LS.portrait, cut = { solfe: [.12, .04], dolce: [.13, .0], aria: [.13, .1], grave: [.12, .1] };
+LS.portrait = (id, z = 256, mood) => { const i = P[id + '-face' + (mood ? '-' + mood : '')] || P[id + '-face']; if (!i) return old(id, z); const c = document.createElement('canvas'); c.width = c.height = z; const x = c.getContext('2d'), q = z <= 200 ? .74 : 1, [a, b] = z <= 200 ? cut[id] : [0, 0]; x.imageSmoothingQuality = 'high'; x.drawImage(i, a * i.width, b * i.height, q * i.width, q * i.height, 0, 0, z, z); return c; };
+/* 立ち絵。なければ null */
+LS.full = id => { const i = P[id + '-full']; if (!i) return null; const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; c.className = 'full'; c.getContext('2d').drawImage(i, 0, 0); return c; };
+/* 技ボタンの絵の名前 */
+LS.skPic = (id, k) => P[`sk-${id}-${k === 'ult' ? k : D.UNITS[id].sk.indexOf(k) + 1}`];
+/* ---- 戦闘の駒 ---- 1ポーズ1枚なので、上下・かたむき・のびちぢみ・左右反転で動きを付ける。[ポーズ, 上げる, かたむき, 横, 縦, 反転] */
+const run = i => { const t = i / 6 * PI * 2; return ['run', 3 + 3.4 * S(t), .05 + .06 * S(t + 1), 1 + .02 * S(t), 1 - .03 * S(t)]; }, idle = i => { const t = i / 4 * PI * 2; return ['idle', 0, 0, 1 - .008 * S(t), 1 + .016 * S(t)]; };
+const slash = (a, b) => [[a, 0, -.07, 1, 1], [a, 1, -.13, .98, 1.03], [b, 0, .15, 1.07, .96], [b, 0, .1, 1.03, .98], [b, 0, .03, 1, 1]];
+const MV = { idle: [0, 1, 2, 3].map(idle), run: [0, 1, 2, 3, 4, 5].map(run), atkA: slash('up', 'atk'), atkB: [['atk', 0, -.1, 1, 1], ['idle', 0, -.12, .98, 1.02], ['cast', 0, .12, 1.07, .97], ['cast', 0, .08, 1.03, .98], ['cast', 0, .02, 1, 1]], atkC: [['cast', 0, -.12, 1, 1], ['idle', 0, -.15, .97, 1.02], ['cast', 0, .16, 1.1, .95], ['cast', 0, .12, 1.05, .97], ['cast', 0, .04, 1, 1]], atkD: [['up', 2, -.16, 1, 1.02], ['up', 7, -.24, .97, 1.05], ['atk', 0, .2, 1.1, .92], ['atk', 0, .12, 1.05, .96], ['atk', 0, .04, 1, 1]],
+  skill: [['up', 1, -.12, 1, 1.02], ['up', 4, -.2, .98, 1.04], ['atk', 0, .18, 1.1, .94], ['atk', 0, .08, 1.03, .98]], spin: [['atk', 3, .05, 1, 1], ['up', 5, 0, .6, 1], ['cast', 4, -.05, 1, 1, 1], ['up', 5, 0, .6, 1, 1]], cast: [['cast', 1, 0, 1, 1], ['cast', 2.4, 0, .99, 1.02]], hit: [['hit', 0, -.1, 1, 1]], ko: [['ko', 0, 0, 1, 1]], jump: [['up', 0, -.12, .97, 1.05]], win: [['win', 0, 0, 1.02, .97], ['win', 5, 0, .98, 1.04], ['win', 0, 0, 1, 1]] };
+const MOB = { crawler: { idle: i => ['idle', .8 * (1 + S(i * PI / 2)), .02 * S(i * PI / 2 + 1), 1, 1], atk: i => i < 1 ? ['idle', 0, -.1, 1, 1] : ['atk', i === 1 ? 4 : 0, i < 3 ? .1 : .03, i === 2 ? 1.06 : 1, 1] }, metro: { idle: i => ['idle', 0, .05 * S(i * PI / 2), 1, 1], atk: i => i < 1 ? ['idle', 0, -.14, 1, 1] : ['atk', 0, .14 - i * .03, 1, 1] } };
+const build = LS.buildSprites;
+LS.buildSprites = () => {
+  const img = P.battle; if (!img) return build(); const M = LS.PMAP, map = {}, N = LS.ANIM = { idle: 4, run: 6, atkA: 5, atkB: 5, atkC: 5, atkD: 5, skill: 4, spin: 4, cast: 2, hit: 1, ko: 1, jump: 1, win: 3 };
+  const add = (n, c, m = []) => { const [x, y, w, h, ax, ay, k] = M[c]; map[n] = { x, y, w, h, ax, ay, k, dy: (m[1] || 0) / k, rot: m[2] || 0, sx: m[3] || 1, sy: m[4] || 1, fl: m[5] }; };
+  for (const id in D.UNITS) for (const a in N) for (let i = 0; i < N[a]; i++) add(id + a + i, id + ':' + MV[a][i][0], MV[a][i]);
+  for (const f in MOB) { for (const a of ['idle', 'atk']) for (let i = 0; i < 4; i++) { const m = MOB[f][a](i); add(f + a + i, f + ':' + m[0], m); } add(f + 'ko0', f + ':ko'); }
+  for (const [n, c] of [['boss', 'boss'], ['bossm', 'bossm'], ['hand', 'hand'], ['fist', 'hand'], ['timp', 'timp'], ['timpm', 'timp'], ['mallet', 'mallet']]) add(n, c);
+  /* 光る所の位置（胸の石、両目） */ for (const n of ['boss', 'bossm']) map[n].core = [57, 12, -8]; for (const n of ['timp', 'timpm']) map[n].core = [0, 0, 0]; return { cv: img, map, soft: 1 };
+};
+})();

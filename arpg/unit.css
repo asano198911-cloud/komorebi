@@ -21,3 +21,4 @@
 .akr{position:relative;display:flex;align-items:center;gap:8px;padding:5px 2px;border-bottom:1px solid #ffffff20;animation:rw .3s both}.akr .gi{width:32px;height:32px}.akr span{flex:1;font-weight:700}.akr small{margin-left:8px;color:#b4c0dc;font-weight:400}.akr em{display:block;font-size:12px;color:#ffe08a;font-style:normal!important}.akr b{font:italic 800 19px/1 var(--num)}.akr>i{font:italic 800 15px/1 var(--num);color:#ffd24a;text-shadow:0 0 6px #ff8a2a}
 @media (max-height:700px){.ar{height:38%}}
 .spc small{display:block}.who button{grid-template-columns:32px minmax(0,1fr);column-gap:3px}.who canvas{width:32px}.who b{font-size:10px;letter-spacing:-.04em}.kn small{order:3}
+.ar canvas.full{height:150%;top:-1%}
