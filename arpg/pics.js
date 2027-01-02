@@ -1,7 +1,7 @@
 /* 持ち主の絵を読みこんで、ゲームの各所で使えるようにする。読めない絵があれば、プログラムで描いた前の絵を使う */
 (() => {
 const D = LS.D, P = LS.pic = {}, S = Math.sin, PI = Math.PI;
-LS.picsReady = Promise.race([new Promise(r => setTimeout(r, 15000)), Promise.all(LS.PFILES.map(n => new Promise(r => { const i = new Image(); i.onload = () => { P[n] = i; r(); }; i.onerror = r; i.src = 'img/' + n + '.webp'; })))]);
+let done = 0; LS.picsReady = Promise.race([new Promise(r => setTimeout(r, 15000)), Promise.all(LS.PFILES.map(n => new Promise(r => { const i = new Image(); const ok = () => { LS.picsOn?.(++done / LS.PFILES.length); r(); }; i.onload = () => { P[n] = i; ok(); }; i.onerror = ok; i.src = 'img/' + n + '.webp'; })))]);
 /* 顔。小さく出すときは、顔のまわりだけを大きく見せる。mood: smile / angry / troubled */
 const old = LS.portrait, cut = { solfe: [.12, .04], dolce: [.13, .0], aria: [.13, .1], grave: [.12, .1] };
 LS.portrait = (id, z = 256, mood) => { const i = P[id + '-face' + (mood ? '-' + mood : '')] || P[id + '-face']; if (!i) return old(id, z); const c = document.createElement('canvas'); c.width = c.height = z; const x = c.getContext('2d'), q = z <= 200 ? .74 : 1, [a, b] = z <= 200 ? cut[id] : [0, 0]; x.imageSmoothingQuality = 'high'; x.drawImage(i, a * i.width, b * i.height, q * i.width, q * i.height, 0, 0, z, z); return c; };
@@ -28,6 +28,8 @@ LS.buildSprites = () => {
   for (const id in D.UNITS) for (const a in N) for (let i = 0; i < N[a]; i++) add(id + a + i, id + ':' + MV[id][a][i][0], MV[id][a][i]);
   for (const f in MOB) { for (const a of ['idle', 'atk']) for (let i = 0; i < 4; i++) { const m = MOB[f][a](i); add(f + a + i, f + ':' + m[0], m); } add(f + 'ko0', f + ':ko'); }
   for (const [n, c] of [['boss', 'boss'], ['bossm', 'bossm'], ['hand', 'hand'], ['fist', 'hand'], ['timp', 'timp'], ['timpm', 'timp'], ['mallet', 'mallet']]) add(n, c);
+  /* あとから届いた1枚絵の敵。img/foe-<名前>.webp があれば、色ちがいの代わりに使う */ for (const id in D.FOES) { const f = D.FOES[id], i = P['foe-' + id]; if (!i || !f.art) continue; map['foe-' + id] = { x: 0, y: 0, w: i.width, h: i.height, ax: i.width / 2, ay: i.height * (f.art.eye ? .44 : .52), k: (f.art.eye ? 268 : 250) / i.height, dy: 0, rot: 0, sx: 1, sy: 1, pic: 'foe-' + id, core: f.art.eye ? [57, 12, -8] : [0, 0, 0] }; f.art = { ...f.art, b: 'foe-' + id, m: 'foe-' + id, tint: undefined, mad: 1 }; }
+  if (P['organon-fist']) { const i = P['organon-fist']; map.fist = { x: 0, y: 0, w: i.width, h: i.height, ax: i.width * .52, ay: i.height * .46, k: 124 / i.height, dy: 0, rot: 0, sx: 1, sy: 1, pic: 'organon-fist' }; }
   /* 光る所の位置（胸の石、両目） */ for (const n of ['boss', 'bossm']) map[n].core = [57, 12, -8]; for (const n of ['timp', 'timpm']) map[n].core = [0, 0, 0]; /* 必殺技の4コマ。別の画像なので ult の印を付ける */ const U = P.ult && LS.UMAP; if (U) for (const c in U) { const [x, y, w, h, ax, ay, k] = U[c]; map[c.replace(':', 'ult')] = { x, y, w, h, ax, ay, k, dy: 0, rot: 0, sx: 1, sy: 1, ult: 1 }; } return { cv: img, map, soft: 1, ult: U && P.ult };
 };
 })();

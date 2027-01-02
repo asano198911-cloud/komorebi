@@ -1,0 +1,28 @@
+/* 場面ごとの曲。音色の部品は sound.js からもらう。すべて、このゲームのために書いた仮の曲 */
+(() => {
+LS.snd.songs(({ osc, noi, hz, lead, SONG }) => {
+const mel = t => t.split(' | ').map(s => { let p = 0; return s.split(' ').map(q => { const [n, l] = q.split(':').map(Number), r = [p, n, l]; p += l; return r; }); });
+/* 各小節の和音 [根音, 長短]。m=短調 M=長調 */
+const ch = t => t.split(' ').map(s => [+s.slice(0, -1), s.endsWith('m') ? 3 : 4]), bell = (n, t, l, v, out) => { osc('sine', hz(n), t, l, v, { out }); osc('sine', hz(n) * 2.76, t, l * .5, v * .35, { out }); osc('sine', hz(n) * 5.4, t, l * .2, v * .18, { out }); };
+const pad = (r, th, t, l, v, out, lp = 900) => { for (const n of [12, 19, 24 + th]) osc('sawtooth', hz(r + n), t, l, v, { lp, at: l * .2, hold: .65, out }); };
+/* ボス戦：速いロックに、鐘と合唱ふうの和音 */
+const BC = ch('40m 40m 36M 38M 40m 43M 45m 35M 36M 38M 40m 40m 33m 36M 35M 35M'), BM = mel('76:4 79:4 83:6 81:2 | 79:4 78:4 76:8 | 76:4 79:4 84:6 83:2 | 81:4 78:4 81:4 86:4 | 83:6 79:2 76:4 79:4 | 86:6 83:2 79:4 83:4 | 84:4 81:4 76:4 81:4 | 87:8 83:4 78:4 | 88:6 84:2 79:4 84:4 | 86:6 81:2 78:4 81:4 | 83:12 79:2 81:2 | 83:4 81:2 79:2 78:4 76:4 | 81:6 84:2 88:4 84:4 | 84:4 79:4 76:4 79:4 | 78:4 83:4 87:4 90:4 | 87:2 88:2 87:2 83:2 87:8');
+SONG.boss = { bpm: 176, len: 256, f(i, t, sp) { const bar = i / 16 | 0, k = i % 16, [r, th] = BC[bar], out = lead.out;
+  if (k % 4 === 0 || k === 10) { osc('sine', 150, t, .15, .8, { to: 42, out }); noi(t, .02, .28, 3000, 'highpass', { out }); } if (k % 8 === 4) { noi(t, .17, .46, 1900, 'bandpass', { q: .7, out }); osc('triangle', 210, t, .1, .32, { to: 120, out }); } if (k % 2 === 0) noi(t, .03, .11, 9500, 'highpass', { out }); if (bar % 4 === 3 && k >= 10) osc('sine', 190 - (k - 10) * 16, t, .2, .5, { to: 60, out });
+  if (i % 64 === 0) { noi(t, 1.6, .3, 5200, 'highpass', { out }); bell(r + 24, t, 2.4, .13, out); } if (k % 2 === 0) osc('sawtooth', hz(r + (k === 14 ? 12 : k === 6 ? 7 : 0)), t, sp * 1.8, .28, { lp: 640, out }); if ([0, 2, 3, 6, 8, 10, 11, 14].includes(k)) for (const n of [r + 12, r + 19]) osc('sawtooth', hz(n), t, sp * 1.5, .19, { out: lead.dist });
+  if (k === 0) for (const n of [24, 24 + th, 31]) for (const d of [-12, 12]) osc('sawtooth', hz(r + n), t, sp * 15.5, .03, { det: d, lp: 1500, at: .12, hold: .8, out }); for (const [p, n, l] of BM[bar]) if (p === k) { for (const d of [-8, 7]) osc('sawtooth', hz(n), t, sp * l * 1.05, .08, { det: d, lp: 3000, at: .018, hold: .6, out }); osc('square', hz(n - 12), t, sp * l, .04, { lp: 1800, at: .02, hold: .5, out }); } } };
+/* アリーナ：小太鼓の行進と、ラッパの主題 */
+const AC = ch('45m 41M 43M 45m 38m 45m 40M 40M'), AM = mel('69:3 72:1 76:4 74:4 72:4 | 77:4 76:2 72:2 69:8 | 71:3 74:1 79:4 77:4 74:4 | 76:12 72:2 74:2 | 77:4 74:4 69:4 74:4 | 76:4 72:4 69:4 72:4 | 71:4 76:4 80:4 76:4 | 83:4 80:4 76:8');
+SONG.arena = { bpm: 148, len: 256, f(i, t, sp) { const B = i / 16 | 0, bar = B % 8, k = i % 16, [r, th] = AC[bar], out = lead.out, two = B > 7;
+  if (k % 8 === 0) osc('sine', 130, t, .2, .8, { to: 40, out }); if ([0, 3, 4, 6, 8, 11, 12, 13, 14, 15].includes(k)) noi(t, .08, k % 4 ? .15 : .32, 2300, 'bandpass', { q: .6, out }); if (two && k % 4 === 2) noi(t, .05, .14, 9000, 'highpass', { out }); if (i % 128 === 0) noi(t, 1.5, .28, 5200, 'highpass', { out });
+  if (k % 4 === 0 || k === 14) osc('sawtooth', hz(r - (r > 42 ? 12 : 0)), t, sp * 2.6, .28, { lp: 560, out }); if (k === 0) for (const n of [12, 19, 12 + th]) osc('sawtooth', hz(r + n), t, sp * 15, .05, { lp: 1200, at: .06, hold: .8, out }); if (two && k % 2 === 0) osc('square', hz(r + 24 + [0, 7, 12, th, 7, 12, th, 7][k / 2]), t, sp * 1.5, .03, { lp: 2400, out });
+  for (const [p, n, l] of AM[bar]) if (p === k) { osc('sawtooth', hz(n), t, sp * l, .12, { lp: 2400, at: .03, hold: .6, out }); osc('sawtooth', hz(n - (two ? 5 : 12)), t, sp * l, two ? .05 : .06, { lp: 1700, at: .03, hold: .6, out }); } } };
+/* 物語：ゆっくりした弦と、はじく音 */
+const calm = (bpm, c, m, o) => { const C = ch(c), L = mel(m); return { bpm, len: C.length * 16, f(i, t, sp) { const bar = i / 16 | 0, k = i % 16, [r, th] = C[bar], out = lead.out, q = o.step; if (k === 0) { pad(r, th, t, sp * 17, o.pad, out, o.lp); osc('sine', hz(r), t, sp * 15, .14, { at: .05, out }); } if (k % q === 0) { const n = r + 24 + [0, 7, 12, 12 + th, 19, 12 + th, 12, 7][k / q % 8]; o.box ? bell(n + 12, t, sp * 7, .06, out) : osc('triangle', hz(n), t, sp * 7, .1, { out }); } for (const [p, n, l] of L[bar]) if (p === k) { osc('sine', hz(n), t, sp * l * 1.25, .13, { at: .04, hold: .35, out }); osc('triangle', hz(n + (o.box ? 12 : 0)), t, sp * l, .03, { at: .05, out }); } } }; };
+SONG.story = calm(70, '34M 36M 33m 38m 43m 36M 41M 41M', '74:8 77:8 | 76:8 72:8 | 72:6 76:2 81:8 | 77:12 76:4 | 74:8 70:4 74:4 | 72:8 76:8 | 77:16 | 72:12 69:4', { step: 2, pad: .034, lp: 720 });
+SONG.night = calm(58, '38m 34M 43m 45M 38m 41M 43m 45M', '74:12 76:4 | 77:8 74:8 | 70:12 74:4 | 73:16 | 81:12 77:4 | 76:8 72:8 | 74:8 70:8 | 69:16', { step: 4, pad: .045, lp: 560 });
+SONG.vill = calm(92, '43M 38M 40m 36M 43M 36M 38M 43M', '71:4 74:4 79:8 | 78:4 74:4 69:8 | 76:4 79:4 71:8 | 72:4 76:4 79:8 | 79:6 78:2 74:8 | 76:4 74:4 72:8 | 69:4 74:4 78:8 | 79:16', { step: 2, pad: .024, lp: 800, box: 1 });
+/* ガチャ：きらきらした鐘 */
+const GC = ch('38M 40M 35m 43M'); SONG.gacha = { bpm: 104, len: 128, f(i, t, sp) { const bar = (i / 32 | 0) % 4, k = i % 32, [r, th] = GC[bar], out = lead.out; if (k === 0) { pad(r, th, t, sp * 34, .035, out, 1100); osc('sine', hz(r), t, sp * 30, .17, { at: .08, out }); } if (k % 2 === 0) bell(r + 36 + [0, 7, th, 12, 7, 12 + th, 12, 19][(k / 2 * 3) % 8], t, sp * 6, k % 8 ? .05 : .085, out); if (k % 16 === 8) noi(t, .5, .05, 8000, 'highpass', { at: .1, out }); } };
+});
+})();

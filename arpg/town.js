@@ -35,7 +35,7 @@ SC.gacha = () => {
 /* 引く。計算は先に終わらせて保存し、演出はあとから見せる（途中で閉じても、なくならない） */
 const COL = { R: [.35, .6, 1], SR: [1, .8, .25], SSR: [1, .42, .16], UR: [1, .35, .85] }, ORD = ['R', 'SR', 'SSR', 'UR']; let busy = false;
 async function draw(k) { if (busy) return; const c = sv.pullCost(k); if (d.stone < c) return say('石が足りません', `石が${c - d.stone}個足りません。<br><small>クエストの王冠、ミッション、ログインボーナス、アリーナで集まります。お金では買えません。</small>`); if (k !== 'free' && !(await U.modal('召喚', `石を${c}個使って、${k === 'ten' ? `10回（STEP ${d.ga.step + 1}）` : '1回'}引きますか？<br><small>いまの石 ${f(d.stone)}個</small>`, [['やめる', 'red', 0], ['引く', 'gold', 1]]))) return; busy = true;
-  try { const r = sv.pull(k); if (!r) return; await scene(r); } finally { busy = false; root.classList.remove('gon'); $('.gsc')?.remove(); S.bgm('home'); } if (M.cur === 'gacha') M.show('gacha'); }
+  try { const r = sv.pull(k); if (!r) return; await scene(r); } finally { busy = false; root.classList.remove('gon'); $('.gsc')?.remove(); S.bgm('gacha'); } if (M.cur === 'gacha') M.show('gacha'); }
 async function scene(r) {
   const o = el('div', 'gsc'), best = ORD[Math.max(...r.list.map(a => ORD.indexOf(a.r)))], sc = LS.game.scene = { k: 'gacha', night: 0, sky: 1, col: [1, 1, 1] }; let skip = false, tap = null; const hit = ms => skip ? Promise.resolve() : Promise.race([U.sleep(ms), new Promise(q => tap = q)]);
   const sb = el('button', 'gsk', 'SKIP ▶▶'); sb.onclick = e => { e.stopPropagation(); S.fx('tap'); skip = true; tap?.(); }; o.onclick = () => tap?.(); const st = el('div', 'gst'); o.append(st, sb); root.classList.add('gon'); root.append(o);

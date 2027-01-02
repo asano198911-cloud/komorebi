@@ -27,8 +27,8 @@ function tick() {
 setInterval(tick, 500);
 async function refill() { const s = sv.stamina(); if (d.stone < D.G.refill) return U.modal('スタミナ', `いま ${s.n}/${s.m}。時間がたつと回復します。<br><small>石が${D.G.refill}個あると、すぐに回復できます（いま${d.stone}個）</small>`, [['とじる', '', 0]]); if (await U.modal('スタミナ回復', `石を${D.G.refill}個使って、スタミナを${s.m}回復しますか？<br><small>いまの石 ${d.stone}個 ／ スタミナ ${s.n}</small>`, [['やめる', 'red', 0], ['回復する', '', 1]])) { if (sv.refill()) { S.fx('heal'); tick(); } } }
 async function menu() {
-  const b = U.skips(U.sliders(el('div'))), tg = el('button', 'wipe', 'チュートリアルをもう一度見る'); tg.onclick = () => { S.fx('ok'); sv.put({ tut: {} }); $('#veil').hidden = true; show(M.cur, { place }); }; b.append(tg, el('p', '', `<small>${sv.ok ? '進み具合は、この端末の中だけに保存されます。' : 'この端末では保存できません。閉じると進み具合が消えます。'}</small>`)); const w = el('button', 'wipe', 'はじめからやり直す'); let done = false; b.append(w);
-  w.onclick = async () => { done = true; S.fx('no'); if (await U.modal('はじめからやり直す', '進み具合、お金、石、品物がすべて消えます。<br>元には戻せません。', [['やめる', '', 0], ['消す', 'red', 1]])) { sv.reset(); S.vol(); LS.game.title(); } };
+  const b = U.skips(U.looks(U.sliders(el('div')))), hb = el('button', 'wipe hb', '遊び方を見る'), tg = el('button', 'wipe', 'チュートリアルをもう一度見る'); tg.onclick = () => { S.fx('ok'); sv.put({ tut: {} }); $('#veil').hidden = true; show(M.cur, { place }); }; hb.onclick = () => { S.fx('ok'); $('#veil').hidden = true; M.go('help'); }; b.append(hb, tg, el('p', '', `<small>${sv.ok ? '進み具合は、この端末の中だけに保存されます。' : 'この端末では保存できません。閉じると進み具合が消えます。'}</small>`)); const w = el('button', 'wipe', 'はじめからやり直す'); let done = false; b.append(w);
+  w.onclick = async () => { done = true; S.fx('no'); if (await U.modal('はじめからやり直す', '進み具合、お金、石、品物がすべて消えます。<br>元には戻せません。', [['やめる', '', 0], ['消す', 'red', 1]])) { sv.reset(); S.vol(); LS.game.look2(); LS.game.title(); } };
   const v = await U.modal('MENU', b, [['タイトルへ', 'red', 1], ['とじる', '', 0]]); if (v && !done) LS.game.title(); }
 const head = (t, s = '') => el('h2', 'hd', `<span>${t}</span>${s ? `<small>${s}</small>` : ''}`);
 const foot = (...b) => { const e = el('footer', 'ft2'); e.append(...b); return e; };
@@ -43,7 +43,7 @@ SC.home = () => {
   LS.game.scene = { k: 'home', night: 0 }; const e = el('main', 'home'), id = d.home, u = D.UNITS[id], n = sv.next();
   const a = B('art', '', () => talk(), { label: u.n + 'に話しかける', fx: 'tap' }); a.append(LS.fig(id, { size: .74, foot: .84, base: 1 }) || face(id, 900)); const say = el('div', 'say'); let ti = 0; const talk = () => { const L = D.LINES[id]; say.innerHTML = `<b>${u.n}</b>${L[ti++ % L.length]}`; say.classList.remove('on'); void say.offsetWidth; say.classList.add('on'); };
   const em = k => M.bell[k]() ? '<em>!</em>' : '', ics = el('div', 'ics'); ics.append(B('', ic('gift') + '<small>ログイン</small>' + em('login'), () => M.login(), { label: 'ログインボーナス' }), SB('', ic('friend') + '<small>フレンド</small>', 'フレンド', 'net'), B('', ic('news') + '<small>お知らせ</small>' + em('news'), () => M.go('news')), B('', ic('mail') + '<small>プレゼント</small>' + em('gift'), () => M.go('gift')), SB('', ic('film') + '<small>動画</small>', '動画', 5),
-    B('', ic('navi') + '<small>冒険ナビ</small>' + (n ? '<em>!</em>' : ''), () => n ? M.go('quests', { place: n.place }) : U.modal('冒険ナビ', '第1章はすべてクリアしました。<br>王冠集めに挑戦してみましょう。', [['とじる', '', 0]])), B('', ic('list') + '<small>ミッション</small>' + em('mission'), () => M.go('mission')), B('', ic('bag') + '<small>所持品</small>', () => M.go('items')));
+    B('', ic('navi') + '<small>冒険ナビ</small>' + (n ? '<em>!</em>' : ''), () => M.go('navi')), B('', ic('list') + '<small>ミッション</small>' + em('mission'), () => M.go('mission')), B('', ic('bag') + '<small>所持品</small>', () => M.go('items')));
   const ch = B('chg', ic('swap') + 'キャラ変更', () => { const o = sv.own(); if (o.length < 2) return U.modal('キャラ変更', '物語を進めて仲間が増えると、ホームのキャラを変えられます。', [['とじる', '', 0]]); d.home = o[(o.indexOf(id) + 1) % o.length]; sv.put({}); show('home'); });
   const nm = el('div', 'hnm', `<small>${u.t}</small>${u.n}`);
   const ban = B('ban', n ? `<small>${n.no}　Next STORY</small><b>${n.n}</b>` : '<small>第1章</small><b>すべてクリア！</b>', () => M.go('quests', { place: n ? n.place : 'vill' }));
@@ -82,7 +82,7 @@ SC.map = () => {
 
 /* ---- クエスト一覧 ---- */
 SC.quests = o => {
-  if (o.place) place = o.place; const p = D.PLACES.find(a => a.id === place), qs = D.QUESTS.filter(q => q.place === place && !q.ev && (!q.ex || sv.cleared('s7'))), nx = sv.next(); LS.game.scene = { k: 'quest', night: p.night };
+  if (o.place) place = o.place; const p = D.PLACES.find(a => a.id === place), qs = D.QUESTS.filter(q => q.place === place && !q.ev && (!q.ex || sv.cleared('s7'))), nx = sv.next(); LS.game.scene = { k: 'quest', night: p.night, place };
   const e = el('main', 'ql'), sc = el('div', 'vw', `<small>${p.sub}</small><b>${p.n}</b>`), L = el('div', 'ls');
   for (const q of qs) qcard(q, L);
   e.append(sc, L); return [top(), e, foot(back('map'), B('bt sm', ic('home') + 'ホーム', () => M.go('home')))];
@@ -126,7 +126,7 @@ SC.items = () => { const e = el('main', 'pl'), g = el('div', 'its'), l = Object.
 
 /* ---- 画面の切りかえ ---- */
 function show(k, o = {}) { M.cur = k; M.o = o; M.after = null; if (k === 'map') LS.game.scene = null; else if (!['home', 'quests', 'gacha'].includes(k)) LS.game.scene = null; const l = SC[k](o); root.className = 's-' + k; root.replaceChildren(...l); root.hidden = false; tick(); M.after?.(); LS.tut.menu(k, o); M.on?.(k); }
-M.go = async (k, o = {}) => { if (busy) return; busy = true; try { const far = root.hidden; LS.tut.stop(); await U.fade(true, far ? 350 : 130); if (far) { U.load(1); await U.sleep(380); } LS.game.quit(); if (LS.game.mode !== 'menu') LS.game.mode = 'menu'; S.bgm('home'); show(k, o); if (!LS.tut.on) { root.classList.add('in'); clearTimeout(M.inT); M.inT = setTimeout(() => root.classList.remove('in'), 620); } U.load(0); await U.fade(false, far ? 350 : 130); } finally { busy = false; } };
+M.go = async (k, o = {}) => { if (busy) return; busy = true; try { const far = root.hidden; LS.tut.stop(); await U.fade(true, far ? 350 : 130); if (far) { U.load(1); await U.sleep(380); } LS.game.quit(); if (LS.game.mode !== 'menu') LS.game.mode = 'menu'; S.bgm(k === 'gacha' ? 'gacha' : k.startsWith('arena') ? 'arena' : 'home'); show(k, o); if (!LS.tut.on) { root.classList.add('in'); clearTimeout(M.inT); M.inT = setTimeout(() => root.classList.remove('in'), 620); } U.load(0); await U.fade(false, far ? 350 : 130); } finally { busy = false; } };
 /* 出発。スタミナを払って戦闘へ。物語は、まだクリアしていないクエストへ編成から出るときだけ */
 M.sortie = async () => { const q = D.QUESTS.find(a => a.id === (M.cur === 'party' && !root.hidden ? quest.id : LS.game.q)); const again = root.hidden; if (busy) return; LS.tut.stop(); if (!sv.pay(q.st)) { if (root.hidden) { await M.go('party'); } return refill(); } quest = q; LS.game.q = q.id; LS.game.paid = q.st; busy = true; try { await LS.game.start(!again && !sv.cleared(q.id)); } finally { busy = false; } };
 M.show = show;

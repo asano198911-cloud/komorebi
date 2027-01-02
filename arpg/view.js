@@ -1,7 +1,7 @@
 /* 描画とカメラ（WebGL）。座標は CSS px。世界は x=右 y=上 z=奥 */
 (() => {
 const D = LS.D, cl = (v, a, b) => v < a ? a : v > b ? b : v, mix = (a, b, t) => a + (b - a) * t;
-const V = LS.view = { W: 390, VH: 844, H: 693, y0: 75, dpr: 2, t: 0, cam: { x: 0, y: 5.6, z: -14, p: .36, f: .7, hc: .3 }, sh: 0, zoom: 1, sky: 0, skyC: [1, 1, 1], skyA: 1, night: 0, sun: [-.16, .2], sunA: 1, flash: null };
+const V = LS.view = { W: 390, VH: 844, H: 693, y0: 75, dpr: 2, t: 0, cam: { x: 0, y: 5.6, z: -14, p: .36, f: .7, hc: .3 }, sh: 0, zoom: 1, sky: 0, skyC: [1, 1, 1], skyA: 1, night: 0, sun: [-.16, .2], sunA: 1, flash: null, calm: 1 };
 let gl, pb, pf, buf, N = 0, tex = null, data, MAX = 5200, uB, uF, T = {}, FM, SM, vbF, ok = true;
 const VS = 'attribute vec2 p;attribute vec2 u;attribute vec4 c;attribute float w;uniform vec2 r;varying vec2 U;varying vec4 K;varying float F;void main(){U=u;K=c;F=w;gl_Position=vec4(p.x/r.x*2.-1.,1.-p.y/r.y*2.,0.,1.);}';
 const FS = 'precision mediump float;varying vec2 U;varying vec4 K;varying float F;uniform sampler2D t;void main(){vec4 a=texture2D(t,U);gl_FragColor=vec4(mix(a.rgb*K.rgb,a.aaa,F)*1.,a.a)*vec4(1.,1.,1.,K.a);}';
@@ -59,7 +59,7 @@ function quad(t, m, x0, y0, x1, y1, x2, y2, x3, y3, r, g, b, a, add, fl, flip) {
 }
 /* 中心・大きさ・回転で置く。ax, ay は絵の中の基準点(0〜1) */
 V.spr = (name, x, y, w, h, o = {}) => { const fx = FM[name], m = fx || SM[name]; if (!m) return; const ax = o.ax ?? .5, ay = o.ay ?? .5, c = Math.cos(o.rot || 0), s = Math.sin(o.rot || 0), l = -w * ax, r = w * (1 - ax), t = -h * ay, b = h * (1 - ay), K = o.c || [1, 1, 1];
-  quad(fx ? T.fx : m.ult ? T.ult : T.spr, m, x + l * c - t * s, y + l * s + t * c, x + r * c - t * s, y + r * s + t * c, x + l * c - b * s, y + l * s + b * c, x + r * c - b * s, y + r * s + b * c, K[0], K[1], K[2], o.a ?? 1, o.add, o.fl, o.flip); };
+  quad(fx ? T.fx : m.pic ? T.bg[m.pic] || (T.bg[m.pic] = texture(LS.pic[m.pic], 0)) : m.ult ? T.ult : T.spr, m, x + l * c - t * s, y + l * s + t * c, x + r * c - t * s, y + r * s + t * c, x + l * c - b * s, y + l * s + b * c, x + r * c - b * s, y + r * s + b * c, K[0], K[1], K[2], o.a ?? 1, o.add, o.fl, o.flip); };
 /* 駒：基準点は足元 */
 V.pix = (name, x, y, s, o = {}) => { const m = SM[name]; if (!m) return; let ax = m.ax / m.w; if (m.k) { s *= m.k; const fp = !!o.flip !== !!m.fl, r = (o.rot || 0) + (o.flip ? -m.rot : m.rot); return V.spr(name, x, y - m.dy * s, m.w * s * m.sx, m.h * s * m.sy, { ...o, flip: fp, rot: r, ax: fp ? 1 - ax : ax, ay: m.ay / m.h }); } V.spr(name, x, y, m.w * s, m.h * s, { ...o, ax: o.flip ? 1 - ax : ax, ay: m.ay / m.h }); };
 V.line = (name, x0, y0, x1, y1, w, c, a, add = 1) => { const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1, nx = -dy / L * w / 2, ny = dx / L * w / 2, m = FM[name]; quad(T.fx, m, x0 + nx, y0 + ny, x1 + nx, y1 + ny, x0 - nx, y0 - ny, x1 - nx, y1 - ny, c[0], c[1], c[2], a, add); };
@@ -70,16 +70,18 @@ V.proj = (x, y, z) => { const c = V.cam, dx = x - c.x, dy = y - c.y, dz = z - c.
 /* 床にはりついた絵 */
 V.flat = (name, x, z, r, o = {}) => { const a = o.rot || 0, c = Math.cos(a) * r, s = Math.sin(a) * r, rz = o.rz || 1, p = [[-c - s, (c - s)], [c - s, (c + s)], [-c + s, (-c - s)], [c + s, (s - c)]].map(q => V.proj(x + q[0], o.y || 0, z + q[1] * rz)), K = o.c || [1, 1, 1]; quad(T.fx, FM[name], p[0].x, p[0].y, p[1].x, p[1].y, p[2].x, p[2].y, p[3].x, p[3].y, K[0], K[1], K[2], o.a ?? 1, o.add); };
 V.begin = dt => {
-  if (!ok) return false; V.t += dt; const c = V.cam; cp = Math.cos(c.p); sp = Math.sin(c.p); V.sh = Math.max(0, V.sh - dt * (V.sh * 5 + 4)); shx = (Math.random() - .5) * V.sh; shy = (Math.random() - .5) * V.sh;
+  if (!ok) return false; V.t += dt; const c = V.cam; cp = Math.cos(c.p); sp = Math.sin(c.p); V.sh = Math.max(0, V.sh - dt * (V.sh * 5 + 4)); shx = (Math.random() - .5) * V.sh * V.calm; shy = (Math.random() - .5) * V.sh * V.calm;
   gl.viewport(0, 0, V.cv.width, V.cv.height); gl.useProgram(pb); gl.bindBuffer(gl.ARRAY_BUFFER, vbF); for (let i = 1; i < 4; i++) gl.disableVertexAttribArray(i); const l = gl.getAttribLocation(pb, 'p'); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0);
   gl.uniform2f(uB.r, V.W, V.VH); gl.uniform3f(uB.C, c.x, c.y, c.z); gl.uniform4f(uB.P, V.W / 2 + shx, V.y0 + c.hc * V.H + shy, c.f * V.H * V.zoom, c.p); gl.uniform1f(uB.m, V.sky); gl.uniform1f(uB.t, V.t % 1000); gl.uniform1f(uB.sa, V.sky ? V.skyA : V.sunA); gl.uniform1f(uB.ng, V.night); gl.uniform2f(uB.sun, ...V.sun); gl.uniform3f(uB.col, ...V.skyC); gl.bindTexture(gl.TEXTURE_2D, T.n.t); gl.uniform1i(uB.n, 0); gl.drawArrays(gl.TRIANGLES, 0, 3);
   gl.useProgram(pf); gl.bindBuffer(gl.ARRAY_BUFFER, buf); [['p', 2, 0], ['u', 2, 8], ['c', 4, 16], ['w', 1, 32]].forEach(([k, n, o]) => { const a = gl.getAttribLocation(pf, k); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, n, gl.FLOAT, false, 36, o); }); gl.uniform2f(uF.r, V.W, V.VH); gl.uniform1i(uF.t, 0); N = 0; tex = T.fx; return true;
 };
+/* その場所の1枚絵の名前。まだ絵がない場所は、夜なら月の絵、昼なら砂漠の絵（それもなければ、プログラムの景色のまま） */
+V.place = (p, night) => ['bg-' + p, night ? 'bg-moon' : 'bg-sand'].find(n => LS.pic[n]);
 /* 1枚絵の背景。画面いっぱいに広げ、pan(0〜1)で横にゆっくり動かす */
 V.photo = (n, pan = .5) => { const i = LS.pic[n]; if (!i) return; const t = T.bg[n] || (T.bg[n] = texture(i, 0)), k = Math.min(i.width / V.W, i.height / V.VH), w = V.W * k, h = V.VH * k; quad(t, { x: (i.width - w) * pan, y: (i.height - h) / 2, w, h }, 0, 0, V.W, 0, 0, V.VH, V.W, V.VH, 1, 1, 1, 1); };
 /* 面をこまかく分けて、立体の上にはる。f(u,v) は世界の位置 */
 V.mesh = (key, cv, nx, ny, f, a = 1, k = 1) => { const t = T.bg[key] || (T.bg[key] = texture(cv, 0)), P = []; for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) P.push(V.proj(...f(i / nx, j / ny))); for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const q = j * (nx + 1) + i, p = [P[q], P[q + 1], P[q + nx + 1], P[q + nx + 2]]; if (p.some(e => e.d <= .41)) continue; quad(t, { x: i / nx * t.w, y: j / ny * t.h, w: t.w / nx, h: t.h / ny }, p[0].x, p[0].y, p[1].x, p[1].y, p[2].x, p[2].y, p[3].x, p[3].y, k, k, k, a); } };
-V.end = () => { if (V.flash) { const f = V.flash; V.rect(0, 0, V.W, V.VH, f.c, cl(f.a, 0, 1)); } flush(); };
+V.end = () => { if (V.flash) { const f = V.flash; V.rect(0, 0, V.W, V.VH, f.c, cl(f.a, 0, 1) * (V.calm < 1 ? .3 : 1)); } flush(); };
 
 /* ---- 戦場を描く ---- */
 const PXU = .0385, GLOW = { solfe: [1, .88, .3], dolce: [1, .38, .16], aria: [1, .95, .66], grave: [.45, .8, 1] };
@@ -89,7 +91,7 @@ V.follow = (b, dt, snap) => { if (b.duel) return LS.arena.cam(b, dt, snap); cons
 const ART = { b: 'boss', m: 'bossm', h: 'hand', f: 'fist', core: 74, eye: 1 }, art = V.art = f => f.d.art || (f.boss ? ART : { b: f.id + 'idle0', m: f.id + 'idle0', h: 'dot', f: 'dot', core: 0, eye: 0, k: 2.5 });
 const mul = (a, b) => b ? a.map((v, i) => v * b[i]) : a;
 function drawBoss(b, f, o) {
-  const at = art(f), t = V.t, down = f.down > 0, dead = f.hp <= 0, by = (o.by || 0) + (down ? 2.7 : 4.7 + Math.sin(t * 1.3) * .22), a = f.act, tilt = down ? .16 : Math.sin(t * .8) * .02, c = mul(down ? [.62, .62, .74] : [1, 1, 1], at.tint), fl = f.flash > 0 ? .42 : 0, al = o.a ?? 1, sx = f.flash > 0 ? (Math.random() - .5) * .14 : 0, p = V.proj(f.x + sx, by, f.z), s = p.s * .0355;
+  const at = art(f), t = V.t, down = f.down > 0, dead = f.hp <= 0, by = (o.by || 0) + (down ? 2.7 : 4.7 + Math.sin(t * 1.3) * .22), a = f.act, tilt = down ? .16 : Math.sin(t * .8) * .02, c = mul(down ? [.62, .62, .74] : at.mad && f.ulted ? [1.25, .72, .72] : [1, 1, 1], at.tint), fl = f.flash > 0 ? .42 : 0, al = o.a ?? 1, sx = f.flash > 0 ? (Math.random() - .5) * .14 : 0, p = V.proj(f.x + sx, by, f.z), s = p.s * .0355;
   V.flat('glow', f.x, f.z, 4.2, { c: [0, 0, 0], a: .5 * al, rz: .5 });
   if (!down && !dead) { V.spr('glow', p.x, p.y, p.s * 13, p.s * 13, { c: f.ulted ? [1, .25, .15] : [.25, .6, 1], a: .32 * al, add: 1 }); if (a && a.k === 'pipe') V.spr('glow', p.x, p.y - p.s * 2, p.s * 14, p.s * 10, { c: [1, .7, .2], a: .5 * Math.sin(cl(a.t, 0, 1) * 3.1), add: 1 }); }
   V.pix(f.ulted ? at.m : at.b, p.x, p.y, s, { rot: tilt, fl, c, a: al }); if (!down && !dead) { const e = .5 + .3 * Math.sin(t * 5), q = s * 1, O = SM[at.b].core || [at.core, 20, -2]; V.spr('glow', p.x, p.y + O[0] * q, 60 * q, 60 * q, { c: f.ulted ? [1, .3, .2] : [.3, .9, 1], a: e, add: 1 }); if (at.eye) for (const k of [-1, 1]) V.spr('glow', p.x + k * O[1] * q, p.y + O[2] * q, 44 * q * (O[1] / 20), 26 * q * (O[1] / 20), { c: f.ulted ? [1, .3, .2] : [.3, .9, 1], a: e, add: 1 }); }
