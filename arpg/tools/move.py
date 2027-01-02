@@ -88,4 +88,4 @@ for c in SET:
     sheet(c + '-move', 1024, [(c, 'attack', attack, 3.114), (c, 'skill-move', lambda c: attack(c, 'skill-move', 4, 3, 's'), 3.114), (c, 'state', state, 3.114)])
     sheet(c + '-ult', 2048, [(c, 'ult', lambda c: attack(c, 'ult', 4, 2, 'u'), 5.6)])
 f.write_text('/* tools/move.py が作るファイル。直接書きかえない。img/<キャラ>-move.webp の中の位置 [x,y,幅,高さ,基準x,基準y,倍率] */\nLS.MMAP=' + json.dumps(MAP, separators=(',', ':')) + ';\n')
-g = R / 'pics-map.js'; g.write_text(re.sub(r'LS\.PFILES=.*;', lambda _: 'LS.PFILES=' + json.dumps(sorted(p.stem for p in O.glob('*.webp'))) + ';', g.read_text()))
+g = R / 'pics-map.js'; g.write_text(re.sub(r'LS\.PFILES=.*;', lambda _: 'LS.PFILES=' + json.dumps(sorted(p.stem for p in O.glob('*.webp') if not p.stem.startswith(('c-', 'cf-')))) + ';', g.read_text()))

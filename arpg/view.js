@@ -44,7 +44,7 @@ function setup() {
   const ib = gl.createBuffer(), ix = new Uint16Array(MAX * 6); for (let i = 0; i < MAX; i++) ix.set([0, 1, 2, 2, 1, 3].map(k => k + i * 4), i * 6); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, ix, gl.STATIC_DRAW);
   gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, MAX * 4 * 9 * 4, gl.DYNAMIC_DRAW); data = new Float32Array(MAX * 4 * 9);
   uB = {}; for (const k of ['r', 'C', 'P', 'm', 't', 'sa', 'sun', 'col', 'n', 'ng']) uB[k] = gl.getUniformLocation(pb, k); uF = { r: gl.getUniformLocation(pf, 'r'), t: gl.getUniformLocation(pf, 't') };
-  T.spr = texture(src.s.cv, 1); T.bg = {}; if (src.s.soft) gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); if (src.s.ult) { T.ult = texture(src.s.ult, 1); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); } for (const k in src.s.map) { const p = src.s.map[k].pic; if (p && !T.bg[p]) T.bg[p] = texture(LS.pic[p], 0); } T.fx = texture(src.f.cv, 0); T.n = texture(src.n, 0, 1); SM = src.s.map; FM = src.f.map; gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  T.spr = texture(src.s.cv, 1); T.bg = {}; if (src.s.soft) gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); if (src.s.ult) { T.ult = texture(src.s.ult, 1); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); } for (const k in src.s.map) { const p = src.s.map[k].pic; if (p && LS.pic[p] && !T.bg[p] && !p.startsWith('c-')) T.bg[p] = texture(LS.pic[p], 0); } T.fx = texture(src.f.cv, 0); T.n = texture(src.n, 0, 1); SM = src.s.map; FM = src.f.map; gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 }
 V.init = cv => { V.cv = cv; gl = cv.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'high-performance' }); if (!gl) throw Error('WebGLが使えません'); src = { s: LS.buildSprites(), f: LS.fx.build(), n: noise() }; setup(); cv.addEventListener('webglcontextlost', e => { e.preventDefault(); ok = false; }); cv.addEventListener('webglcontextrestored', () => { setup(); ok = true; }); V.sprites = src.s; };
 /* 必殺技の i コマめ。絵がなければ alt を使う */
@@ -59,7 +59,7 @@ function quad(t, m, x0, y0, x1, y1, x2, y2, x3, y3, r, g, b, a, add, fl, flip) {
   data.set([x0, y0, L, v0, r, g, b, A, fl, x1, y1, Rr, v0, r, g, b, A, fl, x2, y2, L, v1, r, g, b, A, fl, x3, y3, Rr, v1, r, g, b, A, fl], i);
 }
 /* 中心・大きさ・回転で置く。ax, ay は絵の中の基準点(0〜1) */
-V.spr = (name, x, y, w, h, o = {}) => { const fx = FM[name], m = fx || SM[name]; if (!m) return; const ax = o.ax ?? .5, ay = o.ay ?? .5, c = Math.cos(o.rot || 0), s = Math.sin(o.rot || 0), l = -w * ax, r = w * (1 - ax), t = -h * ay, b = h * (1 - ay), K = o.c || [1, 1, 1];
+V.spr = (name, x, y, w, h, o = {}) => { const fx = FM[name], m = fx || SM[name]; if (!m || m.pic && !T.bg[m.pic] && !LS.pic[m.pic]) return; const ax = o.ax ?? .5, ay = o.ay ?? .5, c = Math.cos(o.rot || 0), s = Math.sin(o.rot || 0), l = -w * ax, r = w * (1 - ax), t = -h * ay, b = h * (1 - ay), K = o.c || [1, 1, 1];
   quad(fx ? T.fx : m.pic ? T.bg[m.pic] || (T.bg[m.pic] = texture(LS.pic[m.pic], 0)) : m.ult ? T.ult : T.spr, m, x + l * c - t * s, y + l * s + t * c, x + r * c - t * s, y + r * s + t * c, x + l * c - b * s, y + l * s + b * c, x + r * c - b * s, y + r * s + b * c, K[0], K[1], K[2], o.a ?? 1, o.add, o.fl, o.flip); };
 /* 駒：基準点は足元 */
 V.pix = (name, x, y, s, o = {}) => { const m = SM[name]; if (!m) return; let ax = m.ax / m.w; if (m.k) { s *= m.k; const fp = !!o.flip !== !!m.fl, r = (o.rot || 0) + (o.flip ? -m.rot : m.rot); return V.spr(name, x, y - m.dy * s, m.w * s * m.sx, m.h * s * m.sy, { ...o, flip: fp, rot: r, ax: fp ? 1 - ax : ax, ay: m.ay / m.h }); } V.spr(name, x, y, m.w * s, m.h * s, { ...o, ax: o.flip ? 1 - ax : ax, ay: m.ay / m.h }); };
@@ -85,7 +85,7 @@ V.mesh = (key, cv, nx, ny, f, a = 1, k = 1) => { const t = T.bg[key] || (T.bg[ke
 V.end = () => { if (V.flash) { const f = V.flash; V.rect(0, 0, V.W, V.VH, f.c, cl(f.a, 0, 1) * (V.calm < 1 ? .3 : 1)); } flush(); };
 
 /* ---- 戦場を描く ---- */
-const PXU = .0385, GLOW = { solfe: [1, .88, .3], dolce: [1, .38, .16], aria: [1, .95, .66], grave: [.45, .8, 1] };
+const PXU = .0385, GLOW = { solfe: [1, .88, .3], dolce: [1, .38, .16], aria: [1, .95, .66], grave: [.45, .8, 1] }; for (const id of D.CAST) GLOW[id] = LS.hex(D.EL[D.UNITS[id].el].c).map(v => v / 255);
 const SIDE = [[1, .3, .2], [.25, .55, 1]], glow = V.glow = (b, u) => b.duel ? SIDE[b.isMine(u) !== b.def ? 0 : 1] : GLOW[u.id];   // 対戦では、攻撃側が赤、防衛側が青
 V.follow = (b, dt, snap) => { if (b.duel) return LS.arena.cam(b, dt, snap); const c = V.cam, u = b.me, t = b.target(u) || b.boss, big = t && t.boss, k = snap ? 1 : 1 - Math.exp(-dt * 4.5); const tx = cl(mix(u.x, t ? t.x : u.x, big ? .3 : .3), -7.5, 7.5), tz = mix(u.z, 1.5, .4) - 13.2; c.x = mix(c.x, tx, k); c.z = mix(c.z, tz, k); c.y = mix(c.y, 5.5, k); c.p = mix(c.p, .36, k); c.f = .7; c.hc = mix(c.hc, .375, k); V.zoom = mix(V.zoom, 1, k); };
 /* ボスの絵の名前と色。data.js の art で変える */

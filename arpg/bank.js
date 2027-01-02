@@ -14,15 +14,17 @@ const { write } = S; Object.assign(S, { dayNo, weekNo, tidy });
 /* ---- もらう ---- {coin,stone,blue,red,items,ark,eq,st} */
 const over = (r, n = 1) => { const v = G.over[r] * n; d.items.echo = (d.items.echo || 0) + v; return v; };
 S.addArk = k => { const a = d.ark[k], r = D.ARKS[k].r; if (!a) { d.ark[k] = { lv: 1, u: '', x: 0 }; return { fresh: 1 }; } if (a.x < G.lap) return { x: ++a.x }; return { echo: over(r) }; };
-/* 同じ装備は、武器なら1本、防具と飾りは4つまで。こえた分は、持っている物の強化（+1）になる */
-S.addEq = k => { const e = D.EQ[k], l = Object.keys(d.eq).filter(i => d.eq[i].k === k); if (l.length < (e.u ? 1 : D.OWN.length)) { const i = 'e' + ++d.eqn; d.eq[i] = { k, p: 0, u: '' }; return { fresh: l.length ? 0 : 1, one: 1 }; } const i = l.sort((a, b) => d.eq[a].p - d.eq[b].p)[0]; if (d.eq[i].p < 10) return { p: ++d.eq[i].p }; return { echo: over(e.r || 'R') }; };
-S.give = g => { let r = null; for (const k of ['coin', 'stone', 'blue', 'red']) d[k] += g[k] || 0; for (const k in g.items || {}) d.items[k] = (d.items[k] || 0) + g.items[k]; if (g.ark) r = S.addArk(g.ark); if (g.eq) r = S.addEq(g.eq); if (g.st) { S.stamina(); d.st += S.stMax(); } return r; };
+/* 仲間。はじめてなら、いちばん育っている仲間と同じ経験値で加わる。同じ人は5回まで重なる */
+S.addChr = id => { const c = d.chr[id]; if (!c) { d.uexp[id] = Math.max(d.uexp[id] || 0, Math.min(LS.grow.total(S.cap(id)), ...[Math.max(0, ...Object.values(d.uexp))])); d.chr[id] = { x: 0 }; for (const p of d.parties) if (p.length < 3) p.push(id); return { fresh: 1 }; } if (c.x < G.lap) return { x: ++c.x }; return { echo: over(D.RANK[id]) }; };
+/* 同じ装備は、専用の武器なら1本、ほかは4つまで。こえた分は、持っている物の強化（+1）になる */
+S.addEq = k => { const e = D.EQ[k], l = Object.keys(d.eq).filter(i => d.eq[i].k === k); if (l.length < (e.u ? 1 : 4)) { const i = 'e' + ++d.eqn; d.eq[i] = { k, p: 0, u: '' }; return { fresh: l.length ? 0 : 1, one: 1 }; } const i = l.sort((a, b) => d.eq[a].p - d.eq[b].p)[0]; if (d.eq[i].p < 10) return { p: ++d.eq[i].p }; return { echo: over(e.r || 'R') }; };
+S.give = g => { let r = null; for (const k of ['coin', 'stone', 'blue', 'red']) d[k] += g[k] || 0; for (const k in g.items || {}) d.items[k] = (d.items[k] || 0) + g.items[k]; if (g.chr) r = S.addChr(g.chr); if (g.ark) r = S.addArk(g.ark); if (g.eq) r = S.addEq(g.eq); if (g.st) { S.stamina(); d.st += S.stMax(); } return r; };
 /* ---- ガチャ ---- */
 const roll = t => { let v = Math.random() * 100; for (const r of ['UR', 'SSR', 'SR', 'R']) if ((v -= t[r]) < 0) return r; return t.R ? 'R' : t.SR ? 'SR' : 'SSR'; };
 S.freePull = () => d.ga.day !== dayNo();
 S.pullCost = k => k === 'free' ? 0 : k === 'one' ? G.one : G.step[d.ga.step];
 S.pull = k => { tidy(); const c = S.pullCost(k); if (d.stone < c || (k === 'free' && !S.freePull())) return null; d.stone -= c; if (k === 'free') d.ga.day = dayNo(); const n = k === 'ten' ? 10 : 1, st = d.ga.step, out = { list: [], step: st, bonus: 0 };
-  for (let i = 0; i < n; i++) { const r = roll(n === 10 && i === 9 ? (st === 4 ? G.last5 : G.last) : G.rate), p = G.pool[r], [t, id] = p[Math.random() * p.length | 0].split(':'); out.list.push({ t, k: id, r, ...(t === 'a' ? S.addArk(id) : S.addEq(id)) }); }
+  for (let i = 0; i < n; i++) { const r = roll(n === 10 && i === 9 ? (st === 4 ? G.last5 : G.last) : G.rate), p = G.pool[r], [t, id] = p[Math.random() * p.length | 0].split(':'); out.list.push({ t, k: id, r, ...(t === 'a' ? S.addArk(id) : t === 'c' ? S.addChr(id) : S.addEq(id)) }); }
   if (n === 10) { out.bonus = G.bonus[st] || 0; d.items.echo = (d.items.echo || 0) + out.bonus; d.ga.step = (st + 1) % G.step.length; } d.ga.n += n; d.ga.pt += n; write(); return out; };
 /* ---- ミッション ---- */
 S.note = (k, n = 1) => { tidy(); for (const o of ['d', 'w', 'a']) d.mi[o][k] = (d.mi[o][k] || 0) + n; };
@@ -44,7 +46,7 @@ S.trade = (t, id) => { const a = S.goods(t).find(q => q.id === id); if (!a || !a
 /* ---- イベント ---- */
 S.event = () => D.EVENTS[weekNo() % D.EVENTS.length]; S.eventLeft = () => { const t = new Date(), e = new Date(t.getFullYear(), t.getMonth(), t.getDate() + 7 - (t.getDay() + 6) % 7); return Math.max(0, e - t); };
 S.trainOn = q => q.days.includes(new Date().getDay());
-S.playable = q => S.open(q.id) && (!q.ev || q.kind === 'try' || (q.kind === 'train' ? S.trainOn(q) : S.event().id === q.kind));
+S.playable = q => S.open(q.id) && (!q.ev || q.kind === 'try' || q.kind === 'meet' || (q.kind === 'train' ? S.trainOn(q) : S.event().id === q.kind));
 /* ---- 数える ---- もとの関数に、ミッションの数えを足す */
 const wrap = (k, f) => { const o = S[k]; S[k] = (...a) => { const r = o(...a); f(r, ...a); return r; }; };
 wrap('win', (r, q, b) => { S.note('clear'); if (q.boss && b.did('brk')) S.note('brk'); if (b.did('ult')) S.note('ult'); if (q.ev) S.note('event'); if (r.first && q.bonus) { S.give(q.bonus); r.bonus = q.bonus; } write(); });

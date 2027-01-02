@@ -38,3 +38,9 @@
 @media (max-height:700px){.gbn{min-height:190px;flex-basis:190px;margin:7px 10px 9px}.gt b{font-size:27px}.gbt{padding:11px 12px 5px}.gbt .bt{height:48px}.tn3{height:14vh}.gcs{gap:8px;padding-bottom:78px}.bx small{display:none}}
 @media (prefers-reduced-motion:reduce){.ry,.orbk,.fk,.gcd,.op.SSR .fr,.op.UR .fr,.sh3{animation:none!important}}
 #scr .nt{text-wrap:pretty}
+
+/* 新しい仲間 */
+.cfc{display:inline-block;background:url(img/cast-face.webp) 0 0/600% 500% no-repeat;border-radius:5px;background-color:#1a2848}.gbg .cfc{border-radius:12px;background-color:#1a284880}.gbn .pu{position:absolute;width:auto;height:84%;bottom:-3%;filter:drop-shadow(3px 5px 3px #0009)}.gbn .pu.c1{left:50%;translate:-50% 0;height:92%;bottom:-5%;z-index:3}.gbn .pu.c2{right:-6%;left:auto;height:78%}.gbn .pu.c3{left:-6%;height:78%}
+.who.mn{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;position:relative}.who.mn button{flex:0 0 calc(25% - 5px)}.evp .ptb button{font-size:12px;padding:0}
+.mg>span.cfc:not(.gd){flex:none;width:54px;height:54px}.who.mn{flex:none;min-height:60px}.who.mn button{min-height:46px}
+.fm .inb{flex:none;align-self:center;margin:44px auto 0}.fm .inb+.rws{margin-top:14px!important}
