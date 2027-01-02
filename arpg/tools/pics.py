@@ -63,5 +63,33 @@ for n, (a, ax, ay, k) in sorted(cells.items(), key=lambda q: -q[1][0].shape[0]):
     im.paste(Image.fromarray(a), (x, y)); M[n] = [int(x), int(y), int(w), int(h), round(float(ax), 1), round(float(ay), 1), round(float(k), 4)]; x += w + 4; rh = max(rh, h)
 assert y + rh <= W, y + rh
 im = im.crop((0, 0, W, y + rh)); put(np.array(im), 'battle', 90)
-(R / 'pics-map.js').write_text('/* tools/pics.py が作るファイル。直接書きかえない。img/battle.webp の中の位置 [x,y,幅,高さ,基準x,基準y,倍率] */\nLS.PMAP=' + json.dumps(M, separators=(',', ':')) + ';\nLS.PFILES=' + json.dumps(sorted(p.stem for p in O.glob('*.webp'))) + ';\n')
+# ---- 必殺技の4コマ（<キャラ>-ult-motion.png）。白い背景と下の文字を消し、img/ult.webp にならべる ----
+HOLE = {'solfe': [(455, 237, 12), (1121, 521, 12), (786, 467, 12)], 'dolce': [(65, 320, 22), (220, 349, 9), (203, 407, 18), (821, 348, 12), (713, 263, 16)], 'aria': [(227, 433, 9), (1117, 486, 18), (1103, 506, 14)], 'grave': [(843, 216, 22), (805, 264, 14), (807, 283, 12)]}
+UM = {}; ucell = {}; UK = {'solfe': .192, 'dolce': .197, 'aria': .185, 'grave': .22}
+for c in U:
+    if not (S / (c + '-ult-motion.png')).exists(): continue
+    a = np.array(op(c + '-ult-motion').convert('RGB')).astype(int); mn = a.min(-1); H, W0 = mn.shape
+    edge = lambda m: (lambda l: np.isin(l, np.setdiff1d(np.unique(np.r_[l[0], l[-1], l[:, 0], l[:, -1]]), [0])))(nd.label(m)[0])
+    pale = (a[..., 0] > 225) & (a[..., 1] > 200) & (a[..., 0] - a[..., 2] > 9) if c == 'solfe' else np.zeros_like(mn, bool)   # 稲妻は半透明にする
+    if c == 'solfe': ok = np.zeros_like(pale); ok[60:300, 95:162] = ok[60:300, 203:250] = ok[300:672, 1222:] = True; ok[560:672, 1150:1222] = a[560:672, 1150:1222, 2] < 215; pale &= ok   # 刀身まで消さない
+    bg = edge(mn > 242); z = edge((mn > 242) | pale); l, k = nd.label((mn > 244) & ~bg); cm = nd.center_of_mass(np.ones_like(l), l, range(1, k + 1))
+    bg |= np.isin(l, [i + 1 for i, (y, x) in enumerate(cm) if any(abs(x - p) < r and abs(y - q) < r for p, q, r in HOLE[c])])   # 腕や髪のすき間
+    solid = clean(a.astype(np.uint8), ~(bg | z), 1); al = np.clip((250 - mn) / 130, 0, 1) * (z & ~bg); f = al[..., None]; lit = np.clip((a - 255 * (1 - f)) / np.maximum(f, .05), 0, 255); q = solid[..., 3:] > 0; rgba = np.where(q, solid, np.dstack([lit, al * 255]).astype(np.uint8))
+    lb, k = nd.label(nd.binary_dilation(rgba[..., 3] > 40, iterations=3)); ob = nd.find_objects(lb); big = sorted([i for i in range(k) if (lb == i + 1).sum() > 20000], key=lambda i: ob[i][1].start); assert len(big) == 4, (c, len(big))
+    foot = max(ob[i][0].stop for i in big); own = {i: [i] for i in big}
+    for i in range(k):
+        y, x = ob[i]
+        if i in big or y.start > foot - 2: continue   # 下の文字は捨てる
+        own[min(big, key=lambda j: max(ob[j][1].start - x.stop, x.start - ob[j][1].stop, 0) + abs((ob[j][1].start + ob[j][1].stop - x.start - x.stop) / 2) * .01)].append(i)
+    for j, i in enumerate(big):
+        b = rgba.copy(); b[~np.isin(lb, [v + 1 for v in own[i]])] = 0; y, x = np.where(b[..., 3] > 8); b = b[y.min():y.max() + 1, x.min():x.max() + 1]; A = solid[y.min():y.max() + 1, x.min():x.max() + 1, 3] > 99; h, w = b.shape[:2]; yy = np.where(A)[0].max(); body = np.where(A[int(h * .55):])[1]
+        ucell[c + ':' + str(j)] = (size(b, round(w * .8), round(h * .8)), np.median(body) * .8, yy * .8, UK[c] / .8)
+if ucell:
+    W = 2048; x = y = rh = 0; im = Image.new('RGBA', (W, W))
+    for n, (a, ax, ay, k) in sorted(ucell.items(), key=lambda q: -q[1][0].shape[0]):
+        h, w = a.shape[:2]
+        if x + w + 4 > W: x = 0; y += rh + 4; rh = 0
+        im.paste(Image.fromarray(a), (x, y)); UM[n] = [int(x), int(y), int(w), int(h), round(float(ax), 1), round(float(ay), 1), round(float(k), 4)]; x += w + 4; rh = max(rh, h)
+    um = im.crop((0, 0, W, y + rh)); put(np.array(um), 'ult', 90); print('ult', um.size)
+(R / 'pics-map.js').write_text('/* tools/pics.py が作るファイル。直接書きかえない。img/battle.webp の中の位置 [x,y,幅,高さ,基準x,基準y,倍率] */\nLS.PMAP=' + json.dumps(M, separators=(',', ':')) + ';\nLS.UMAP=' + json.dumps(UM, separators=(',', ':')) + ';\nLS.PFILES=' + json.dumps(sorted(p.stem for p in O.glob('*.webp'))) + ';\n')
 print('battle', im.size, {p.name: p.stat().st_size // 1024 for p in sorted(O.glob('*.webp'))})

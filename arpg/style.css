@@ -102,3 +102,6 @@ button:focus-visible{outline:2px solid #8ff;outline-offset:2px}
 
 /* 持ち主の絵（ドット絵なので、くっきり出す） */
 .sk .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.4) saturate(.75);transition:filter .15s}.sk.ok .pic img{filter:none}.sk.lk .pic img{filter:brightness(.16) saturate(.2)!important}#stFace img,.tut .fc img{display:block;width:100%;height:100%;object-fit:contain}#tGo:disabled{opacity:.35}
+
+/* 超必殺技の4コマの技名 */
+.umo{position:absolute;left:0;right:0;top:calc(var(--u)*86);text-align:center;font:900 calc(var(--u)*7)/1.2 var(--serif);letter-spacing:.14em;text-shadow:0 0 6px #000,0 0 3px #000,0 2px 3px #000,0 0 18px #7ac8ff;white-space:nowrap;animation:umo 2s both}.umo.fin{top:calc(var(--u)*17);left:5%;text-align:left;font-size:calc(var(--u)*10.5);text-shadow:0 0 8px #000,0 0 3px #000,0 2px 3px #000,0 0 24px #ffb52a}@keyframes umo{0%{opacity:0;transform:scale(1.7)}10%{opacity:1;transform:none}84%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-12%)}}

@@ -22,6 +22,6 @@ LS.buildSprites = () => {
   for (const id in D.UNITS) for (const a in N) for (let i = 0; i < N[a]; i++) add(id + a + i, id + ':' + MV[a][i][0], MV[a][i]);
   for (const f in MOB) { for (const a of ['idle', 'atk']) for (let i = 0; i < 4; i++) { const m = MOB[f][a](i); add(f + a + i, f + ':' + m[0], m); } add(f + 'ko0', f + ':ko'); }
   for (const [n, c] of [['boss', 'boss'], ['bossm', 'bossm'], ['hand', 'hand'], ['fist', 'hand'], ['timp', 'timp'], ['timpm', 'timp'], ['mallet', 'mallet']]) add(n, c);
-  /* 光る所の位置（胸の石、両目） */ for (const n of ['boss', 'bossm']) map[n].core = [57, 12, -8]; for (const n of ['timp', 'timpm']) map[n].core = [0, 0, 0]; return { cv: img, map, soft: 1 };
+  /* 光る所の位置（胸の石、両目） */ for (const n of ['boss', 'bossm']) map[n].core = [57, 12, -8]; for (const n of ['timp', 'timpm']) map[n].core = [0, 0, 0]; /* 必殺技の4コマ。別の画像なので ult の印を付ける */ const U = P.ult && LS.UMAP; if (U) for (const c in U) { const [x, y, w, h, ax, ay, k] = U[c]; map[c.replace(':', 'ult')] = { x, y, w, h, ax, ay, k, dy: 0, rot: 0, sx: 1, sy: 1, ult: 1 }; } return { cv: img, map, soft: 1, ult: U && P.ult };
 };
 })();

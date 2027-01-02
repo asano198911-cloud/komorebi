@@ -44,9 +44,11 @@ function setup() {
   const ib = gl.createBuffer(), ix = new Uint16Array(MAX * 6); for (let i = 0; i < MAX; i++) ix.set([0, 1, 2, 2, 1, 3].map(k => k + i * 4), i * 6); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, ix, gl.STATIC_DRAW);
   gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, MAX * 4 * 9 * 4, gl.DYNAMIC_DRAW); data = new Float32Array(MAX * 4 * 9);
   uB = {}; for (const k of ['r', 'C', 'P', 'm', 't', 'sa', 'sun', 'col', 'n', 'ng']) uB[k] = gl.getUniformLocation(pb, k); uF = { r: gl.getUniformLocation(pf, 'r'), t: gl.getUniformLocation(pf, 't') };
-  T.spr = texture(src.s.cv, 1); T.bg = {}; if (src.s.soft) gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); T.fx = texture(src.f.cv, 0); T.n = texture(src.n, 0, 1); SM = src.s.map; FM = src.f.map; gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  T.spr = texture(src.s.cv, 1); T.bg = {}; if (src.s.soft) gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); if (src.s.ult) { T.ult = texture(src.s.ult, 1); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); } T.fx = texture(src.f.cv, 0); T.n = texture(src.n, 0, 1); SM = src.s.map; FM = src.f.map; gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 }
 V.init = cv => { V.cv = cv; gl = cv.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'high-performance' }); if (!gl) throw Error('WebGLが使えません'); src = { s: LS.buildSprites(), f: LS.fx.build(), n: noise() }; setup(); cv.addEventListener('webglcontextlost', e => { e.preventDefault(); ok = false; }); cv.addEventListener('webglcontextrestored', () => { setup(); ok = true; }); V.sprites = src.s; };
+/* 必殺技の i コマめ。絵がなければ alt を使う */
+V.ultPose = (id, i, alt) => SM[id + 'ult' + i] ? 'ult' + i : alt;
 V.size = (W, VH, H, y0, dpr) => { Object.assign(V, { W, VH, H, y0, dpr }); V.cv.width = Math.round(W * dpr); V.cv.height = Math.round(VH * dpr); };
 function flush() { if (!N) return; gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, data.subarray(0, N * 36)); gl.bindTexture(gl.TEXTURE_2D, tex.t); gl.drawElements(gl.TRIANGLES, N * 6, gl.UNSIGNED_SHORT, 0); N = 0; }
 V.flush = flush;
@@ -57,7 +59,7 @@ function quad(t, m, x0, y0, x1, y1, x2, y2, x3, y3, r, g, b, a, add, fl, flip) {
 }
 /* 中心・大きさ・回転で置く。ax, ay は絵の中の基準点(0〜1) */
 V.spr = (name, x, y, w, h, o = {}) => { const fx = FM[name], m = fx || SM[name]; if (!m) return; const ax = o.ax ?? .5, ay = o.ay ?? .5, c = Math.cos(o.rot || 0), s = Math.sin(o.rot || 0), l = -w * ax, r = w * (1 - ax), t = -h * ay, b = h * (1 - ay), K = o.c || [1, 1, 1];
-  quad(fx ? T.fx : T.spr, m, x + l * c - t * s, y + l * s + t * c, x + r * c - t * s, y + r * s + t * c, x + l * c - b * s, y + l * s + b * c, x + r * c - b * s, y + r * s + b * c, K[0], K[1], K[2], o.a ?? 1, o.add, o.fl, o.flip); };
+  quad(fx ? T.fx : m.ult ? T.ult : T.spr, m, x + l * c - t * s, y + l * s + t * c, x + r * c - t * s, y + r * s + t * c, x + l * c - b * s, y + l * s + b * c, x + r * c - b * s, y + r * s + b * c, K[0], K[1], K[2], o.a ?? 1, o.add, o.fl, o.flip); };
 /* 駒：基準点は足元 */
 V.pix = (name, x, y, s, o = {}) => { const m = SM[name]; if (!m) return; let ax = m.ax / m.w; if (m.k) { s *= m.k; const fp = !!o.flip !== !!m.fl, r = (o.rot || 0) + (o.flip ? -m.rot : m.rot); return V.spr(name, x, y - m.dy * s, m.w * s * m.sx, m.h * s * m.sy, { ...o, flip: fp, rot: r, ax: fp ? 1 - ax : ax, ay: m.ay / m.h }); } V.spr(name, x, y, m.w * s, m.h * s, { ...o, ax: o.flip ? 1 - ax : ax, ay: m.ay / m.h }); };
 V.line = (name, x0, y0, x1, y1, w, c, a, add = 1) => { const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1, nx = -dy / L * w / 2, ny = dx / L * w / 2, m = FM[name]; quad(T.fx, m, x0 + nx, y0 + ny, x1 + nx, y1 + ny, x0 - nx, y0 - ny, x1 - nx, y1 - ny, c[0], c[1], c[2], a, add); };
@@ -99,7 +101,7 @@ V.unit = (b, u) => {
   if (u.ally) { const n = LS.ANIM[u.an] || 1, a = u.an, sp = a === 'idle' ? 5 : a === 'run' ? 12 : a === 'spin' ? 18 : a === 'cast' ? 5 : 0; let i = sp ? (u.anT * sp | 0) % n : 0; if (a.startsWith('atk')) i = u.st === 'atk' ? cl(u.act.t / u.act.c[1] * 5.6 | 0, 0, 4) : u.act ? cl((u.act.t * 14 | 0) % 7, 1, 4) : 4; else if (a === 'skill') i = cl(u.act ? u.act.t * 12 | 0 : 0, 0, 3); else if (a === 'win') i = cl(u.anT * 3 | 0, 0, 2); const g = glow(b, u);
     if (u.hp > 0) { const q = V.proj(u.x, .9 + (u.y || 0), u.z), f = .8 + .2 * Math.sin(V.t * 6 + u.i); V.spr('flame', p.x, p.y + 5, p.s * 2.5, p.s * 2.5 * f, { ay: .93, c: g, a: .3, add: 1 }); V.spr('glow', q.x, q.y, p.s * 3.2, p.s * 3.2, { c: g, a: .26, add: 1 }); }
     const gh = u.st === 'skill' && u.act && u.act.sk.mv !== 'stay'; if (gh) { u.tr = (u.tr || []).slice(-4); u.tr.push([u.x, u.y, u.z, u.an + i, u.f]); u.tr.forEach((q, k) => { const r = V.proj(q[0], q[1], q[2]); V.pix(u.id + q[3], r.x, r.y, r.s * PXU, { flip: q[4] < 0, c: g, a: .1 + k * .07, add: 1 }); }); } else u.tr = null;
-    V.pix(u.id + a + i, p.x, p.y, s, { flip: u.f < 0, fl: u.flash > 0 ? .75 : 0, c: u.hp > 0 ? [1, 1, 1] : [.6, .55, .7] });
+    V.pix(u.id + (b.cut && u.pose || a + i), p.x, p.y, s, { flip: u.f < 0, fl: u.flash > 0 ? .75 : 0, c: u.hp > 0 ? [1, 1, 1] : [.6, .55, .7] });
     if (b.duel && u.hp > 0 && b.playing && !b.cut) { const w = 40, y = p.y - p.s * 2.2, c = glow(b, u); V.rect(p.x - w / 2 - 1, y, w + 2, 6, [0, 0, 0], .85); V.rect(p.x - w / 2, y + 1, w * u.hp / u.mhp, 4, c[0] > .5 ? [1, .36, .2] : [.3, .66, 1]); }
     if (u === b.me && u.hp > 0 && !b.cut) V.spr('mark', p.x, p.y - p.s * 2.35 + Math.sin(V.t * 5) * 2 - (b.duel ? 5 : 0), 15, 12, { c: [1, .86, .36] });
   } else { const k = u.hp <= 0 ? 'ko' : u.st === 'atk' ? 'atk' : 'idle', i = k === 'ko' ? 0 : k === 'atk' ? cl(u.anT * 7 | 0, 0, 3) : (u.anT * 7 | 0) % 4, a = u.hp <= 0 ? cl(1 - u.stT / .7, 0, 1) : 1, hv = u.id === 'metro' && u.hp > 0 ? .5 + Math.sin(V.t * 3 + u.u) * .15 : 0, q = V.proj(u.x + (u.flash > 0 ? (Math.random() - .5) * .16 : 0), hv, u.z);
