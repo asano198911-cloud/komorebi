@@ -1,21 +1,25 @@
 /* 戦闘の計算だけ。絵と音には触らず、出来事を B.ev に流す */
 (() => {
-const D = LS.D, R = D.R, cl = (v, a, b) => v < a ? a : v > b ? b : v, rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0];
+const D = LS.D, R = D.R, cl = (v, a, b) => v < a ? a : v > b ? b : v, rnd = (a, b) => a + LS.dice() * (b - a), pick = a => a[LS.dice() * a.length | 0]; LS.dice = Math.random;   // 対戦では、同じ試合を再現できるサイコロに入れかえる
 const DT = 1 / 60;
 class Battle {
   constructor(o = {}) {
     this.ev = []; this.t = 0; this.time = 0; this.ctl = 0; this.auto = !!o.auto; this.slow = 1; this.stop = 0; this.cut = null; this.over = null; this.acc = 0; this.hits = 0; this.hitT = 0; this.maxDmg = 0; this.total = 0; this.flag = { magic: 0, brk: 0, noko: 1, ult: 0 }; this.allies = []; this.foes = []; this.shots = []; this.later = []; this.uid = 1; this.stick = null; this.lock = null; this.playing = false; this.hpMul = o.hpMul || 1; this.foeMul = o.foeMul || 1; this.maxHits = 0;
     const S = this.S = o.stage || D.STAGE, tr = S.terrain || {}, px = [[-4.4, -.6], [-5.6, 1.3], [-7.2, -.2], [-5.4, -2.4]];
     this.hpMul *= S.hp || 1; this.foeMul *= S.str || 1;
-    S.party.forEach(({ id, sup, lv, mul = 1, ...kit }, i) => { const d = D.UNITS[id], K = { ...LS.grow.plain(id, lv), ...kit }, ps = [...new Set([...LS.grow.innate(id, lv), ...(K.ps || [])])], M = K.mod || {}, im = S.ter && (d.resist === S.ter || ps.includes(S.ter)), q = D.stat(id, lv, mul, M), mm = Math.round(q.mp * (im ? 1 : tr.mp || 1)), L = D.LEARN; this.allies.push({ u: this.uid++, i, id, d, sup, lv, im, noUlt: lv < L.ult, mg: K.mg, skl: [0, 1, 2].map(j => K.sk[j] || null), crit: d.crit + (M.crit || 0), brk: 1 + (M.brk || 0), rk: (im ? 1 : tr.ring || 1) * (1 + (M.ring || 0)), ally: 1, n: d.n, el: d.el, x: px[i][0], z: px[i][1], y: 0, f: 1, hp: q.hp, mhp: q.hp, mp: mm, mmp: mm, str: q.str, def: q.def, int: q.int, mnd: q.mnd, r: .4, rz: .3, st: 'idle', stT: 0, an: 'idle', anT: Math.random(), sk: [0, 1, 2].map(j => ({ c: 0, r: 0, lock: K.sk[j] ? 0 : L.sk[j] })), ult: lv < L.ult ? 0 : Math.min(1, R.ultStart + (M.ult || 0)), mr: 1, bf: [], ps: ps.map(k => ({ k, cd: 0 })), combo: 0, cT: 0, buf: null, bufT: 0, act: null, inv: 0, ai: { t: rnd(0, .4), off: i }, dmg: 0, frz: 0, flash: 0, kx: 0 }); });
+    S.party.forEach((p, i) => this.allies.push(this.unit(p, i, ...px[i], tr))); this.open(S);
+  }
+  unit({ id, sup, lv, mul = 1, ...kit }, i, x, z, tr) { const S = this.S, d = D.UNITS[id], K = { ...LS.grow.plain(id, lv), ...kit }, ps = [...new Set([...LS.grow.innate(id, lv), ...(K.ps || [])])], M = K.mod || {}, im = S.ter && (d.resist === S.ter || ps.includes(S.ter)), q = D.stat(id, lv, mul, M), mm = Math.round(q.mp * (im ? 1 : tr.mp || 1)), L = D.LEARN; return { u: this.uid++, i, id, d, sup, lv, im, noUlt: lv < L.ult, mg: K.mg, skl: [0, 1, 2].map(j => K.sk[j] || null), crit: d.crit + (M.crit || 0), brk: 1 + (M.brk || 0), rk: (im ? 1 : tr.ring || 1) * (1 + (M.ring || 0)), ally: 1, n: d.n, el: d.el, x, z, y: 0, f: 1, hp: q.hp, mhp: q.hp, mp: mm, mmp: mm, str: q.str, def: q.def, int: q.int, mnd: q.mnd, r: .4, rz: .3, st: 'idle', stT: 0, an: 'idle', anT: LS.dice(), sk: [0, 1, 2].map(j => ({ c: 0, r: 0, lock: K.sk[j] ? 0 : L.sk[j] })), ult: lv < L.ult ? 0 : Math.min(1, R.ultStart + (M.ult || 0)), mr: 1, bf: [], ps: ps.map(k => ({ k, cd: 0 })), combo: 0, cT: 0, buf: null, bufT: 0, act: null, inv: 0, ai: { t: rnd(0, .4), off: i }, dmg: 0, frz: 0, flash: 0, kx: 0 }; }
+  open(S) {
     this.g = D.g(S.lv); this.wave = 0; if (!S.boss) this.nextWave(); else this.boss = this.foe(S.boss, ...D.FOES[S.boss].pos); (S.open || []).forEach((k, i) => this.foe(k, 2 + i * 3.4 - (i > 1 ? 7 : 0), i ? -1.6 : 1.2));
     this.A = { ...D.BOSSAI, ...this.boss.d.ai };
   }
   /* 小さな敵だけの戦い。全部倒すと次の組が出る */
   nextWave() { const l = this.S.waves[this.wave++], n = l.map((k, i) => this.foe(k, 2.6 + (i % 2) * 2.6 + (i >> 1) * .8, [1.4, -1.2, 3, -2.8][i % 4])); this.boss = n[0]; if (this.wave > 1) { this.lock = null; for (const f of n) this.e('spawn', { u: f }); this.e('wave', { n: this.wave, m: this.S.waves.length }); } }
   miniCheck() { if (this.S.boss || this.over) return; const l = this.live(this.foes); if (l.length) { if (this.boss.hp <= 0) this.boss = l[0]; return; } if (this.wave < this.S.waves.length) { if (!this.wait) { this.wait = 1; this.later.push({ t: .7, f: () => { this.wait = 0; this.nextWave(); } }); } return; } this.over = 'win'; this.later = []; this.e('win'); }
-  foe(k, x, z) { const d = D.FOES[k], hp = Math.round(d.hp * this.g * this.hpMul), f = { u: this.uid++, id: k, d, n: d.n, boss: d.boss, x, z, y: 0, f: -1, hp, mhp: hp, str: d.str * this.g * this.foeMul, def: d.def * this.g, r: d.r, rz: d.rz, st: 'idle', stT: 0, an: 'idle', anT: Math.random(), bf: [], brk: 1, down: 0, act: null, frz: 0, flash: 0, kx: 0, think: rnd(1.2, 2.4), ph: 0, sum: 0, hands: [{ x: -4.6, y: 3.6, z: 3.6 }, { x: 4.6, y: 3.6, z: 3.6 }] }; this.foes.push(f); return f; }
+  foe(k, x, z) { const d = D.FOES[k], hp = Math.round(d.hp * this.g * this.hpMul), f = { u: this.uid++, id: k, d, n: d.n, boss: d.boss, x, z, y: 0, f: -1, hp, mhp: hp, str: d.str * this.g * this.foeMul, def: d.def * this.g, r: d.r, rz: d.rz, st: 'idle', stT: 0, an: 'idle', anT: LS.dice(), bf: [], brk: 1, down: 0, act: null, frz: 0, flash: 0, kx: 0, think: rnd(1.2, 2.4), ph: 0, sum: 0, hands: [{ x: -4.6, y: 3.6, z: 3.6 }, { x: 4.6, y: 3.6, z: 3.6 }] }; this.foes.push(f); return f; }
   e(k, o) { this.ev.push({ k, ...o }); }
+  team() { return this.allies; }
   get me() { return this.allies[this.ctl]; }
   live(a) { return a.filter(u => u.hp > 0); }
   buff(u, k) { let v = 0; for (const b of u.bf) if (b.k === k) v = Math.max(v, b.v); return v; }
@@ -27,7 +31,7 @@ class Battle {
 
   /* ---- 味方 → 敵 ---- */
   strike(u, f, mul, o = {}) {
-    if (f.hp <= 0) return 0; const el = o.el || u.el, atk = (o.magic ? u.int : u.str) * (1 + this.buff(u, 'atk')), weak = f.d.weak.includes(el), res = f.d.resist.includes(el), crit = Math.random() < u.crit + this.buff(u, 'crit') + (o.crit || 0);
+    if (f.hp <= 0) return 0; const el = o.el || u.el, atk = (o.magic ? u.int : u.str) * (1 + this.buff(u, 'atk')), weak = f.d.weak.includes(el), res = f.d.resist.includes(el), crit = LS.dice() < u.crit + this.buff(u, 'crit') + (o.crit || 0);
     let v = Math.max(1, atk * R.atkK - f.def * (1 - this.buff(f, 'ddef')) * R.defK) * mul * rnd(.95, 1.05); if (weak) v *= R.weak; if (res) v *= R.resist; if (crit) v *= R.crit; if (f.down > 0) v *= R.breakMul; if (f.boss && this.cut?.k !== 'ult' && f.hold) v *= .2; v = Math.round(v);
     f.hp = Math.max(f.keep ? 1 : this.safe ? Math.ceil(f.mhp * .4) : 0, f.hp - v); f.flash = .09; u.dmg += v; this.total += v; this.maxDmg = Math.max(this.maxDmg, v); if (u === this.me && !(o.ult && f !== this.boss)) { this.hits++; this.maxHits = Math.max(this.maxHits, this.hits); this.hitT = R.combo; }
     if (!o.ult) { u.ult = Math.min(1, u.ult + R.ultHit); if (o.normal) for (const s of u.sk) this.fill(u, s, R.hitRing); }
@@ -52,6 +56,7 @@ class Battle {
     if (kind === 'skill' && u.sk[arg].c < 1) return false; if (kind === 'magic') { const m = D.MAGIC[arg]; if (u.mp < m.mp || u.mr < 1) return false; } if (kind === 'ult') { if (u.ult < 1 || !this.boss || this.boss.hp <= 0) return false; }
     if (u.buf?.kind !== kind) u.chase = 0; u.buf = { kind, arg }; u.bufT = R.buffer; u.walk = null; return true; }
   swap(i) { if (i === this.ctl || !this.allies[i] || this.allies[i].hp <= 0) return; this.ctl = i; this.e('swap', { u: this.me }); }
+  flipAuto() { this.auto = !this.auto; this.stick = null; this.me.buf = null; }
   nextUnit() { const n = this.allies.length; for (let k = 1; k < n; k++) { const i = (this.ctl + k) % n; if (this.allies[i].hp > 0) return this.swap(i); } }
   nextTarget() { const l = this.live(this.foes).filter(f => !f.gone); if (!l.length) return; const c = this.target(this.me); this.lock = l[(l.indexOf(c) + 1) % l.length]; this.e('lock', { u: this.lock }); }
   target(u) { const l = this.foes.filter(f => f.hp > 0 && !f.gone); if (!l.length) return null; if (u === this.me && this.lock && l.includes(this.lock)) return this.lock; if (u.tg && l.includes(u.tg) && u.tgT > 0) return u.tg;
@@ -73,7 +78,7 @@ class Battle {
   bound(u) { const f = R.field; u.x = cl(u.x, -f.x, f.x); u.z = cl(u.z, f.z0, f.z1); if (this.boss && this.boss.boss && this.boss.hp > 0 && u.ally) { const b = this.boss; if (u.z > b.z - b.rz - .35 && Math.abs(u.x - b.x) < b.r + 2) u.z = b.z - b.rz - .35; } }
 
   castNow(u) { const m = u.act.m, tg = u.act.tg && u.act.tg.hp > 0 ? u.act.tg : this.target(u); this.flag.magic = 1; this.e('spell', { u, m, tg }); this.passive(u, 'magic');
-    if (m.t === 'heal') { for (const a of this.allies) { if (a.hp <= 0) { a.hp = 1; a.st = 'idle'; a.an = 'idle'; this.e('revive', { u: a }); } this.heal(a, a.mhp * m.heal * (.7 + u.d.mnd / 6000)); } }
+    if (m.t === 'heal') { for (const a of this.allies) { if (a.hp <= 0) { if (this.duel) continue; a.hp = 1; a.st = 'idle'; a.an = 'idle'; this.e('revive', { u: a }); } this.heal(a, a.mhp * m.heal * (.7 + u.d.mnd / 6000)); } }
     else if (m.t === 'buff') for (const a of this.live(this.allies)) this.addBuff(a, m.buff);
     else if (tg) { const x = tg.x, z = tg.z; if (m.t === 'debuff') { for (const f of this.foesIn(x, z, m.area)) { this.addBuff(f, m.debuff); this.strike(u, f, 1.2, { el: m.el, magic: 1 }); } } else for (let i = 0; i < m.hits; i++) this.later.push({ t: .12 + i * .1, f: () => { for (const f of this.foesIn(x, z, m.area)) this.strike(u, f, m.mul, { el: m.el, magic: 1, big: 1, debuff: i ? null : m.debuff }); } }); } }
 

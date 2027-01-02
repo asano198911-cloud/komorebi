@@ -1,7 +1,7 @@
 /* 保存は端末の中だけ。進み具合の計算（スタミナ・報酬・ランク）もここ */
 (() => {
 const K = 'lastsymphonia-v2', OLD = 'lastsymphonia-v1', D = LS.D, G = D.G, now = () => Date.now(), num = (v, a) => Number.isFinite(v) ? v : a;
-const def = () => ({ bgm: .6, se: .8, auto: false, wins: 0, coin: 0, stone: 50, blue: 0, red: 0, rank: 1, rexp: 0, st: G.stMax, stAt: 0, q: {}, items: {}, uexp: {}, parties: [['solfe'], ['solfe'], ['solfe']], pi: 0, sup: 'kanata', home: 'solfe', spd: 1, ark: {}, eq: {}, eqn: 0, ap: {}, set: {}, lb: {}, tut: {}, skip: { story: false, intro: false, cut: false, win: false } });
+const def = () => ({ bgm: .6, se: .8, auto: false, wins: 0, coin: 0, stone: 50, blue: 0, red: 0, rank: 1, rexp: 0, st: G.stMax, stAt: 0, q: {}, items: {}, uexp: {}, parties: [['solfe'], ['solfe'], ['solfe']], pi: 0, sup: 'kanata', home: 'solfe', spd: 1, ark: {}, eq: {}, eqn: 0, ap: {}, set: {}, lb: {}, arena: {}, tut: {}, skip: { story: false, intro: false, cut: false, win: false } });
 /* 仲間になったキャラ。物語で加わる */
 const own = () => D.OWN.filter((id, i) => !i || D.QUESTS.some(q => q.join === id && d.q[q.id]?.c));
 const d = def(); let ok = true;
@@ -41,6 +41,11 @@ const S = LS.save = { d, get ok() { return ok; }, put(o) { Object.assign(d, o); 
   sell(k) { const e = d.eq[k]; if (!e || e.u) return 0; const v = Math.round(D.EQ[e.k].coin * .3); delete d.eq[k]; d.coin += v; write(); return v; },
   upCost: (id, n) => { const l = S.lv(id), t = Math.min(l + n, S.cap(id)); return t <= l ? null : { to: t, blue: Math.ceil((LS.grow.total(t) - (d.uexp[id] || 0)) / LS.grow.BLUE) }; }, lvUp(id, n) { const c = S.upCost(id, n); if (!c || !S.buy({ blue: c.blue })) return null; const a = S.lv(id); d.uexp[id] = Math.max(d.uexp[id] || 0, LS.grow.total(c.to)); write(); return D.learned(a, c.to, id); },
   lbUp(id) { const n = d.lb[id] || 0, c = D.LB[n]; if (!c || S.lv(id) < S.cap(id) || !S.buy(c)) return false; d.lb[id] = n + 1; write(); return true; },
+  /* ---- アリーナ ---- 陣形は [キャラ, マス] の並び。こわれていたら、はじめの形に直す */
+  arena() { const a = d.arena, O = own(), day = new Date().toDateString(), dflt = { grave: 1, solfe: 2, dolce: 5, aria: 10 }; for (const k of ['atk', 'def']) { const used = new Set(), l = (Array.isArray(a[k]) ? a[k] : []).filter(p => Array.isArray(p) && O.includes(p[0]) && Number.isInteger(p[1]) && p[1] >= 0 && p[1] < 12 && !used.has(p[0]) && !used.has(p[1]) && used.add(p[0]) && used.add(p[1])).slice(0, 4); for (const id of O) if (l.length < 4 && !l.some(p => p[0] === id)) { let c = dflt[id] ?? 0; while (l.some(p => p[1] === c)) c = (c + 1) % 12; l.push([id, c]); } a[k] = l; } if (!a.rec || typeof a.rec !== 'object') a.rec = {}; if (a.day !== day) { a.day = day; a.n = 0; a.dw = 0; } a.n = num(a.n, 0); a.auto = !!a.auto; return a; },
+  arenaTeam: k => S.arena()[k].map(([id, cell]) => ({ id, lv: S.lv(id), cell, ...S.kit(id) })),
+  /* 試合のあとに1回だけ。星は初めて取った分だけ石になる */
+  duelEnd(o, b) { const a = S.arena(), A = D.ARENA, r = { coin: 0, stone: 0, fresh: [0, 0, 0] }; if (b.def) { if (b.win && !a.dw) { a.dw = 1; r.stone = A.win; } } else { const c = Array.isArray(a.rec[o.id]) ? a.rec[o.id] : [0, 0, 0]; r.fresh = b.stars.map((s, i) => s && !c[i]); a.rec[o.id] = c.map((v, i) => v || b.stars[i] ? 1 : 0); r.stone = r.fresh.filter(Boolean).length * A.star; if (b.win) { if (a.n < A.day) { r.auto = b.onlyAuto; r.coin = Math.round(A.coin(o.lv) * (b.onlyAuto ? A.auto : 1)); } a.n++; } } d.coin += r.coin; d.stone += r.stone; write(); return r; },
   supOK: () => S.cleared(D.SUPAT),
   /* 勝ったときに1回だけ呼ぶ。もらった物を返す */
   win(s, b) { const o = d.q[s.id] || (d.q[s.id] = { c: 0, m: [0, 0, 0], best: 0 }), first = !o.c, was = S.full(s.id), got = s.mis.map(k => b.did(k)), r = { ...s.rw, first, stone: 0, got, fresh: got.map((g, i) => g && !o.m[i]), rec: !o.best || b.time < o.best, box: s.box.map(([k, n]) => [k, n + (Math.random() * 2 | 0)]), up: 0 };

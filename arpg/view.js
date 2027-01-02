@@ -75,11 +75,14 @@ V.begin = dt => {
 };
 /* 1枚絵の背景。画面いっぱいに広げ、pan(0〜1)で横にゆっくり動かす */
 V.photo = (n, pan = .5) => { const i = LS.pic[n]; if (!i) return; const t = T.bg[n] || (T.bg[n] = texture(i, 0)), k = Math.min(i.width / V.W, i.height / V.VH), w = V.W * k, h = V.VH * k; quad(t, { x: (i.width - w) * pan, y: (i.height - h) / 2, w, h }, 0, 0, V.W, 0, 0, V.VH, V.W, V.VH, 1, 1, 1, 1); };
+/* 面をこまかく分けて、立体の上にはる。f(u,v) は世界の位置 */
+V.mesh = (key, cv, nx, ny, f, a = 1, k = 1) => { const t = T.bg[key] || (T.bg[key] = texture(cv, 0)), P = []; for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) P.push(V.proj(...f(i / nx, j / ny))); for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const q = j * (nx + 1) + i, p = [P[q], P[q + 1], P[q + nx + 1], P[q + nx + 2]]; if (p.some(e => e.d <= .41)) continue; quad(t, { x: i / nx * t.w, y: j / ny * t.h, w: t.w / nx, h: t.h / ny }, p[0].x, p[0].y, p[1].x, p[1].y, p[2].x, p[2].y, p[3].x, p[3].y, k, k, k, a); } };
 V.end = () => { if (V.flash) { const f = V.flash; V.rect(0, 0, V.W, V.VH, f.c, cl(f.a, 0, 1)); } flush(); };
 
 /* ---- 戦場を描く ---- */
 const PXU = .0385, GLOW = { solfe: [1, .88, .3], dolce: [1, .38, .16], aria: [1, .95, .66], grave: [.45, .8, 1] };
-V.follow = (b, dt, snap) => { const c = V.cam, u = b.me, t = b.target(u) || b.boss, big = t && t.boss, k = snap ? 1 : 1 - Math.exp(-dt * 4.5); const tx = cl(mix(u.x, t ? t.x : u.x, big ? .3 : .3), -7.5, 7.5), tz = mix(u.z, 1.5, .4) - 13.2; c.x = mix(c.x, tx, k); c.z = mix(c.z, tz, k); c.y = mix(c.y, 5.5, k); c.p = mix(c.p, .36, k); c.f = .7; c.hc = mix(c.hc, .375, k); V.zoom = mix(V.zoom, 1, k); };
+const SIDE = [[1, .3, .2], [.25, .55, 1]], glow = V.glow = (b, u) => b.duel ? SIDE[b.isMine(u) !== b.def ? 0 : 1] : GLOW[u.id];   // 対戦では、攻撃側が赤、防衛側が青
+V.follow = (b, dt, snap) => { if (b.duel) return LS.arena.cam(b, dt, snap); const c = V.cam, u = b.me, t = b.target(u) || b.boss, big = t && t.boss, k = snap ? 1 : 1 - Math.exp(-dt * 4.5); const tx = cl(mix(u.x, t ? t.x : u.x, big ? .3 : .3), -7.5, 7.5), tz = mix(u.z, 1.5, .4) - 13.2; c.x = mix(c.x, tx, k); c.z = mix(c.z, tz, k); c.y = mix(c.y, 5.5, k); c.p = mix(c.p, .36, k); c.f = .7; c.hc = mix(c.hc, .375, k); V.zoom = mix(V.zoom, 1, k); };
 /* ボスの絵の名前と色。data.js の art で変える */
 const ART = { b: 'boss', m: 'bossm', h: 'hand', f: 'fist', core: 74, eye: 1 }, art = V.art = f => f.d.art || (f.boss ? ART : { b: f.id + 'idle0', m: f.id + 'idle0', h: 'dot', f: 'dot', core: 0, eye: 0, k: 2.5 });
 const mul = (a, b) => b ? a.map((v, i) => v * b[i]) : a;
@@ -93,17 +96,18 @@ function drawBoss(b, f, o) {
 }
 V.unit = (b, u) => {
   const p = V.proj(u.x, u.y || 0, u.z), s = p.s * PXU;
-  if (u.ally) { const n = LS.ANIM[u.an] || 1, a = u.an, sp = a === 'idle' ? 5 : a === 'run' ? 12 : a === 'spin' ? 18 : a === 'cast' ? 5 : 0; let i = sp ? (u.anT * sp | 0) % n : 0; if (a.startsWith('atk')) i = u.st === 'atk' ? cl(u.act.t / u.act.c[1] * 5.6 | 0, 0, 4) : u.act ? cl((u.act.t * 14 | 0) % 7, 1, 4) : 4; else if (a === 'skill') i = cl(u.act ? u.act.t * 12 | 0 : 0, 0, 3); else if (a === 'win') i = cl(u.anT * 3 | 0, 0, 2); const g = GLOW[u.id];
+  if (u.ally) { const n = LS.ANIM[u.an] || 1, a = u.an, sp = a === 'idle' ? 5 : a === 'run' ? 12 : a === 'spin' ? 18 : a === 'cast' ? 5 : 0; let i = sp ? (u.anT * sp | 0) % n : 0; if (a.startsWith('atk')) i = u.st === 'atk' ? cl(u.act.t / u.act.c[1] * 5.6 | 0, 0, 4) : u.act ? cl((u.act.t * 14 | 0) % 7, 1, 4) : 4; else if (a === 'skill') i = cl(u.act ? u.act.t * 12 | 0 : 0, 0, 3); else if (a === 'win') i = cl(u.anT * 3 | 0, 0, 2); const g = glow(b, u);
     if (u.hp > 0) { const q = V.proj(u.x, .9 + (u.y || 0), u.z), f = .8 + .2 * Math.sin(V.t * 6 + u.i); V.spr('flame', p.x, p.y + 5, p.s * 2.5, p.s * 2.5 * f, { ay: .93, c: g, a: .3, add: 1 }); V.spr('glow', q.x, q.y, p.s * 3.2, p.s * 3.2, { c: g, a: .26, add: 1 }); }
     const gh = u.st === 'skill' && u.act && u.act.sk.mv !== 'stay'; if (gh) { u.tr = (u.tr || []).slice(-4); u.tr.push([u.x, u.y, u.z, u.an + i, u.f]); u.tr.forEach((q, k) => { const r = V.proj(q[0], q[1], q[2]); V.pix(u.id + q[3], r.x, r.y, r.s * PXU, { flip: q[4] < 0, c: g, a: .1 + k * .07, add: 1 }); }); } else u.tr = null;
     V.pix(u.id + a + i, p.x, p.y, s, { flip: u.f < 0, fl: u.flash > 0 ? .75 : 0, c: u.hp > 0 ? [1, 1, 1] : [.6, .55, .7] });
-    if (u === b.me && u.hp > 0 && !b.cut) V.spr('mark', p.x, p.y - p.s * 2.35 + Math.sin(V.t * 5) * 2, 15, 12, { c: [1, .86, .36] });
+    if (b.duel && u.hp > 0 && b.playing && !b.cut) { const w = 40, y = p.y - p.s * 2.2, c = glow(b, u); V.rect(p.x - w / 2 - 1, y, w + 2, 6, [0, 0, 0], .85); V.rect(p.x - w / 2, y + 1, w * u.hp / u.mhp, 4, c[0] > .5 ? [1, .36, .2] : [.3, .66, 1]); }
+    if (u === b.me && u.hp > 0 && !b.cut) V.spr('mark', p.x, p.y - p.s * 2.35 + Math.sin(V.t * 5) * 2 - (b.duel ? 5 : 0), 15, 12, { c: [1, .86, .36] });
   } else { const k = u.hp <= 0 ? 'ko' : u.st === 'atk' ? 'atk' : 'idle', i = k === 'ko' ? 0 : k === 'atk' ? cl(u.anT * 7 | 0, 0, 3) : (u.anT * 7 | 0) % 4, a = u.hp <= 0 ? cl(1 - u.stT / .7, 0, 1) : 1, hv = u.id === 'metro' && u.hp > 0 ? .5 + Math.sin(V.t * 3 + u.u) * .15 : 0, q = V.proj(u.x + (u.flash > 0 ? (Math.random() - .5) * .16 : 0), hv, u.z);
     V.pix(u.id + k + i, q.x, q.y, s, { flip: u.f < 0, fl: u.flash > 0 ? .8 : 0, a }); if (u.hp > 0) { const w = 46, y = p.y - p.s * 2.9 - hv * p.s; V.spr('n_' + u.id, p.x, y - 6, 62, 12, {}); V.rect(p.x - w / 2 - 1, y, w + 2, 5, [0, 0, 0], .8); V.rect(p.x - w / 2, y + 1, w * u.hp / u.mhp, 3, [.95, .2, .16]); } }
 };
 V.field = (b, o = {}) => {
   const F = LS.fx, L = [...b.allies, ...b.foes.filter(f => !f.boss)]; if (b.boss && b.boss.boss && !o.noBoss && !(b.boss.hp <= 0 && b.boss.goneFx)) drawBoss(b, b.boss, o);
-  for (const u of L) { V.flat('glow', u.x, u.z, .62, { c: [0, 0, 0], a: .62 * (u.hp > 0 ? 1 : .5), rz: .7 }); if (u.ally && u.hp > 0) { V.flat('ring', u.x, u.z, .9 + .06 * Math.sin(V.t * 4 + u.i), { c: GLOW[u.id], a: u === b.me ? .85 : .42, add: 1, rz: .8 }); V.flat('glow', u.x, u.z, 1.25, { c: GLOW[u.id], a: .42, add: 1, rz: .8 }); } }
+  for (const u of L) { V.flat('glow', u.x, u.z, .62, { c: [0, 0, 0], a: .62 * (u.hp > 0 ? 1 : .5), rz: .7 }); if (u.ally && u.hp > 0) { V.flat('ring', u.x, u.z, .9 + .06 * Math.sin(V.t * 4 + u.i), { c: glow(b, u), a: u === b.me ? .95 : b.duel ? .6 : .42, add: 1, rz: .8 }); V.flat('glow', u.x, u.z, 1.25, { c: glow(b, u), a: .42, add: 1, rz: .8 }); } }
   F.floor(b); const tg = b.playing && !b.cut && !b.over && b.target(b.me); if (tg) V.flat('target', tg.x, tg.boss ? tg.z - tg.rz : tg.z, tg.boss ? 1.9 : 1.1, { c: b.lock === tg ? [1, .3, .2] : [1, .55, .4], a: .6, add: 1, rot: V.t * 1.2, rz: .8 });
   const hs = b.boss && b.boss.boss && !o.noBoss && !b.boss.goneFx ? b.boss.hands : []; for (const e of [...L.map(u => ({ z: u.z, d: () => V.unit(b, u) })), ...hs.map(h => ({ z: h.fz, d: h.draw }))].sort((a, b) => b.z - a.z)) e.d();
 };

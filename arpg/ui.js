@@ -34,7 +34,7 @@ U.frame = (b, dt) => {
 U.name = (n, foe) => { const e = $('#skn'); e.firstElementChild.textContent = n; e.classList.toggle('foe', !!foe); e.classList.add('on'); U.skT = 1; };
 U.passive = n => { const p = $('#pas'); while (p.children.length > 4) p.firstChild.remove(); const e = el('div', 'pa'); e.textContent = n; p.append(e); setTimeout(() => e.remove(), 1900); };
 U.toast = n => { $('#toast').textContent = n; $('#toast').classList.add('on'); U.toT = 2; };
-U.hurt = i => { cards[i].red = 1.1; }; U.heal = (i, v) => { const c = cards[i].c; if (c.querySelectorAll('.up').length > 2) c.querySelector('.up').remove(); const e = el('div', 'up'); e.textContent = v; c.append(e); setTimeout(() => e.remove(), 900); };
+U.hurt = (i, soft) => { if (!soft) cards[i].red = 1.1; else if (cards[i].red <= 0) cards[i].red = .5; }; U.heal = (i, v) => { const c = cards[i].c; if (c.querySelectorAll('.up').length > 2) c.querySelector('.up').remove(); const e = el('div', 'up'); e.textContent = v; c.append(e); setTimeout(() => e.remove(), 900); };
 U.pop = i => sk[i] && restart(sk[i].e, 'pop');
 U.big = (h, c, ms) => { const e = el('div', c, h); $('#big').append(e); setTimeout(() => e.remove(), ms); return e; };
 /* 魔法の一覧 */
