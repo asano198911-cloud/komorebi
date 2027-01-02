@@ -21,7 +21,7 @@ function ally(b, u) {
 function shot(b, f, o) { const s = { t: 0, f, ...o }; b.shots.push(s); b.e('tele', { s }); return s; }
 function foe(b, f) {
   if (!f.boss) return minion(b, f);
-  const A = D.BOSSAI, h = f.hp / f.mhp, mad = f.ulted ? .72 : 1;
+  const A = b.A, N = { slam: '巨腕・フォルテ', pipe: 'パイプバラージ', line: '断罪のスコア', ...f.d.act }, h = f.hp / f.mhp, mad = f.ulted ? .72 : 1;
   for (let i = b.shots.length; i--;) { const s = b.shots[i]; s.t += DT; if (s.t >= s.at && !s.done) { s.done = 1; b.e('boom', { s }); for (const u of b.allies) if (u.hp > 0 && (s.k === 'line' ? Math.abs(u.z - s.z) < s.r : Math.hypot(u.x - s.x, u.z - s.z) < s.r)) b.hurt(s.f, u, s.mul, { big: s.big }); } if (s.t > s.at + .3) b.shots.splice(i, 1); }
   if (f.act) { f.act.t += DT; if (f.act.t > f.act.dur) { f.act = null; f.an = 'idle'; } return; }
   if ((f.think -= DT) > 0) return; f.think = rnd(...A.gap) * mad;
@@ -29,9 +29,9 @@ function foe(b, f) {
   if (!f.ulted && h < A.ultAt) { f.ulted = 1; f.hold = 1; b.cut = { k: 'boss', t: 0 }; b.shots = []; b.e('bossult', {}); return; }
   if (f.sum < A.summon.length && h < A.summon[f.sum]) { f.sum++; f.act = { k: 'call', t: 0, dur: 1.2 }; b.e('foeact', { f, n: '機兵召集' }); A.adds.forEach((k, i) => b.later.push({ t: .5 + i * .2, f: () => b.e('spawn', { u: b.foe(k, rnd(-7, 7), rnd(-3, 1)) }) })); return; }
   const r = Math.random();
-  if (r < .4) { const t = pick(L), i = t.x < f.x ? 0 : 1; f.act = { k: 'slam', t: 0, dur: 1.7, i, x: t.x, z: t.z }; shot(b, f, { k: 'circle', x: t.x, z: t.z, r: 1.9, at: 1.05, mul: .95, big: 1, fx: 'slam' }); b.e('foeact', { f, n: '巨腕・フォルテ' }); }
-  else if (r < .75) { f.act = { k: 'pipe', t: 0, dur: 1.9 }; L.forEach((u, i) => shot(b, f, { k: 'circle', x: u.x, z: u.z, r: 1.35, at: 1.0 + i * .14, mul: .72, big: 1, fx: 'beam' })); for (let i = 0; i < 3; i++) shot(b, f, { k: 'circle', x: rnd(-7, 7), z: rnd(-3.5, 2.5), r: 1.35, at: 1.1 + i * .16, mul: .72, big: 1, fx: 'beam' }); b.e('foeact', { f, n: 'パイプバラージ' }); }
-  else { const z = pick(L).z; f.act = { k: 'line', t: 0, dur: 1.9 }; shot(b, f, { k: 'line', x: 0, z, r: .8, at: 1.15, mul: 1.1, big: 1, fx: 'line' }); b.e('foeact', { f, n: '断罪のスコア' }); }
+  if (r < .4) { const t = pick(L), i = t.x < f.x ? 0 : 1; f.act = { k: 'slam', t: 0, dur: 1.7, i, x: t.x, z: t.z }; shot(b, f, { k: 'circle', x: t.x, z: t.z, r: 1.9, at: 1.05, mul: .95, big: 1, fx: 'slam' }); b.e('foeact', { f, n: N.slam }); }
+  else if (r < .75) { f.act = { k: 'pipe', t: 0, dur: 1.9 }; L.forEach((u, i) => shot(b, f, { k: 'circle', x: u.x, z: u.z, r: 1.35, at: 1.0 + i * .14, mul: .72, big: 1, fx: 'beam' })); for (let i = 0; i < 3; i++) shot(b, f, { k: 'circle', x: rnd(-7, 7), z: rnd(-3.5, 2.5), r: 1.35, at: 1.1 + i * .16, mul: .72, big: 1, fx: 'beam' }); b.e('foeact', { f, n: N.pipe }); }
+  else { const z = pick(L).z; f.act = { k: 'line', t: 0, dur: 1.9 }; shot(b, f, { k: 'line', x: 0, z, r: .8, at: 1.15, mul: 1.1, big: 1, fx: 'line' }); b.e('foeact', { f, n: N.line }); }
 }
 function minion(b, f) {
   if (f.act) { f.act.t += DT; f.an = 'atk'; if (!f.act.did && f.act.t > .55) { f.act.did = 1; const t = f.act.tg; if (f.id === 'metro') b.e('fshot', { f, tg: t }); b.later.push({ t: f.id === 'metro' ? .22 : 0, f: () => { if (t.hp > 0 && f.hp > 0 && b.dist(f, t) < f.d.reach + 1.2) b.hurt(f, t, .42); } }); } if (f.act.t > .95) { f.act = null; f.an = 'idle'; f.st = 'idle'; f.think = rnd(1.1, 2.4); } return; }

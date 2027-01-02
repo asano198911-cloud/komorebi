@@ -179,11 +179,26 @@ function bossHand(fist) {
   g.limb([[38, 62], [22, 76], [fist ? 34 : 14, 94]], [7, 7, 4], '#7c829e'); g.ball(60, 64, 9, gold); g.ball(60, 64, 5.6, '#59e6ff', { bias: .5 }); return g.rim();
 }
 
+/* ---- ボス「ティンパニ」：釜形の太鼓の体、大きな一つ目、宙に浮くばち ---- */
+function timpBody(mad) {
+  const g = new Px(BW, BH), cx = 150, cy = 158, gold = '#d2a03c', cop = '#a8583a', iron = '#565a74', eye = mad ? '#ff4a3a' : '#ffc84a', bowl = (x, y, w, h, c, o) => g.poly(Array.from({ length: 19 }, (_, i) => { const a = PI * i / 18; return [x - C(a) * w, y + Math.pow(S(a), .8) * h]; }), c, { gx: .95, gy: .55, ...o });
+  for (const s of [-1, 1]) { for (let i = 0; i < 4; i++) { const a = 180 + s * (24 + i * 17), p = dir(cx, cy - 20, a, 70), q = dir(cx, cy - 20, a, 134 - i * 12), r = dir(...q, a - s * 38, 20); g.limb([p, q, r], [8 - i, 6 - i * .7, 1.4], i % 2 ? '#a8b0c4' : gold, { bias: s > 0 ? -.14 : .06 }); g.ball(...q, 5.4, iron); } }
+  for (const [x, b] of [[-46, -.1], [46, -.25], [0, .05]]) { g.limb([[cx + x, cy + 66], [cx + x * 1.5, cy + 100], [cx + x * 1.15, cy + 132]], [9, 7, 2], iron, { bias: b }); g.ball(cx + x * 1.5, cy + 100, 8, gold, { bias: b }); }
+  for (const s of [-1, 1]) { const x = cx + s * 104, y = cy + 2; g.limb([[cx + s * 70, cy + 20], [x, y + 12]], [9, 9], iron); bowl(x, y, 31, 40, cop, { bias: s > 0 ? -.16 : .05 }); g.limb([[x - 30, y - 1], [x + 30, y - 1]], [5, 5], gold, { bias: s > 0 ? -.1 : .05 }); g.limb([[x - 24, y - 6], [x + 24, y - 6]], [3.4, 3.4], '#e2dccb'); g.ball(x, y + 18, 7, '#2a2444'); g.ball(x, y + 18, 4, eye, { bias: .5 }); }
+  bowl(cx, cy - 26, 90, 124, cop); for (const s of [-1, 1]) for (const k of [30, 62]) { g.limb([[cx + s * k, cy - 20], [cx + s * k * .86, cy + (k > 40 ? 34 : 64)]], [3.2, 2.2], gold, { bias: s > 0 ? -.15 : .05 }); }
+  g.poly(Array.from({ length: 26 }, (_, i) => [cx + C(i / 13 * PI) * 84, cy - 36 + S(i / 13 * PI) * 15]), '#e2dccb', { gx: .5, gy: .3 }); g.limb([[cx - 88, cy - 28], [cx - 50, cy - 18], [cx, cy - 15], [cx + 50, cy - 18], [cx + 88, cy - 28]], [7, 7.6, 8, 7.6, 7], gold); for (let i = -3; i <= 3; i++) g.ball(cx + i * 26, cy - 15 - Math.abs(i) * 4, 5, iron);
+  /* 一つ目と歯 */
+  g.ball(cx, cy + 18, 31, gold); g.ball(cx, cy + 18, 26, '#1b1428'); g.ball(cx, cy + 18, 17, eye, { bias: .25, edge: [60, 20, 20] }); g.ball(cx, cy + 18, 7, '#fff6d8', { bias: .6 });
+  g.poly([[cx - 40, cy - 8], [cx, cy + 6], [cx + 40, cy - 8], [cx + 34, cy + 4], [cx, cy + 15], [cx - 34, cy + 4]], iron, { gx: .9 });
+  for (let i = -3; i <= 3; i++) g.poly([[cx + i * 10 - 5, cy + 58 - Math.abs(i) * 3], [cx + i * 10 + 5, cy + 58 - Math.abs(i) * 3], [cx + i * 9, cy + 74 - Math.abs(i) * 4]], '#e2dccb'); return g.rim();
+}
+function mallet() { const g = new Px(90, 150); g.limb([[45, 6], [45, 96]], [4, 5.4], '#8a5a34'); for (const y of [14, 50, 74]) g.limb([[39, y], [51, y]], [3.4, 3.4], '#d2a03c'); g.ball(45, 112, 25, '#d8d0c0'); g.limb([[21, 112], [34, 116], [56, 116], [69, 112]], [3, 3.4, 3.4, 3], '#a8402c'); return g.rim(); }
+
 /* ---- 大きな板に全部ならべる ---- */
 LS.buildSprites = () => {
   const cv = document.createElement('canvas'); cv.width = 2048; cv.height = 2048; const x = cv.getContext('2d'), map = {}; let px = 0, py = 0, rh = 0;
   const add = (n, p, ax, ay) => { const im = p.img(); if (px + im.width > 2048) { px = 0; py += rh; rh = 0; } x.putImageData(im, px, py); map[n] = { x: px, y: py, w: im.width, h: im.height, ax, ay }; px += im.width; rh = Math.max(rh, im.height); };
-  add('boss', bossBody(0), 150, 158); add('bossm', bossBody(1), 150, 158); add('hand', bossHand(0), 60, 64); add('fist', bossHand(1), 60, 64); px = 0; py += rh; rh = 0;
+  add('boss', bossBody(0), 150, 158); add('bossm', bossBody(1), 150, 158); add('hand', bossHand(0), 60, 64); add('fist', bossHand(1), 60, 64); add('timp', timpBody(0), 150, 158); add('timpm', timpBody(1), 150, 158); add('mallet', mallet(), 45, 84); px = 0; py += rh; rh = 0;
   for (const id in LOOK) for (const k in ANIM) for (let i = 0; i < ANIM[k]; i++) add(id + k + i, frame(id, k, i), GX, GY);
   px = 0; py += rh; rh = 0;
   for (const k of ['idle', 'atk']) for (let i = 0; i < 4; i++) { add('crawler' + k + i, crawler(i, k), 48, 64); add('metro' + k + i, metro(i, k), 36, 84); }

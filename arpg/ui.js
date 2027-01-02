@@ -16,7 +16,7 @@ function pic(elm, seed, ult) { const c = el('canvas'); c.width = 240; c.height =
 const pics = {}, getPic = (a, b, c) => pics[a + b + c] || (pics[a + b + c] = pic(a, b, c));
 
 U.build = b => {
-  const box = $('#cards'); box.innerHTML = ''; cards = b.allies.map(u => { const c = el('button', 'cd'); c.setAttribute('aria-label', u.n + 'に切りかえ'); const po = LS.portrait(u.id, 176); c.innerHTML = '<div class="in"></div>'; c.append(po); const r = el('div', '', `<div class="bs"></div><div class="r h"></div><div class="g gh"><i></i></div><div class="r m"></div><div class="g gm"><i></i></div><div class="rd"></div>${u.d.support ? '<div class="sp">SUPPORT</div>' : ''}`); c.append(...r.children); box.append(c);
+  const box = $('#cards'); box.innerHTML = ''; cards = b.allies.map(u => { const c = el('button', 'cd'); c.setAttribute('aria-label', u.n + 'に切りかえ'); const po = LS.portrait(u.id, 176); c.innerHTML = '<div class="in"></div>'; c.append(po); const r = el('div', '', `<div class="bs"></div><div class="r h"></div><div class="g gh"><i></i></div><div class="r m"></div><div class="g gm"><i></i></div><div class="rd"></div>${u.sup ? '<div class="sp">SUPPORT</div>' : ''}`); c.append(...r.children); box.append(c);
     c.addEventListener('pointerdown', () => { if (!b.cut && u.hp > 0) { b.swap(u.i); LS.snd.fx('swap'); } }); return { c, bs: c.querySelector('.bs'), h: c.querySelector('.h'), m: c.querySelector('.m'), gh: c.querySelector('.gh i'), gm: c.querySelector('.gm i'), rd: c.querySelector('.rd'), red: 0 }; });
   cur = null; $('#pas').innerHTML = ''; $('#big').innerHTML = ''; $('#toast').classList.remove('on'); $('#boss').classList.add('off'); txt($('#bN'), D.FOES[D.STAGE.boss].n); $('#bBuf').innerHTML = ''; $('#bBuf')._t = ''; mag = $('#bMag canvas').getContext('2d'); U.closeMagic(); $('#hits')._con = undefined; $('#hits').classList.remove('on');
 };
@@ -44,7 +44,11 @@ U.hush = () => { $('#skn').classList.remove('on'); $('#toast').classList.remove(
 /* 窓 */
 U.modal = (title, body, btns) => new Promise(done => { $('#wT').textContent = title; const B = $('#wB'), F = $('#wF'); B.innerHTML = ''; typeof body === 'string' ? B.innerHTML = body : B.append(body); F.innerHTML = ''; for (const [n, c, v] of btns) { const e = el('button', 'bt ' + c, n); e.addEventListener('click', () => { LS.snd.fx(c === 'red' ? 'no' : 'ok'); $('#veil').hidden = true; done(v); }); F.append(e); } const w = $('#win'); w.style.animation = 'none'; $('#veil').hidden = false; void w.offsetWidth; w.style.animation = ''; });
 U.sleep = ms => new Promise(r => setTimeout(r, ms));
-U.fade = async on => { $('#fade').classList.toggle('on', on); await U.sleep(370); };
+U.fade = async (on, ms = 350) => { const f = $('#fade'); f.style.transitionDuration = ms + 'ms'; f.classList.toggle('on', on); await U.sleep(ms + 20); };
+/* NowLoading：右下で小さなキャラが走る */
+let ldT; U.load = on => { $('#load').hidden = !on; clearInterval(ldT); if (!on) return; const c = $('#load canvas'), x = c.getContext('2d'), s = LS.view.sprites; let i = 0; const f = () => { const m = s.map[LS.save.d.home + 'run' + (i++ % 6)]; x.clearRect(0, 0, 128, 118); x.drawImage(s.cv, m.x, m.y, m.w, m.h, 0, 0, 128, 118); }; f(); ldT = setInterval(f, 80); };
+/* 曲と効果音のつまみ */
+U.sliders = d => { for (const [n, k] of [['曲', 'bgm'], ['効果音', 'se']]) { const v = Math.round(LS.save.d[k] * 100), l = el('label', '', `<span>${n}</span><input type="range" min="0" max="100" value="${v}"><output>${v}</output>`), i = l.children[1]; i.oninput = () => { LS.save.put({ [k]: i.value / 100 }); l.children[2].textContent = i.value; LS.snd.vol(); if (k === 'se') LS.snd.fx('tap', .08); }; d.append(l); } return d; };
 /* 押した場所の光 */
 addEventListener('pointerdown', e => { const t = el('div', 'tp'); t.style.left = e.clientX + 'px'; t.style.top = e.clientY + 'px'; $('#tap').append(t); setTimeout(() => t.remove(), 430); }, { capture: true, passive: true });
 })();

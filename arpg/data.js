@@ -51,7 +51,7 @@ LS.D = {
      通常攻撃 combo: [コマ, 長さ, 当たる時刻[], 倍率, 前進]  特技 sk: 下の SK */
   UNITS: {
     solfe: {
-      n: 'ソルフェ', t: '雷鳴の剣士', el: 'bolt', lv: 100, hp: 19840, mp: 262, str: 1710, def: 1240, int: 920, mnd: 980, spd: 7.4, crit: .24, reach: 2.1, resistHeat: 1,
+      n: 'ソルフェ', t: '雷鳴の剣士', el: 'bolt', lv: 100, hp: 19840, mp: 262, str: 1710, def: 1240, int: 920, mnd: 980, spd: 7.4, crit: .24, reach: 2.1, resist: 'heat',
       combo: [['atkA', .36, [.15], 1, .7], ['atkB', .36, [.15], 1, .6], ['atkC', .4, [.14, .22], .75, 1.1], ['atkD', .62, [.3, .36, .42], 1.05, 1.2]],
       sk: ['boltEdge', 'boltRush', 'boltStorm'], ult: { n: '終奏・雷帝交響剣', mul: 8.4 }, mg: ['spark', 'brave'],
       ps: ['openTune', 'weakEye', 'critPulse', 'heat'],
@@ -63,13 +63,13 @@ LS.D = {
       ps: ['quickTrig', 'critPulse', 'danger'],
     },
     aria: {
-      n: 'アリア', t: '星詠みの歌姫', el: 'light', lv: 100, hp: 12860, mp: 618, str: 980, def: 1060, int: 1690, mnd: 1820, spd: 6.8, crit: .14, reach: 6.5, magic: 1, healer: 1,
+      n: 'アリア', t: '星詠みの歌姫', el: 'light', lv: 100, hp: 12860, mp: 618, str: 980, def: 1060, int: 1690, mnd: 1820, spd: 6.8, crit: .14, resist: 'quiet', reach: 6.5, magic: 1, healer: 1,
       combo: [['atkA', .44, [.2], 1, 0], ['atkB', .44, [.2], 1, 0], ['atkC', .54, [.22, .32], .8, 0]],
       sk: ['lightRain', 'lightWave', 'lightSong'], ult: { n: '終奏・天星の聖歌', mul: 11.5 }, mg: ['cure', 'protect', 'holy'],
-      ps: ['healEcho', 'openTune', 'guard'],
+      ps: ['healEcho', 'openTune', 'guard', 'quiet'],
     },
     grave: {
-      n: 'グラーヴェ', t: '氷河の守護槍', el: 'ice', lv: 120, hp: 27960, mp: 384, str: 1760, def: 1620, int: 1100, mnd: 1280, spd: 6.2, crit: .18, reach: 2.7, support: 1, friend: 'カナタ',
+      n: 'グラーヴェ', t: '氷河の守護槍', el: 'ice', lv: 100, hp: 27960, mp: 384, str: 1760, def: 1620, int: 1100, mnd: 1280, spd: 6.2, crit: .18, reach: 2.7,
       combo: [['atkC', .44, [.16, .24], .75, .9], ['atkA', .46, [.2], 1.35, .6], ['atkC', .42, [.14, .22], .75, .9], ['atkD', .72, [.36, .42, .48], 1.15, 1.2]],
       sk: ['iceLance', 'iceQuake', 'iceGuard'], ult: { n: '終奏・氷河の葬送曲', mul: 8.2 }, mg: ['frost', 'breakdef'],
       ps: ['guard', 'danger', 'weakEye'],
@@ -100,21 +100,63 @@ LS.D = {
     guard: { n: '鉄壁の構え', on: 'hurt', cd: 11, buff: ['def', .2, 8] },
     danger: { n: '逆境の旋律', on: 'low', cd: 20, buff: ['atk', .3, 12] },
     heat: { n: '暑さ無効', on: 'terrain', cd: 999 },
+    quiet: { n: '静寂無効', on: 'terrain', cd: 999 },
   },
   /* ---- 敵 ---- */
   FOES: {
     organon: { n: 'オルガノン', lv: 110, hp: 18240000, str: 1900, def: 900, weak: ['bolt', 'ice'], resist: ['dark'], brk: 1, boss: 1, r: 3.6, rz: 2.2, pos: [0, 5.4] },
+    timpani: { n: 'ティンパニ', lv: 90, hp: 7200000, str: 1500, def: 800, weak: ['bolt', 'ice'], resist: ['fire'], brk: 1, boss: 1, r: 3, rz: 2, pos: [0, 5.4], art: { b: 'timp', m: 'timpm', h: 'mallet', f: 'mallet', core: 18, eye: 0 }, ai: { ultAt: 0, summon: [.6], adds: ['crawler', 'crawler'], brkPer: .0034 }, act: { slam: '大打・スフォルツァンド', pipe: 'ドラムロール', line: '一拍の断層' } },
+    nocturne: { n: 'ティンパニ・ノクターン', lv: 105, hp: 17600000, str: 1900, def: 900, weak: ['light', 'fire'], resist: ['ice'], brk: 1, boss: 1, r: 3, rz: 2, pos: [0, 5.4], art: { b: 'timp', m: 'timpm', h: 'mallet', f: 'mallet', core: 18, eye: 0, tint: [.66, .74, 1.25] }, ai: { ultAt: .45, adds: ['metro', 'metro'], brkPer: .0021 }, act: { slam: '月面強打', pipe: '銀のドラムロール', line: '無音の断層', ult: '夜想・月落とし' } },
+    requiem: { n: 'オルガノン・レクイエム', lv: 115, hp: 24800000, str: 2050, def: 950, weak: ['light', 'bolt'], resist: ['dark', 'fire'], brk: 1, boss: 1, r: 3.6, rz: 2.2, pos: [0, 5.4], art: { b: 'boss', m: 'bossm', h: 'hand', f: 'fist', core: 74, eye: 1, tint: [.78, .62, 1.05] }, ai: { gap: [.9, 1.8], summon: [.86, .6, .3], ultAt: .6, ultCut: .5, adds: ['crawler', 'metro', 'metro'] }, act: { slam: '葬送・フォルティシモ', pipe: 'レクイエムバラージ', line: '終止線', ult: '終楽章・千年落星' } },
     crawler: { n: '機兵クローラ', lv: 90, hp: 380000, str: 980, def: 600, weak: ['bolt', 'ice'], resist: [], r: .9, rz: .6, spd: 2.6, reach: 1.9 },
     metro: { n: '浮遊機メトロ', lv: 90, hp: 290000, str: 900, def: 500, weak: ['bolt', 'fire'], resist: [], r: .7, rz: .5, spd: 1.8, reach: 7 },
   },
   BOSSAI: { gap: [1.1, 2.1], summon: [.84, .4], ultAt: .56, ultCut: .45, brkPer: .0019, brkWeak: 1.6, adds: ['crawler', 'metro', 'crawler'] },   // ※推定
-  STAGE: { n: '灼砂の大地', q: '1-1-7 砂に眠る音', party: ['solfe', 'dolce', 'aria', 'grave'], boss: 'organon', open: ['metro', 'crawler'], terrain: { n: '極暑', d: 'MP上限減少', mp: .75 } },
-  MISSION: [{ n: '魔法を使用する', k: 'magic' }, { n: 'BREAKさせる', k: 'brk' }, { n: '誰も倒れずにクリア', k: 'noko' }],
-  STORY: [
-    ['', '灼砂の大地。古代の機械兵器が眠るという、音のない砂漠——'],
-    ['ソルフェ', '……止まれ。砂の下から、歌が聞こえる。'],
-    ['ドルチェ', '歌？　風の音でしょ。それより暑すぎ……。'],
-    ['アリア', 'いいえ、パイプの音です。千年前に滅びた、オルガノンの——'],
-    ['グラーヴェ', '来るぞ。全員、武器を取れ！'],
+  /* ---- 地形効果 ---- mp: MP上限の倍率 ring: 特技のたまる速さ res: 防げるパッシブ */
+  TERRAIN: {
+    heat: { n: '極暑', d: 'MP上限減少', mp: .75, c: '' },
+    quiet: { n: '静寂', d: '特技がたまりにくい', ring: .7, c: 'q' },
+  },
+  /* ---- ミッション ---- k: 条件（: のあとは数字） */
+  MIS: { magic: '魔法を使用する', brk: 'BREAKさせる', noko: '誰も倒れずにクリア', ult: '超必殺技を使用する', time: '$秒以内にクリア', hits: '$HITS以上つなげる' },
+  /* ---- 場所 ---- x,y: 地図の上の位置(%) */
+  PLACES: [
+    { id: 'sand', n: '灼砂の大地', sub: '第1章 1節', x: 30, y: 66, night: 0 },
+    { id: 'moon', n: '月影の砂海', sub: '第1章 2節', x: 56, y: 45, night: 1 },
+    { id: 'wood', n: '響きの樹海', sub: '第2章', x: 74, y: 70, soon: 1 },
+    { id: 'snow', n: '白銀の音階', sub: '第3章', x: 62, y: 19, soon: 1 },
   ],
+  /* ---- クエスト ---- hp/str: 敵の強さの倍率 st: 使うスタミナ 報酬は ※推定 */
+  QUESTS: [
+    { id: 'q1', place: 'sand', no: '1-1-1', n: '砂塵の足音', d: '砂漠の入り口で、古い太鼓の音がする。\n音の主をたしかめよう。', lv: 80, st: 2, boss: 'timpani', open: ['crawler'], hp: 1, str: .8, mis: ['magic', 'noko', 'time:25'], rw: { coin: 1200, exp: 800, rexp: 40, blue: 20, red: 0 }, box: [['gear', 2], ['screw', 2]],
+      story: [['', '大陸の南、灼砂の大地。旅の4人は、砂の下から響く音を追っていた。'], ['ドルチェ', 'ねえ、さっきから足音ついてきてない？'], ['ソルフェ', '足音じゃない。……太鼓だ。'], ['グラーヴェ', '古代機兵の先触れだ。構えろ！']] },
+    { id: 'q2', place: 'sand', no: '1-1-2', n: '灼ける進軍', d: '機兵の群れが、列をなして進んでいる。\n暑さで魔力が削られる前に止めよう。', lv: 90, st: 3, boss: 'timpani', open: ['crawler', 'metro', 'crawler'], hp: 1.45, str: 1, ter: 'heat', mis: ['brk', 'noko', 'hits:120'], rw: { coin: 1800, exp: 1200, rexp: 55, blue: 30, red: 10 }, box: [['gear', 3], ['screw', 3]],
+      story: [['アリア', 'この暑さ、ふつうではありません。大地そのものが熱を出しています。'], ['ドルチェ', 'あれ見て！　機械がぞろぞろ歩いてる！'], ['ソルフェ', '向かう先は……あの流砂か。'], ['グラーヴェ', '拍子を刻む機兵から叩く。続け！']] },
+    { id: 'q3', place: 'sand', no: '1-1-3', n: '砂に眠る音', d: '流砂の底で、千年眠っていた古代機兵が\n目を覚まそうとしている。', lv: 100, st: 4, boss: 'organon', open: ['metro', 'crawler'], hp: 1, str: 1, ter: 'heat', mis: ['magic', 'brk', 'noko'], rw: { coin: 3000, exp: 2000, rexp: 80, blue: 50, red: 20 }, box: [['pipe', 1], ['gear', 3]],
+      story: [['', '灼砂の大地。古代の機械兵器が眠るという、音のない砂漠——'], ['ソルフェ', '……止まれ。砂の下から、歌が聞こえる。'], ['ドルチェ', '歌？　風の音でしょ。それより暑すぎ……。'], ['アリア', 'いいえ、パイプの音です。千年前に滅びた、オルガノンの——'], ['グラーヴェ', '来るぞ。全員、武器を取れ！']] },
+    { id: 'q4', place: 'moon', no: '1-2-1', n: '月影の番人', d: '夜の砂海。音の消えた砂丘で、\n月色の太鼓が侵入者を待つ。', lv: 105, st: 4, boss: 'nocturne', open: ['metro', 'metro'], hp: 1, str: 1, ter: 'quiet', night: 1, mis: ['ult', 'noko', 'time:45'], rw: { coin: 3600, exp: 2400, rexp: 90, blue: 60, red: 30 }, box: [['reed', 1], ['screw', 4]],
+      story: [['', '月影の砂海。ここでは、足音さえ砂に吸われて消える。'], ['アリア', '静かすぎます。……音が、食べられているみたい。'], ['ソルフェ', 'オルガノンは呼んでいた。この先の、誰かを。'], ['ドルチェ', 'その前に、番人のおでましだよ！']] },
+    { id: 'q5', place: 'moon', no: '1-2-2', n: '千年の終楽章', d: '砕いたはずの機兵が、月の下でよみがえる。\n終わらない曲に、終わりを。', lv: 115, st: 5, boss: 'requiem', open: ['metro', 'crawler', 'metro'], hp: 1, str: 1.15, ter: 'quiet', night: 1, mis: ['brk', 'noko', 'hits:180'], rw: { coin: 6000, exp: 4000, rexp: 140, blue: 100, red: 60 }, box: [['reed', 2], ['pipe', 2], ['star', 1]],
+      story: [['アリア', '千年前、この機兵たちは兵器ではありませんでした。……楽団だったんです。'], ['ドルチェ', 'じゃあ、どうして人を襲うの？'], ['ソルフェ', '曲が終わっていないからだ。終わらせ方を、忘れてしまった。'], ['グラーヴェ', 'ならば、わしらが聴き届けてやろう。最後の一音まで。']] },
+  ],
+  /* ---- サポート ---- ゲームの中で作った架空の仲間 */
+  SUPPORTS: [
+    { id: 'kanata', n: 'カナタ', u: 'grave', lv: 120, mul: 1, msg: '前は任せて。氷の槍で支えるよ', ago: '5分前' },
+    { id: 'minato', n: 'ミナト', u: 'dolce', lv: 112, mul: 1.1, msg: '火力たりてる？', ago: '18分前' },
+    { id: 'shiori', n: 'シオリ', u: 'aria', lv: 115, mul: 1.12, msg: '回復はおまかせください', ago: '1時間前' },
+    { id: 'renji', n: 'レンジ', u: 'solfe', lv: 108, mul: 1.06, msg: '雷こそ最強', ago: '3時間前' },
+  ],
+  ITEMS: { gear: { n: '砂鉄の歯車', c: '#b98a4a' }, screw: { n: '機兵のねじ', c: '#9aa6bc' }, pipe: { n: '古代のパイプ', c: '#e8b83c' }, reed: { n: '月銀のリード', c: '#8fc8ff' }, star: { n: '終楽章の星', c: '#ff8ad8' } },
+  OWN: ['solfe', 'dolce', 'aria'],   // はじめから持っているキャラ
+  /* ---- 進み具合の数値 ---- すべて ※推定 */
+  G: { stMax: 15, stSec: 180, rankExp: 100, crown: 5, clear: 20, comp: 20, refill: 10 },
+  LINES: {
+    solfe: ['……いい風だ。遠くまで音が届く。', '剣の手入れは済んでいる。いつでも行ける。', '静かに。……いや、何でもない。'],
+    dolce: ['ねえねえ、次はどこ行く？', 'じっとしてるの苦手なんだよね！', '髪、乱れてない？　だいじょうぶ？'],
+    aria: ['古い譜面を見つけたんです。読んでみますね。', '無理はしないでくださいね。', 'この杖、音叉なんですよ。ほら、いい音。'],
+  },
+  /* いまの戦い。クエスト・編成・サポートから組み立てる */
+  stage(q, party, sup) { q = this.QUESTS.find(a => a.id === q); const s = this.SUPPORTS.find(a => a.id === sup); return { ...q, q: q.no + ' ' + q.n, n: this.PLACES.find(p => p.id === q.place).n, party: [...party.map(id => ({ id })), ...(s ? [{ id: s.u, sup: s.n, lv: s.lv, mul: s.mul }] : [])], terrain: this.TERRAIN[q.ter] }; },
+  mis(k) { const [a, n] = k.split(':'); return this.MIS[a].replace('$', n); },
 };
+LS.D.STAGE = LS.D.stage('q3', LS.D.OWN, 'kanata');
