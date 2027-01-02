@@ -3,6 +3,7 @@
   <キャラ>-attack  通常攻撃 4段×3コマ（背景は一色）   → a11 a12 a13 … a43
   <キャラ>-skill-move  特技 3つ×4コマ（背景は一色）   → s11 s12 … s34
   <キャラ>-ult  超必殺技 8コマ（背景は一色）→ u1〜u8。大きく映すので、別の img/<キャラ>-ult.webp に細かいまま入れる
+  <キャラ>-fx   光 4段×4コマ（黒い背景）。1段め=通常攻撃、2〜4段め=特技1〜3 → img/<キャラ>-fx.webp（4×4の等分。黒は透明に）
   <キャラ>-state   瀕死・被弾・戦闘不能／必殺技・勝利・防御（白い背景、下に文字）→ weak hurt down ready stand guard
 絵は描きなおさない。背景と文字を消し、大きさをそろえ、左向きの絵は裏返して、1枚にならべるだけ。"""
 import json, pathlib, re, sys
@@ -63,7 +64,17 @@ def sheet(name, W, jobs):
         if x + w + 4 > W: x = 0; y += rh + 4; rh = 0
         im.paste(Image.fromarray(a), (x, y)); M[n] = [int(x), int(y), int(w), int(h), round(float(ax), 1), round(float(ay), 1), round(k, 4)]; x += w + 4; rh = max(rh, h)
     im = im.crop((0, 0, W, y + rh)); im.save(O / f'{name}.webp', quality=90, method=6, alpha_quality=95); MAP[name.removesuffix('-move')] = M; print(name, im.size, len(M), (O / f'{name}.webp').stat().st_size // 1024, 'KB')
+def light(c, n, cols, rows, px):
+    """光の絵：ますの間の白い線を切り落とし、黒を透明にし、ますの端はなめらかに消す"""
+    if not find(f'{c}-{n}'): return
+    a = np.array(Image.open(find(f'{c}-{n}')).convert('RGB')); H, W = a.shape[:2]; o = Image.new('RGBA', (cols * px, rows * px)); m = 8 * W // 2048
+    e = np.clip(np.minimum(np.arange(px), np.arange(px)[::-1]) / (px * .07), 0, 1); e = e * e * (3 - 2 * e)
+    for i in range(cols * rows):
+        x, y = i % cols, i // cols; q = Image.fromarray(a[y * H // rows + m:(y + 1) * H // rows - m, x * W // cols + m:(x + 1) * W // cols - m]).resize((px, px), Image.LANCZOS); f = np.array(q).astype(np.float32)
+        A = np.clip((f.max(-1) - 14) / 241, 0, 1); rgb = np.clip(f / np.maximum(f.max(-1, keepdims=True), 1) * 255, 0, 255); o.paste(Image.fromarray(np.dstack([rgb, A * e[None] * e[:, None] * 255]).astype(np.uint8)), (x * px, y * px))
+    p = O / f'{c}-{n}.webp'; o.save(p, quality=82, method=6, alpha_quality=80); print(p.stem, o.size, p.stat().st_size // 1024, 'KB')
 for c in SET:
+    light(c, 'fx', 4, 4, 384)
     sheet(c + '-move', 1024, [(c, 'attack', attack, 3.114), (c, 'skill-move', lambda c: attack(c, 'skill-move', 4, 3, 's'), 3.114), (c, 'state', state, 3.114)])
     sheet(c + '-ult', 2048, [(c, 'ult', lambda c: attack(c, 'ult', 4, 2, 'u'), 5.6)])
 f.write_text('/* tools/move.py が作るファイル。直接書きかえない。img/<キャラ>-move.webp の中の位置 [x,y,幅,高さ,基準x,基準y,倍率] */\nLS.MMAP=' + json.dumps(MAP, separators=(',', ':')) + ';\n')
