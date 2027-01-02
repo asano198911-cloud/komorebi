@@ -17,7 +17,7 @@ LS.fig = (id, o = {}) => {
   c.addEventListener('pointerdown', e => { drag = e.clientX; moved = 0; c.setPointerCapture?.(e.pointerId); }); c.addEventListener('pointermove', e => { if (drag === null) return; const q = e.clientX - drag; drag = e.clientX; moved += Math.abs(q); th = cl(th + q * .011, -.85, .85); v = q * .011; idle = 0; }); for (const k of ['pointerup', 'pointercancel', 'lostpointercapture']) c.addEventListener(k, () => { drag = null; }); c.addEventListener('click', e => { if (moved > 8) { e.stopPropagation(); e.preventDefault(); } });
   const draw = now => {
     if (!c.isConnected) { LS.game && (LS.game.look = 0); return; } requestAnimationFrame(draw); if (now - last < 30) return; const dt = Math.min(.1, (now - last) / 1000); last = now; t += still ? 0 : dt; idle += dt;
-    const w = c.clientWidth, h = c.clientHeight, r = Math.min(2, devicePixelRatio || 1); if (!w) return; if (W !== w || H !== h) { W = w; H = h; c.width = w * r; c.height = h * r; }
+    const w = c.clientWidth, h = c.clientHeight, r = Math.min(2, devicePixelRatio || 1); if (!w || !h) return; if (W !== w || H !== h) { W = w; H = h; c.width = w * r; c.height = h * r; }
     if (drag === null) { th = cl(th + v, -.85, .85); v *= .9; if (idle > .8) th += ((still ? -.25 : Math.sin(t * .7) * .5) - th) * Math.min(1, dt * 2.2); } if (o.base) LS.game.look = th;
     const k = h * size / FH, cx = w / 2, fy = h * foot, C = Math.cos(th), s = Math.sin(th), P = .3, rx = Math.min(w * .36, FW * k * .62), ry = rx * P; x.setTransform(r, 0, 0, r, 0, 0); x.clearRect(0, 0, w, h); x.imageSmoothingEnabled = true;
     if (o.base) base(x, cx, fy, rx, ry, th, t, col); notes(x, cx, fy, rx, k, t, col, -1, o);

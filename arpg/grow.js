@@ -54,7 +54,7 @@ const G = LS.grow = {
   BLUE: 20, PSMAX: 5,   // 青い魂1つぶんの経験値、セットできるパッシブの数
   cap: lb => 20 + lb * 10, total(l) { let t = 0; for (let i = 1; i < l; i++) t += D.need(i); return t; }, cost: (lv, lb) => 10 + Math.floor(lv * .5) + lb * 4,
   apNeed(k) { const m = RAR[D.ARKS[k].r].ap; let s = 0; return D.AP.map(v => s += Math.round(v * m)); }, got(k, ap = 0) { return G.apNeed(k).filter(v => ap >= v).length; },
-  arkSt(k, lv) { const a = D.ARKS[k], m = RAR[a.r].max, q = .4 + .6 * (lv - 1) / (m - 1), o = {}; for (const s in a.st) o[s] = a.st[s] * q; return o; }, arkUp(k, lv) { const r = RAR[D.ARKS[k].r]; return lv >= r.max ? null : { blue: Math.round((1 + lv * .5) * r.cost), coin: Math.round(60 * lv * r.cost) }; },
+  arkSt(k, lv, x = 0) { const a = D.ARKS[k], m = RAR[a.r].max, q = (.4 + .6 * (lv - 1) / (m - 1)) * (1 + x * D.LAPUP), o = {}; for (const s in a.st) o[s] = a.st[s] * q; return o; }, arkUp(k, lv) { const r = RAR[D.ARKS[k].r]; return lv >= r.max ? null : { blue: Math.round((1 + lv * .5) * r.cost), coin: Math.round(60 * lv * r.cost) }; },
   eqSt(k, p) { const o = {}, a = D.EQ[k]; for (const s in a.st) o[s] = a.st[s] * (1 + p * .1); return o; }, eqUp(k, p) { if (p >= 10) return null; const t = D.EQ[k].lv, m = t < 5 ? 'screw' : t < 12 ? 'gear' : 'reed'; return { coin: Math.round((60 + t * 40) * (p + 1)), mat: { [m]: 1 + (p / 3 | 0) } }; },
   ap: q => Math.round((8 + q.lv * 2) * (q.boss ? 1.5 : 1)),
   learn(id, t, lv) { const k = t === 'sk' ? 'sk' : 'mg'; return D.UNITS[id][k].filter((_, i) => lv >= D.LEARN[k][i]); },
