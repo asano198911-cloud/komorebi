@@ -1,7 +1,7 @@
 /* 保存は端末の中だけ。進み具合の計算（スタミナ・報酬・ランク）もここ */
 (() => {
 const K = 'lastsymphonia-v2', OLD = 'lastsymphonia-v1', D = LS.D, G = D.G, now = () => Date.now(), num = (v, a) => Number.isFinite(v) ? v : a;
-const def = () => ({ bgm: .6, se: .8, auto: false, wins: 0, coin: 0, stone: 50, blue: 0, red: 0, rank: 1, rexp: 0, st: G.stMax, stAt: 0, q: {}, items: {}, uexp: {}, parties: [['solfe'], ['solfe'], ['solfe']], pi: 0, sup: 'kanata', home: 'solfe', spd: 1, ark: {}, eq: {}, eqn: 0, ap: {}, set: {}, lb: {}, arena: {}, ga: {}, mi: {}, login: {}, gift: {}, buy: {}, talk: {}, evs: {}, gfx: 0, calm: matchMedia('(prefers-reduced-motion:reduce)').matches, tut: {}, skip: { story: false, intro: false, cut: false, win: false } });
+const def = () => ({ bgm: .6, se: .8, auto: false, wins: 0, coin: 0, stone: 50, blue: 0, red: 0, rank: 1, rexp: 0, st: G.stMax, stAt: 0, q: {}, items: {}, uexp: {}, parties: [['solfe'], ['solfe'], ['solfe']], pi: 0, sup: 'kanata', home: 'solfe', spd: 1, ark: {}, eq: {}, eqn: 0, ap: {}, set: {}, lb: {}, arena: {}, ga: {}, mi: {}, login: {}, gift: {}, buy: {}, talk: {}, evs: {}, gfx: 0, calm: !!globalThis.matchMedia?.('(prefers-reduced-motion:reduce)').matches, tut: {}, skip: { story: false, intro: false, cut: false, win: false } });
 /* 仲間になったキャラ。物語で加わる */
 const own = () => D.OWN.filter((id, i) => !i || D.QUESTS.some(q => q.join === id && d.q[q.id]?.c));
 const d = def(); let ok = true;
