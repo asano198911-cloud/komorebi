@@ -16,7 +16,9 @@ S = pathlib.Path(sys.argv[1]); R = pathlib.Path(__file__).resolve().parent.paren
 find = lambda n: next((p for e in ('png', 'jpg', 'jpeg', 'webp') if (p := S / f'{n}.{e}').exists()), None)
 # 身長（かみの先から足まで）が、絵の中で何画素か → ゲームの中の高さ
 SET = {'solfe': {'attack': (405, 66), 'ult': (440, 66), 'state': (680, 68), 'flip': ['weak', 'hurt', 'ready'], 'gap': [(1114, 1254), (341, 1200)]},
-  'dolce': {'attack': (472, 74), 'skill-move': (460, 74), 'ult': (536, 74), 'state': (700, 74), 'flip': []}}
+  'dolce': {'attack': (472, 74), 'skill-move': (460, 74), 'ult': (536, 74), 'state': (700, 74), 'flip': ['hurt']},
+  'aria': {'attack': (443, 68), 'skill-move': (465, 68), 'ult': (490, 68), 'state': (660, 68), 'flip': ['weak', 'hurt']},
+  'grave': {'attack': (415, 72), 'skill-move': (465, 72), 'ult': (420, 72), 'state': (620, 72), 'flip': ['weak', 'hurt', 'ready']}}
 def clean(rgb, m):
     i = nd.distance_transform_edt(~m, return_distances=False, return_indices=True); return np.dstack([rgb[i[0], i[1]], m * 255]).astype(np.uint8)
 def size(a, z):
@@ -36,7 +38,8 @@ def anchor(a):
 def attack(c, name='attack', cols=3, rows=4, mark='a'):
     a = np.array(Image.open(find(f'{c}-{name}')).convert('RGB')).astype(int); r, g, b = a[..., 0], a[..., 1], a[..., 2]
     k = a[4:12, 4:12].mean((0, 1)); key = (g - np.maximum(r, b) if k[1] > 180 and k[0] < 90 else np.minimum(r, b) - g) > 70; m = nd.binary_erosion(~key, iterations=2); m = nd.binary_opening(m, iterations=1); px = clean(a.astype(np.uint8), m); h, H = SET[c].get(name) or SET[c]['attack']
-    for i, (p, _, _) in enumerate(parts(px, cols, rows, 3000)):
+    for i, (p, _, _) in enumerate(parts(px, cols, rows, 600 if c == 'aria' else 3000)):
+        if mark == 'state' and ['weak', 'hurt', 'down', 'ready', 'stand', 'guard'][i] in SET[c]['flip']: p = p[:, ::-1]
         A, y = anchor(p); ft = np.where(A[int(y - h * .09):y + 1].any(0))[0]; yield ['weak', 'hurt', 'down', 'ready', 'stand', 'guard'][i] if mark == 'state' else f'u{i + 1}' if mark == 'u' else f'{mark}{i // cols + 1}{i % cols + 1}', p, (ft.min() + ft.max()) / 2, y, H / h
 def state(c):
     if not SET[c].get('gap'): yield from attack(c, 'state', 3, 2, 'state'); return   # 一色の背景なら、動きの絵と同じ切りぬき方
@@ -62,7 +65,7 @@ def sheet(name, W, jobs):
         if find(f'{c}-{n}'):
             for k, p, x, y, q in g(c): z = Z * q; cells[k] = (size(p, z), x * z, y * z, 1 / Z)   # 1単位=3.114画素は、いまの戦闘の絵と同じ細かさ
     if not cells: return
-    x = y = rh = 0; im = Image.new('RGBA', (W, 2048)); M = {}
+    x = y = rh = 0; im = Image.new('RGBA', (W, 4096)); M = {}
     for n, (a, ax, ay, k) in sorted(cells.items(), key=lambda q: -q[1][0].shape[0]):
         h, w = a.shape[:2]
         if x + w + 4 > W: x = 0; y += rh + 4; rh = 0
