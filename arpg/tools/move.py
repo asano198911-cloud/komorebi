@@ -4,6 +4,7 @@
   <キャラ>-skill-move  特技 3つ×4コマ（背景は一色）   → s11 s12 … s34
   <キャラ>-ult  超必殺技 8コマ（背景は一色）→ u1〜u8。大きく映すので、別の img/<キャラ>-ult.webp に細かいまま入れる
   <キャラ>-fx   光 4段×4コマ（黒い背景）。1段め=通常攻撃、2〜4段め=特技1〜3 → img/<キャラ>-fx.webp（4×4の等分。黒は透明に）
+  <キャラ>-fx-ult 超必殺技の光 8コマ（4×2、黒い背景）→ img/<キャラ>-fx-ult.webp
   <キャラ>-state   瀕死・被弾・戦闘不能／必殺技・勝利・防御（白い背景、下に文字）→ weak hurt down ready stand guard
 絵は描きなおさない。背景と文字を消し、大きさをそろえ、左向きの絵は裏返して、1枚にならべるだけ。"""
 import json, pathlib, re, sys
@@ -74,7 +75,7 @@ def light(c, n, cols, rows, px):
         A = np.clip((f.max(-1) - 14) / 241, 0, 1); rgb = np.clip(f / np.maximum(f.max(-1, keepdims=True), 1) * 255, 0, 255); o.paste(Image.fromarray(np.dstack([rgb, A * e[None] * e[:, None] * 255]).astype(np.uint8)), (x * px, y * px))
     p = O / f'{c}-{n}.webp'; o.save(p, quality=82, method=6, alpha_quality=80); print(p.stem, o.size, p.stat().st_size // 1024, 'KB')
 for c in SET:
-    light(c, 'fx', 4, 4, 384)
+    light(c, 'fx', 4, 4, 384); light(c, 'fx-ult', 4, 2, 512)
     sheet(c + '-move', 1024, [(c, 'attack', attack, 3.114), (c, 'skill-move', lambda c: attack(c, 'skill-move', 4, 3, 's'), 3.114), (c, 'state', state, 3.114)])
     sheet(c + '-ult', 2048, [(c, 'ult', lambda c: attack(c, 'ult', 4, 2, 'u'), 5.6)])
 f.write_text('/* tools/move.py が作るファイル。直接書きかえない。img/<キャラ>-move.webp の中の位置 [x,y,幅,高さ,基準x,基準y,倍率] */\nLS.MMAP=' + json.dumps(MAP, separators=(',', ':')) + ';\n')
