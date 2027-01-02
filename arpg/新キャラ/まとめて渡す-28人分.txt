@@ -1,0 +1,295 @@
+You are drawing game art for 28 characters. Please make ALL 141 images listed here. I attached one reference sheet with the 28 characters; each cell shows a number and an id.
+
+# HOW TO WORK
+- Make one separate image file per sheet. Never combine different characters or different sheets in one image.
+- Work in the order of the CHARACTER CARDS. For each character make 5 images in this order: TYPE 1, 2, 3, 4, 5. Brio (17) has one extra image first.
+- File names: id-skill-move.png, id-ult.png, id-fx.png, id-fx-ult.png, id-cutin.png (example: rustica-ult.png).
+- Do not ask me questions between images. Keep going by yourself. If you reach a limit, stop and write only the name of the next file. When I write "next", continue from that file without repeating finished ones.
+- Before each image, look again at that character in the reference sheet and read that character's card. Face, hair, clothes, colors and weapon must match the reference sheet. The gray background, numbers and names in the reference sheet must not appear in the art. The cells are not to scale with each other.
+- After each image, check the grid, the number of poses, the facing direction and the weapon. If something is wrong, redo that image once.
+
+# COMMON STYLE A (for character sheets: TYPE 0, 1, 2)
+Original character, not based on any existing game or anime. Authentic 16-bit console era RPG pixel art from the 1990s, hand-placed pixels: crisp square pixels all of one equal size, a limited palette of about 32 colors, 3 to 4 flat shades per color with clean hard-edged bands, a dark colored one-pixel outline, small bright highlights on hair and metal, light from the upper left. No blur, no smooth gradients, no anti-aliasing, no airbrush, no 3D look, no mixed pixel sizes. Each sprite is about 84 pixels tall, enlarged with nearest-neighbor scaling so the square pixels are clearly visible. Use the same pixel size and the same character size in every sheet. Same body size in every cell, the whole weapon visible, wide empty space between cells. Exactly the same weapon, hairstyle, clothes and colors in every cell, clothes undamaged. Feet, hair, cloth and weapon tips stay completely inside their own cell, nothing cut off at a cell edge. No motion lines, no dust, no ground cracks. No light, no slash effects, no projectiles, because effects are drawn separately. Plain flat pure green #00FF00 background (or the BACKGROUND written on the card), no colored light on the character, no ground, no cast shadow, no text, no numbers, no logo, no frame, no grid lines.
+
+# COMMON STYLE B (for light effect sheets: TYPE 3, 4)
+Effect-only animation sheet for a fantasy action RPG, authentic 16-bit console era spell effects from the 1990s: crisp chunky square pixels all of one equal size (about 60 pixels across each cell, enlarged with nearest-neighbor scaling), a limited palette of 5 to 6 steps from white core to saturated color to dark rim, hard-edged color bands, fading shown by scattered and dithered pixels. No blur, no soft airbrush glow, no smooth gradients. Pure black #000000 background in every cell, every effect is complete inside its cell with an empty black margin on all four sides, nothing touches or is cut off by a cell edge, not even at the top or bottom. No people, no hands, no text, no numbers, no frame, no white separator lines between cells, no grid lines.
+
+# THE SHEET TYPES
+
+TYPE 0 (only brio-battle.png), use STYLE A and LOOK:
+Basic motion sheet, three-heads-tall proportions, side view facing RIGHT in every cell. Landscape 2048x1536, an even grid of 4 columns x 3 rows, 12 poses in total, one pose per cell. 1 ready stance breathing in, 2 the same stance breathing out, 3 to 6 a four-step running cycle, 7 knocked backward by a hit, leaning back to the left while still facing right, 8 lying unconscious on the ground with any weapon beside, 9 a proud victory pose, 10 badly tired, down on one knee, 11 guarding firmly, 12 a powerful charging stance just before a special attack. No blood. Every pose faces RIGHT, including the hit and kneeling poses.
+
+TYPE 1, id-skill-move.png, use STYLE A, LOOK and SKILL:
+Skill motion sheet, three-heads-tall proportions, side view facing RIGHT in every cell, bold classic RPG battle sprite key poses with strong readable silhouettes, cape, hair and cloth swinging with the motion. Landscape 2048x1536, an even grid of 4 columns x 3 rows, 12 poses in total, one pose per cell. Each row is one skill read left to right: preparation, release, the peak of the action, recovery. Row 1 = SKILL (1), row 2 = SKILL (2), row 3 = SKILL (3). Every pose clearly different, big dynamic motion.
+
+TYPE 2, id-ult.png, use STYLE A, LOOK and ULT:
+Ultimate attack motion sheet, three-heads-tall proportions, side view facing RIGHT in every cell, bold classic RPG battle sprite key poses with strong readable silhouettes, cape, hair and cloth swinging with the motion, dramatic and exaggerated. Landscape 2048x1024, an even grid of 4 columns x 2 rows, 8 poses in total, one pose per cell, read left to right, top to bottom. Pose 1: slowly beginning ULT (1). Pose 2: the same pose at its full height, cloth and hair blown upward. Pose 3: a deep crouch gathering strength. Pose 4: ULT (2), body stretched to the limit. Pose 5: ULT (3). Pose 6: a full-body spin continuing that attack. Pose 7: the final blow, ULT (4). Pose 8: standing calmly with the weapon at rest, eyes closed. Every pose clearly different.
+
+TYPE 3, id-fx.png, use STYLE B, COLOR and FX (light only, no character):
+Main color = COLOR. Square 2048x2048, an even grid of 4 columns x 4 rows, 16 cells. Each row is one effect animated left to right: a thin beginning, growing, the brightest and largest moment, breaking into fading particles. Row 1: the trail and hit spark of a normal attack moving to the right. Row 2 = FX (1), row 3 = FX (2), row 4 = FX (3). Same center point in every cell of a row, wide black space between cells.
+
+TYPE 4, id-fx-ult.png, use STYLE B, COLOR and FX-ULT (light only, no character):
+Main color = COLOR. Landscape 2048x1024, an even grid of 4 columns x 2 rows, 8 cells, epic scale, read left to right, top to bottom. Cells 1 and 2 = the beginning and the peak of FX-ULT (1), cells 3 and 4 = FX-ULT (2), cells 5 and 6 = FX-ULT (3), cells 7 and 8 = FX-ULT (4). Cell 8 is the biggest and brightest of all.
+
+TYPE 5, id-cutin.png, use LOOK, COLOR and CUTIN (do not use STYLE A):
+Original character. Dramatic close-up cut-in illustration. Authentic 16-bit console era RPG event portrait from the 1990s, large hand-pixeled artwork: crisp square pixels all of one equal size, limited palette, flat shades with clean hard-edged bands and a little dithering, dark colored outline. No blur, no smooth gradients, no 3D look. Composition: face and shoulders, CUTIN, looking to the right, weapon crossing diagonally in front, hair and clothes blown by strong wind. Dark background with COLOR and diagonal speed lines. Fully clothed. Wide landscape 1536x640, face slightly left of center, completely inside the image, nothing important near the edges. The painting fills the whole canvas to every edge, no border line. No text, no logo, no frame.
+
+# CHARACTER CARDS
+
+### 03 rustica
+LOOK: an adult warrior with short brown hair, brown leather armor, round steel shoulder plates, steel arm and knee guards, olive trousers and brown boots; weapon: a long wooden mace with a big spiked iron ball head
+COLOR: green wind and glowing leaves
+SKILL: (1) raising the mace high and smashing it down / (2) striking the ground with the mace, body low / (3) standing the mace upright and breathing deeply
+ULT: (1) one hand on the ground, mace on the shoulder / (2) standing firm while being lifted upward, mace back / (3) the mace swung far behind the head in mid-air / (4) mace smashed into the ground, crouching
+FX: (1) a heavy impact burst with flying wood splinters and green light / (2) thick glowing roots bursting out of the ground / (3) a warm green dome of light with small flowers
+FX-ULT: (1) flowers and grass of green light blooming in a ring / (2) giant roots twisting upward / (3) a colossal wooden hammer made of glowing trunks / (4) a huge tree of light breaking out of cracked ground
+CUTIN: a steady honest look, mace gripped in both hands
+
+### 04 nox
+LOOK: an adult assassin in a dark navy-gray hood and mask with the face in shadow, a flowing dark cloak, dark clothes with a brown belt and dark boots; weapon: two silver short swords with golden guards, one in each hand
+COLOR: violet shadow
+SKILL: (1) dashing low past the enemy with both blades out / (2) throwing a dagger into the ground, one hand out / (3) turning around with one final decisive slash
+ULT: (1) a silent bow with daggers crossed / (2) sinking low, cloak wrapping around the body / (3) leaping with both blades wide open / (4) kneeling with the daggers held back, cloak settling
+FX: (1) a thin horizontal slash of violet shadow / (2) spiky shadows gripping from the ground / (3) a dark orb split by a white-violet cut
+FX-ULT: (1) a pool of violet shadow spreading / (2) a rising column of dark smoke / (3) many shadow blades pointing inward in a circle / (4) a giant cross-shaped violet explosion
+CUTIN: cold narrow eyes shining between the hood and mask
+
+### 05 maschera
+LOOK: an adult masked duelist with brown tied-back hair, a wide brown hat with a red band and a white feather, a silver-white half mask, a white cravat, a navy vest with gold trim, white sleeves, a brown cape, navy trousers and brown boots; weapon: a slender silver rapier with a silver cup guard
+COLOR: violet shadow
+SKILL: (1) a rapid series of thrusts, free hand behind the back / (2) hiding behind the cape with a turn / (3) flicking a rose from the rapier tip
+ULT: (1) a theatrical bow with the hat in hand / (2) throwing the cape wide / (3) leaping with the rapier extended / (4) a final lunge, then holding the pose
+FX: (1) many fine violet thrust lines with small star sparks / (2) a shadow copy shape dissolving into violet smoke / (3) a dark red rose of light opening and bursting into petals
+FX-ULT: (1) violet stage light beams from below / (2) huge flowing curtains of dark red light / (3) large glowing white masks floating in a ring / (4) a giant rose-shaped violet and red explosion
+CUTIN: a mysterious smile under the white mask, hat tilted
+
+### 06 fine
+LOOK: an adult holy reader with blonde hair and blue eyes, a white veil with a golden headband, a long white robe with gold embroidery and a small gold necklace; weapon: an old parchment scroll
+COLOR: warm white-gold light
+SKILL: (1) tracing the open scroll with one finger / (2) raising one hand in a calm stopping gesture / (3) hugging the scroll to the chest, head bowed
+ULT: (1) unrolling the scroll in front, eyes closed / (2) floating upward, robe and veil spreading / (3) both arms spread wide in the air / (4) hands pressed together, head bowed
+FX: (1) one line of glowing abstract golden symbols flying to the right / (2) a golden ring that freezes and cracks like glass / (3) gentle white-gold light rising like pages
+FX-ULT: (1) a circle of glowing abstract symbols / (2) ribbons of golden symbols spiralling upward / (3) two gigantic vertical bars of white-gold light / (4) a vast silent explosion of white-gold light
+CUTIN: serene half-closed eyes, the scroll glowing beside the face
+
+### 07 shinco
+LOOK: an adult rogue with spiky brown hair, a blue headband with two long ends, a blue scarf and sleeveless blue shirt, brown gloves, blue trousers, a brown belt pouch and brown boots; weapon: two curved silver daggers, one in each hand
+COLOR: pale blue ice
+SKILL: (1) two slashes with a teasing pause between them / (2) throwing one dagger with a big arm swing / (3) sliding low along the ground
+ULT: (1) bouncing lightly on the feet, daggers ready / (2) sprinting extremely fast, body low / (3) leaping with both daggers raised / (4) sliding to a stop, one hand on the ground
+FX: (1) two offset crescent slashes of pale blue ice / (2) a spinning dagger of ice leaving a circular trail / (3) a low wave of snow and small ice crystals
+FX-ULT: (1) swirling snow around the feet / (2) a long rushing snow cloud / (3) two colossal crossed blades of ice / (4) an avalanche bursting into ice shards
+CUTIN: a playful wink and a confident smile
+
+### 08 lumiera
+LOOK: an adult light mage with long wavy blonde hair, blue eyes, a golden circlet, a long white dress robe with a short white cape and gold trim; weapon: a long golden staff topped with a golden crescent around a glowing golden orb
+COLOR: warm white-gold light
+SKILL: (1) pointing the staff straight ahead / (2) waving the staff in a slow circle / (3) striking the ground with the staff end
+ULT: (1) cupping a hand around the golden orb / (2) floating up with the staff raised high / (3) spinning with the staff held out / (4) standing with both hands on the staff, smiling
+FX: (1) a straight beam of warm light with small stars / (2) three golden rings of light expanding / (3) a lantern-like globe of light brightening everything
+FX-ULT: (1) small warm lantern lights appearing / (2) a rotating lighthouse beam / (3) a great wave of golden light / (4) a sunrise-like explosion of white-gold light
+CUTIN: a gentle determined look lit by the glowing orb
+
+### 09 bordone
+LOOK: an adult giant knight in full dark gray plate armor with a closed helmet, a blue waist cloth with gold trim and a brown belt; weapon: a spiked iron mace in one hand and a large gray kite shield with a star emblem in the other
+COLOR: green wind and glowing leaves
+SKILL: (1) slamming the shield bottom on the ground / (2) bracing firmly behind the shield / (3) thrusting the shield forward with the whole body
+ULT: (1) feet planted wide, shield upright / (2) lifting the shield above the head / (3) dropping from above, shield pointed down / (4) kneeling behind the planted shield
+FX: (1) low heavy shock rings of green light along the ground / (2) a tall wall of glowing wood and leaves / (3) a wide blast of green wind
+FX-ULT: (1) glowing roots spreading over the ground / (2) tree trunks of light rising up / (3) a colossal shield of green light falling / (4) a massive ground shockwave with a storm of leaves
+CUTIN: glowing eyes behind the visor slit above the shield edge
+
+### 10 pizzica
+LOOK: an adult dancer with a brown ponytail tied with a pink ribbon, a pink and gold dance costume with a long flowing skirt, golden bracelets and sandals; weapon: small golden hand cymbals with long pink ribbons, one in each hand
+COLOR: green wind and glowing leaves
+SKILL: (1) snapping a long ribbon straight forward / (2) clashing the small cymbals and dancing on tiptoe / (3) spinning fast with both arms out
+ULT: (1) a dancer's curtsy / (2) leaping upward step by step / (3) spinning in the air, ribbons making a circle / (4) a final pose with one arm raised
+FX: (1) a pink ribbon-shaped trail ending in a flower burst / (2) small golden sound rings and green sparkles in a ring / (3) a whirlwind of pink petals and green wind
+FX-ULT: (1) a ring of pink flowers opening / (2) a spiral of petals rising / (3) a giant ring of flowing pink ribbons / (4) an enormous flower of light bursting into petals
+CUTIN: a bright cheerful smile, ribbons flowing around the face
+
+### 11 notte
+LOOK: an adult night thief with a black hood and mask, brown bangs and sharp eyes clearly visible, a round silver clasp, dark leather clothes with brown belts and pouches, and a flowing black cloak; weapon: two curved silver short swords, one in each hand
+COLOR: violet shadow
+SKILL: (1) one wide arcing slash / (2) wrapping the cloak around and crouching / (3) holding both blades up, catching moonlight
+ULT: (1) standing still, cloak blowing, both blades lowered / (2) leaping high with the cloak spread like wings / (3) a full-body slash in mid-air / (4) landing low with both blades held back
+FX: (1) a large crescent moon slash in violet / (2) black mist with two tiny lights / (3) small violet stars falling and going out
+FX-ULT: (1) a dark violet moon rising from below / (2) bat-shaped shadows spiralling upward / (3) a gigantic pale violet full moon / (4) the full moon split in two and exploding
+CUTIN: sharp eyes under the black hood, blades reflecting moonlight
+
+### 12 ostin
+LOOK: an adult elderly scholar with combed-back gray hair, round glasses, a long blue coat with white fur trim and a short cape collar, and brown boots; weapon: a thick brown leather book held open in one hand
+COLOR: pale blue ice
+SKILL: (1) reading aloud while waving a finger / (2) turning a page with a calm gesture / (3) opening the book wide with both hands
+ULT: (1) adjusting the glasses, book open / (2) robe and pages blown upward while reading / (3) raising one hand to the sky / (4) closing the book firmly
+FX: (1) four small ice needles flying in a row / (2) a pale blue magic circle that freezes the ground / (3) layers of snowflake shapes stacking and growing
+FX-ULT: (1) glowing pages floating in a ring / (2) a blizzard spiralling up from below / (3) a colossal snowflake / (4) a tower of ice rising and shattering
+CUTIN: stern eyes behind shining glasses, book pages glowing
+
+### 13 volta
+LOOK: an adult brawler with spiky dark brown hair, a sleeveless blue vest with gold trim, a torn blue waist cloth, a brown belt, dark trousers and black boots; weapon: spiked black iron gauntlets on both fists
+COLOR: golden lightning
+SKILL: (1) winding up and throwing one huge punch / (2) clashing both gauntlets together / (3) spinning with both arms out
+ULT: (1) both fists raised to the sky, roaring / (2) jumping straight up, one fist forward / (3) falling with both fists above the head / (4) fist buried in the ground, head down
+FX: (1) a round bell-shaped burst of golden lightning / (2) electric arcs circling between two points / (3) a circular ring of crackling lightning
+FX-ULT: (1) lightning crawling over the ground / (2) a rising pillar of lightning / (3) a colossal fist made of golden lightning / (4) a huge dome-shaped lightning explosion
+CUTIN: a fierce grin, spiked gauntlet clenched with sparks
+
+### 14 scherza
+LOOK: an adult jester musician with light brown hair, a green and orange jester hat with golden bells, a cream pointed collar, green and orange striped clothes with yellow sleeves and curly-toed shoes; weapon: a round wooden lute
+BACKGROUND for the character sheets (instead of green): Plain flat pure magenta #FF00FF background, no magenta light on the character
+COLOR: golden lightning
+SKILL: (1) strumming very fast while leaning forward / (2) a backflip while holding the lute / (3) dancing on one foot while playing
+ULT: (1) an exaggerated bow with the lute behind the back / (2) tumbling upward through the air / (3) playing the lute wildly in mid-air / (4) arms wide open, one knee bent, laughing
+FX: (1) many small golden music notes with lightning sparks / (2) a looping golden trail with notes / (3) a lightning bolt bouncing in a zigzag between three stars
+FX-ULT: (1) golden spotlights from below / (2) a spiral of golden notes / (3) a colossal music note made of lightning / (4) fireworks and lightning exploding together
+CUTIN: a big mischievous laugh, lute in front
+
+### 15 tremo
+LOOK: an adult martial artist with short dark brown hair, a tan sleeveless training uniform, a brown belt, brown trousers, white wrist wraps and bare feet; weapon: bare fists with white wrist wraps, no weapon
+NOTE: fights with bare hands. Never draw any weapon. Where a rule mentions a weapon, use the bare hands or relaxed arms.
+COLOR: golden lightning
+SKILL: (1) a rapid flurry of punches / (2) a rising uppercut leap / (3) breathing out with palms together
+ULT: (1) a wide low stance, fists at the hips / (2) dashing with one fist pulled back / (3) hanging in mid-air, fist drawn to the limit / (4) one final straight punch, body fully extended
+FX: (1) dozens of small golden fist-shaped sparks / (2) a vertical rising lightning trail / (3) a calm golden aura of thin electric lines
+FX-ULT: (1) a calm golden aura rising from the ground / (2) a zigzag lightning path rushing to the right / (3) a colossal sphere of lightning / (4) a giant shockwave and lightning blast bursting outward
+CUTIN: intense focused eyes behind a raised fist
+
+### 16 presta
+LOOK: an adult swashbuckler with wavy brown hair, a wide teal hat with a white feather, a teal vest and cape with gold trim, a white cravat and sleeves, brown gloves, dark trousers and brown boots; weapon: a slim silver rapier with a golden hand guard
+COLOR: golden lightning
+SKILL: (1) three lightning-fast lunges / (2) running so fast the body leans almost flat / (3) tipping the hat with a flourish
+ULT: (1) one hand on the hat brim, rapier lowered / (2) an explosive sprint start / (3) leaping with the rapier straight ahead / (4) standing with the back turned, rapier held out
+FX: (1) three parallel golden thrust lines / (2) a long horizontal streak of lightning / (3) a golden feather of light with sparkles
+FX-ULT: (1) a wind ring with small sparks / (2) many parallel lightning speed lines / (3) a colossal rapier of golden light / (4) countless crossing slash lines exploding with lightning
+CUTIN: a daring smile under the feathered hat
+
+### 17 brio
+LOOK: an adult swordsman with spiky orange-red hair, a red tunic with gold trim, steel shoulder plates, brown leather belts and gloves, dark trousers and brown boots; weapon: a huge, very wide and thick steel greatsword with a dark gray panel along the center of the blade, pale steel edges and a thick golden guard
+EXTRA FIRST IMAGE: make brio-battle.png with TYPE 0. The sword must be very wide and thick, with a dark gray center panel, pale steel edges and a thick golden guard, exactly as in the reference sheet, the same size in every pose, never thin or bright.
+COLOR: orange flame
+SKILL: (1) two heavy stepping slashes / (2) planting the sword and roaring / (3) stabbing the sword into the ground
+ULT: (1) holding the sword upright in front of the face / (2) charging with the sword dragged behind / (3) leaping with the sword far behind the head / (4) sword driven into the ground, standing proud
+FX: (1) two thick crossing slash trails of orange flame / (2) a red-orange aura burst with rising flames / (3) a line of fire pillars erupting
+FX-ULT: (1) a spiral of fire around a vertical line / (2) a wave of fire racing to the right / (3) a colossal flaming greatsword / (4) a giant fiery explosion with embers
+CUTIN: a burning passionate stare behind the greatsword blade
+
+### 18 agita
+LOOK: an adult ninja in a dark purple outfit and hood with a steel forehead plate, a mask, a dark red scarf with two long dark red headband ends, brown arm wraps and dark split-toe shoes; weapon: two steel kunai blades, one in each hand
+COLOR: orange flame
+SKILL: (1) throwing three kunai in a fan / (2) making a hand sign in front of the chest / (3) crouching and leaping backward
+ULT: (1) fast hand signs, head lowered / (2) splitting stance, body low, arms crossed / (3) throwing with the whole body in mid-air / (4) landing on one knee, two fingers raised
+FX: (1) three small fire trails flying to the right / (2) a ring of orange flame rising around a center / (3) a round burst of dark smoke with embers
+FX-ULT: (1) a circular seal of fire on the ground / (2) human-shaped flames rising in a row / (3) a colossal spinning star-shaped blade of fire / (4) a gigantic fire whirl exploding
+CUTIN: sharp eyes between the hood and mask, two fingers raised
+
+### 19 viva
+LOOK: an adult festival warrior dancer with long wavy dark brown hair, a red flower and colorful feathers in the hair, a patterned headband, a colorful patterned top and fringed skirt in gold, red and teal, arm bands and brown leg wraps; weapon: a short spear with a silver blade decorated with colorful feathers
+COLOR: orange flame
+SKILL: (1) a back-bending spin with the spear / (2) twirling the short spear and stepping to the rhythm / (3) a cartwheel while holding the spear
+ULT: (1) stamping the feet with arms raised / (2) leaping high with arms and spear spread like wings / (3) spinning in the air, spear whirling, hair and skirt flying / (4) a proud final dance pose, the spear raised high
+FX: (1) a hoop of bright festival fire / (2) colorful sparks and small flames bouncing in a ring / (3) a rolling wheel of fire with feathers
+FX-ULT: (1) a circle of small bonfires / (2) fiery feathers spiralling upward / (3) a colossal bird shape made of fire / (4) huge colorful fireworks and flames bursting
+CUTIN: a radiant laughing smile, feathers and flower in the hair
+
+### 20 caldo
+LOOK: an adult fire mage with flame-like orange and yellow hair standing up, a dark red hooded robe with gold trim, a brown belt, dark trousers and brown boots; weapon: a brown staff with a golden claw holding a red crystal
+COLOR: orange flame
+SKILL: (1) a wide staff swing throwing fire / (2) holding one open hand to the chest / (3) striking the ground with the staff
+ULT: (1) both hands on the staff, gathering power / (2) floating up, robe blazing upward / (3) one hand raised to the sky / (4) staff thrust forward, robe blown back
+FX: (1) a wide fan-shaped wave of fire / (2) a warm circular shield of flame / (3) a volcano-like fountain of fire
+FX-ULT: (1) embers gathering into a center / (2) a tall fire tornado / (3) a colossal burning sun / (4) the sun crashing down in a crown-shaped explosion
+CUTIN: a hot-blooded smirk lit from below by a flame in the palm
+
+### 21 elegia
+LOOK: an adult sister in a long navy habit and navy veil with a white headband and collar, blonde bangs and a small gold necklace; weapon: a long staff with a silver ring-shaped ornament at the top
+COLOR: pale blue ice
+SKILL: (1) catching a teardrop in the palm / (2) singing with the staff held out / (3) kneeling in prayer with the staff
+ULT: (1) both hands on the staff, head bowed / (2) floating upward, habit and veil drifting as if underwater / (3) one arm opened wide and the staff raised in the air / (4) kneeling with the staff raised
+FX: (1) a single glowing drop falling and freezing into a crystal / (2) thin stained-glass-like ice shapes spreading / (3) slender icicles falling from above
+FX-ULT: (1) ripples of pale blue light on water / (2) glowing bubbles and water light rising / (3) a vast sheet of ice overhead, complete inside the cell / (4) the ice sheet shattering with light pouring down
+CUTIN: a sad gentle face with one glowing tear, the silver staff beside the face
+
+### 22 lento
+LOOK: an adult huge northern warrior with combed-back brown hair, a thick brown beard, a pale fur mantle and a brown cape, brown leather armor and fur-trimmed boots; weapon: a huge double-bladed steel battle axe with a wooden handle
+COLOR: pale blue ice
+SKILL: (1) a very long wind-up and one enormous swing / (2) stomping the ground / (3) a deep roar with the axe held low
+ULT: (1) axe on the shoulder, breathing out white breath / (2) walking forward slowly against a blizzard / (3) leaping with the axe raised behind the back / (4) axe buried in the ground, crouching
+FX: (1) a broad slow crescent of heavy ice / (2) a ring of ice spikes spreading outward / (3) a blast of freezing breath and snow
+FX-ULT: (1) frost spreading over the ground / (2) a swirling blizzard column / (3) a colossal axe of ice / (4) a glacier splitting open and exploding
+CUTIN: a stern bearded face, white breath, axe blade beside the cheek
+
+### 23 nenia
+LOOK: an adult reaper in a torn dark purple-black hooded cloak, with a friendly stylized white skull face and small glowing violet eyes, a purple cloth at the waist and dark boots; weapon: a tall brown-handled scythe with a large curved silver blade
+COLOR: violet shadow
+SKILL: (1) a slow graceful reaping motion / (2) holding out a hand with a floating light / (3) striking the ground with the scythe end
+ULT: (1) hugging the scythe, head lowered / (2) rising into the air, robe spreading like smoke / (3) the scythe raised far above the head / (4) drifting down with the scythe behind, one hand out
+FX: (1) a large violet crescent with fading wisps / (2) small violet will-o-wisp flames in a ring / (3) a dark arched gate of shadow opening
+FX-ULT: (1) violet mist pouring over the ground / (2) many small violet lights floating upward / (3) a colossal spectral scythe / (4) darkness closing and bursting into violet light
+CUTIN: a quiet stylized white skull face with softly glowing violet eyes under the hood
+
+### 24 gloria
+LOOK: an adult holy knight with short blonde hair and blue eyes, golden plate armor over dark blue clothes, a long white cape and a white waist cloth; weapon: a long silver sword with a golden guard
+COLOR: warm white-gold light
+SKILL: (1) one shining diagonal slash / (2) holding the sword upright before the chest / (3) raising the sword to the sky
+ULT: (1) kneeling with the sword upright / (2) rising upward with the cape spreading like wings / (3) sword raised high with both hands in mid-air / (4) a final full-body downward slash
+FX: (1) a wide crescent of white-gold light / (2) a golden dome of light with a sun shape / (3) a pillar of light falling from above
+FX-ULT: (1) a sun-shaped circle of light / (2) two great wings of white-gold light / (3) a colossal sword of light pointing down / (4) a sunrise explosion with radiating beams
+CUTIN: noble determined eyes, the shining sword held upright beside the face
+
+### 25 solenne
+LOOK: an adult priest with short brown hair, a tall white and navy ceremonial hat with gold trim, a white robe with navy and gold vestments and a navy cape; weapon: a long brown staff topped with a golden ring-shaped ornament
+COLOR: warm white-gold light
+SKILL: (1) holding the staff forward gently / (2) raising the staff in blessing / (3) bringing the staff down firmly
+ULT: (1) both hands on the staff, eyes closed / (2) arms slowly opening, robe lifted by light / (3) the staff raised to the sky with both hands / (4) the staff planted upright, one arm open, face calm
+FX: (1) soft golden light drops rising with small bells / (2) a clean white ring of light expanding / (3) a single heavy pillar of white-gold light
+FX-ULT: (1) a circle of warm light / (2) many small golden bells rising / (3) a colossal golden bell / (4) golden sound rings and light exploding outward
+CUTIN: a peaceful face, the golden staff beside it
+
+### 26 carillon
+LOOK: an adult bell keeper with brown hair, a pale blue hood, a white robe with a blue and gold front panel, a blue cape and brown boots; weapon: a golden staff with a curved ring at the top in one hand and a golden hand bell in the other
+COLOR: warm white-gold light
+SKILL: (1) ringing the hand bell once with a calm gesture / (2) turning the staff backward in a circle / (3) holding the staff high
+ULT: (1) listening with the hand bell near the ear / (2) floating upward with the staff / (3) staff raised straight above the head / (4) striking the ground with the staff
+FX: (1) two thin golden clock hands sweeping around / (2) a golden clock-face ring turning, with no numbers / (3) a golden bell of light with strong sound rings
+FX-ULT: (1) a glowing clock-face circle without numbers / (2) golden gears spiralling upward / (3) two colossal clock hands of light meeting at the top / (4) a giant golden bell shape bursting into rings of light
+CUTIN: mysterious calm eyes under the hood, bell glowing beside the face
+
+### 27 ario
+LOOK: an adult dragoon-like knight in blue armor with a blue helmet decorated with white wings, dark under-clothes and blue boots; weapon: a long spear with a wide three-pointed silver blade
+COLOR: golden lightning
+SKILL: (1) diving straight down with the spear / (2) spinning the spear overhead / (3) throwing the spear with the whole body
+ULT: (1) spear upright, helmet wings shining / (2) soaring straight up, spear pointing to the sky / (3) hanging in the sky, spear pulled back / (4) spear driven into the ground after the dive
+FX: (1) a vertical lightning dive trail with a ground burst / (2) a wind and lightning whirl / (3) a spear-shaped bolt of lightning flying to the right
+FX-ULT: (1) a wind ring with golden sparks / (2) a spiral of lightning rising / (3) a colossal three-pointed spear of lightning pointing down / (4) an enormous lightning strike and round explosion
+CUTIN: a brave look under the winged helmet, spear blade in front
+
+### 28 vetra
+LOOK: an adult snow archer in a light blue hood with white fur trim, a light blue coat and cape, brown gloves and belts, dark trousers, brown fur boots and a quiver of ice-feathered arrows; weapon: a pale blue bow shaped like ice with an ice-tipped arrow
+COLOR: pale blue ice
+SKILL: (1) a long careful aim and release / (2) holding the bow upright and creating a barrier / (3) snapping the fingers
+ULT: (1) breathing on the bow, eyes closed / (2) running upward on ice steps / (3) drawing a huge shot in mid-air / (4) landing with the bow lowered, cape settling
+FX: (1) a thin crystal-clear ice arrow with a long trail / (2) a transparent wall of ice glass / (3) several ice crystals shattering one after another
+FX-ULT: (1) frost patterns spreading in a circle / (2) floating plates of ice rising / (3) a colossal ice arrow pointing to the lower right / (4) a giant stained-glass-like ice window shattering
+CUTIN: clear focused eyes over the glowing ice arrow
+
+### 29 scolto
+LOOK: an adult desert swordsman with a sand-colored turban and face cloth, dark brown skin, loose sand-colored clothes, a brown sash and boots; weapon: one wide curved scimitar with a golden guard
+COLOR: orange flame
+SKILL: (1) a low stance and one flowing slash / (2) swaying with a shifting stance / (3) spinning the scimitar above the head
+ULT: (1) standing still, sash blowing, blade lowered / (2) riding upward on a wave, body low / (3) leaping with the scimitar raised / (4) sliding to a stop, blade held out to the side
+FX: (1) a hot orange crescent with grains of sand / (2) wavering heat-haze flames in human shapes / (3) a whirling sandstorm with embers
+FX-ULT: (1) glowing sand flowing in a ring / (2) a towering sand and fire tornado / (3) a colossal burning scimitar / (4) an explosion of fire and sand like a desert sunset
+CUTIN: steady eyes between turban and face cloth, blade reflecting the sun
+
+### 30 specchio
+LOOK: an adult jester with a teal and purple jester hat with golden bells, a white painted smiling face, a white ruffled collar and teal and purple striped clothes; weapon: a round golden hand mirror
+COLOR: warm white-gold light
+SKILL: (1) holding the mirror straight forward / (2) hiding the face behind the mirror and peeking out / (3) twirling the mirror on a finger
+ULT: (1) a deep silly bow with the mirror behind the back / (2) floating upside down and laughing / (3) both arms wide in mid-air / (4) snapping the fingers with one leg raised
+FX: (1) a light beam bouncing between three small mirrors / (2) a mirror shattering into glittering pieces / (3) a colorful kaleidoscope pattern turning
+FX-ULT: (1) a ring of small golden mirrors / (2) sparkling mirror shards spiralling upward / (3) a colossal round golden mirror / (4) a giant kaleidoscope burst of white-gold and rainbow light
+CUTIN: a sly painted smile, one eye reflected in the hand mirror
+
+# START
+Start now with rustica-skill-move.png and continue in order until all 141 images are finished.
