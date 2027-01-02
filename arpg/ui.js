@@ -1,0 +1,50 @@
+/* 戦闘の画面部品（HTML側）。表示が変わったときだけ書きかえる */
+(() => {
+const D = LS.D, $ = s => document.querySelector(s), el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.innerHTML = h; return e; }, cl = (v, a, b) => v < a ? a : v > b ? b : v;
+const U = LS.ui = { $, el }; let cards = [], sk = [], cur = null, mag, paN = [];
+const txt = (e, v) => { if (e._t !== v) { e._t = v; e.textContent = v; } }, sx = (e, v) => { v = Math.round(v * 400) / 400; if (e._s !== v) { e._s = v; e.style.transform = `scaleX(${v})`; } }, cls = (e, c, on) => { const k = '_c' + c; if (e[k] !== on) { e[k] = on; e.classList.toggle(c, on); } };
+const restart = (e, c) => { e.classList.remove(c); void e.offsetWidth; e.classList.add(c); };
+/* 技ボタンの絵：属性の色の光 */
+function pic(elm, seed, ult) { const c = el('canvas'); c.width = 240; c.height = 100; const x = c.getContext('2d'), E = D.EL[elm]; let s = seed * 97 + 7; const r = (a = 0, b = 1) => { s = (s * 16807) % 2147483647; return a + s / 2147483647 * (b - a); };
+  const g = x.createLinearGradient(0, 0, 240, 100); g.addColorStop(0, ult ? '#1a1226' : '#200c06'); g.addColorStop(.5, E.c); g.addColorStop(1, ult ? '#0c0a1c' : '#2a0e06'); x.fillStyle = g; x.fillRect(0, 0, 240, 100); x.globalCompositeOperation = 'lighter'; const cx = r(70, 170), cy = r(30, 70);
+  for (let i = 0; i < 46; i++) { const a = r(0, 6.28), l = r(60, 220); x.strokeStyle = i % 3 ? E.c : E.c2; x.globalAlpha = r(.08, .5); x.lineWidth = r(1, 7); x.beginPath(); x.moveTo(cx + Math.cos(a) * 12, cy + Math.sin(a) * 9); x.lineTo(cx + Math.cos(a) * l, cy + Math.sin(a) * l * .7); x.stroke(); }
+  x.globalAlpha = .8; if (elm === 'bolt') for (let k = 0; k < 4; k++) { let px = r(0, 240), py = -5; x.strokeStyle = k % 2 ? '#fff' : E.c2; x.lineWidth = r(1.5, 4); x.beginPath(); x.moveTo(px, py); while (py < 105) { px += r(-26, 26); py += r(10, 22); x.lineTo(px, py); } x.stroke(); }
+  if (elm === 'fire') for (let k = 0; k < 16; k++) { const px = r(0, 240), h = r(30, 90), q = x.createLinearGradient(0, 100, 0, 100 - h); q.addColorStop(0, '#ffb02a'); q.addColorStop(1, '#ff300000'); x.globalAlpha = .55; x.fillStyle = q; x.beginPath(); x.moveTo(px - 16, 104); x.quadraticCurveTo(px - 14, 100 - h * .5, px + r(-12, 12), 100 - h); x.quadraticCurveTo(px + 16, 100 - h * .5, px + 16, 104); x.fill(); }
+  if (elm === 'ice') for (let k = 0; k < 11; k++) { const px = r(0, 240), h = r(30, 90); x.globalAlpha = .5; x.fillStyle = k % 2 ? '#dff6ff' : '#4ab0ff'; x.beginPath(); x.moveTo(px - 9, 104); x.lineTo(px + r(-8, 8), 100 - h); x.lineTo(px + 9, 104); x.fill(); }
+  if (elm === 'light') for (let k = 0; k < 8; k++) { const px = r(0, 240); x.globalAlpha = .4; x.fillStyle = '#fff6c0'; x.beginPath(); x.moveTo(px, -4); x.lineTo(px + r(6, 20), -4); x.lineTo(px - r(0, 30), 104); x.lineTo(px - 40, 104); x.fill(); }
+  x.globalAlpha = 1; const q = x.createRadialGradient(cx, cy, 0, cx, cy, 70); q.addColorStop(0, '#fff'); q.addColorStop(.25, E.c2); q.addColorStop(1, '#0000'); x.fillStyle = q; x.fillRect(0, 0, 240, 100); return c; }
+const pics = {}, getPic = (a, b, c) => pics[a + b + c] || (pics[a + b + c] = pic(a, b, c));
+
+U.build = b => {
+  const box = $('#cards'); box.innerHTML = ''; cards = b.allies.map(u => { const c = el('button', 'cd'); c.setAttribute('aria-label', u.n + 'に切りかえ'); const po = LS.portrait(u.id, 176); c.innerHTML = '<div class="in"></div>'; c.append(po); const r = el('div', '', `<div class="bs"></div><div class="r h"></div><div class="g gh"><i></i></div><div class="r m"></div><div class="g gm"><i></i></div><div class="rd"></div>${u.d.support ? '<div class="sp">SUPPORT</div>' : ''}`); c.append(...r.children); box.append(c);
+    c.addEventListener('pointerdown', () => { if (!b.cut && u.hp > 0) { b.swap(u.i); LS.snd.fx('swap'); } }); return { c, bs: c.querySelector('.bs'), h: c.querySelector('.h'), m: c.querySelector('.m'), gh: c.querySelector('.gh i'), gm: c.querySelector('.gm i'), rd: c.querySelector('.rd'), red: 0 }; });
+  cur = null; $('#pas').innerHTML = ''; $('#big').innerHTML = ''; $('#toast').classList.remove('on'); $('#boss').classList.add('off'); txt($('#bN'), D.FOES[D.STAGE.boss].n); $('#bBuf').innerHTML = ''; $('#bBuf')._t = ''; mag = $('#bMag canvas').getContext('2d'); U.closeMagic(); $('#hits')._con = undefined; $('#hits').classList.remove('on');
+};
+function deck(b) { const u = b.me; cur = u; sk = [...document.querySelectorAll('.sk')].map((e, i) => { const ult = i === 3, s = ult ? { n: u.d.ult.n.split('・')[1], el: u.el } : D.SK[u.d.sk[i]]; e.innerHTML = `<div class="pic"></div><span class="nm">${s.n}</span>${ult ? '<div class="ug"><i></i></div>' : '<div class="rg"><b></b></div>'}<div class="fl"></div>`; e.setAttribute('aria-label', s.n); e.firstChild.append(getPic(s.el, i + u.i * 4 + 1, ult)); for (const k in e) if (k.startsWith('_c')) delete e[k]; e.classList.remove('ok', 'mx', 'pop'); return { e, rg: e.querySelector('.rg'), n: e.querySelector('.rg b'), ug: e.querySelector('.ug i') }; }); }
+const bfs = (box, l, max) => { const s = l.slice(0, max).map(b => b.k).join(); if (box._t !== s) { box._t = s; box.innerHTML = l.slice(0, max).map(b => { const d = D.BUFF[b.k]; return `<span class="bf${d.up ? '' : ' dn'}" style="background:${d.c}">${d.n}</span>`; }).join(''); } };
+U.frame = (b, dt) => {
+  if (cur !== b.me) { deck(b); U.closeMagic(); } const u = b.me, boss = b.boss;
+  b.allies.forEach((a, i) => { const c = cards[i]; txt(c.h, String(a.hp)); txt(c.m, String(a.mp | 0)); sx(c.gh, a.hp / a.mhp); sx(c.gm, a.mp / a.mmp); cls(c.c, 'me', a === u); cls(c.c, 'ko', a.hp <= 0); cls(c.c, 'low', a.hp < a.mhp * .35); bfs(c.bs, a.bf, 4); if (c.red > 0) { c.red = Math.max(0, c.red - dt * 3.4); c.rd.style.opacity = Math.min(1, c.red); } });
+  txt($('#bHp'), String(boss.hp)); sx($('#bBar'), boss.hp / boss.mhp); sx($('#bLag'), boss.hp / boss.mhp); sx($('#bBrk'), boss.down > 0 ? boss.down / D.R.breakSec : boss.brk); cls($('.brk'), 'on', boss.down > 0); bfs($('#bBuf'), boss.bf, 8);
+  sk.forEach((s, i) => { if (i < 3) { const q = u.sk[i], r = q.c >= D.R.skillMax ? 1 : Math.round(q.r * 60) / 60; if (s.r !== r) { s.r = r; s.e.style.setProperty('--r', r); } txt(s.n, q.c ? String(q.c) : ''); cls(s.e, 'ok', q.c > 0); cls(s.e, 'mx', q.c >= D.R.skillMax); } else { sx(s.ug, u.ult); cls(s.e, 'ok', u.ult >= 1); if (u.ult >= 1 && !s.was) { s.was = 1; restart(s.e, 'pop'); LS.snd.fx('full'); } else if (u.ult < 1) s.was = 0; } });
+  const m = Math.round(u.mr * 60) / 60; if (mag._m !== m) { mag._m = m; mag.clearRect(0, 0, 120, 120); mag.lineWidth = 8; mag.lineCap = 'round'; mag.strokeStyle = '#1a0a30'; mag.beginPath(); mag.arc(60, 60, 49, 0, 7); mag.stroke(); mag.strokeStyle = m >= 1 ? '#f07aff' : '#a82ad8'; mag.shadowColor = '#e05aff'; mag.shadowBlur = m >= 1 ? 9 : 3; mag.beginPath(); mag.arc(60, 60, 49, -Math.PI / 2, -Math.PI / 2 + m * Math.PI * 2); mag.stroke(); mag.shadowBlur = 0; } cls($('#bMag'), 'no', m < 1);
+  cls($('#deck'), 'dark', !!b.cut || !b.playing || !!b.over); cls($('#hits'), 'on', b.hits > 1 && !b.over); if (b.hits !== U.hv) { U.hv = b.hits; if (b.hits > 1) { txt($('#hits b'), String(b.hits)); restart($('#hits'), 'p'); } } cls($('#bAuto'), 'on', b.auto); txt($('#bAuto b'), b.auto ? 'ON' : 'OFF');
+  if (U.skT > 0 && (U.skT -= dt) <= 0) $('#skn').classList.remove('on'); if (U.toT > 0 && (U.toT -= dt) <= 0) $('#toast').classList.remove('on');
+};
+U.name = (n, foe) => { const e = $('#skn'); e.firstElementChild.textContent = n; e.classList.toggle('foe', !!foe); e.classList.add('on'); U.skT = 1; };
+U.passive = n => { const p = $('#pas'); while (p.children.length > 4) p.firstChild.remove(); const e = el('div', 'pa'); e.textContent = n; p.append(e); setTimeout(() => e.remove(), 1900); };
+U.toast = n => { $('#toast').textContent = n; $('#toast').classList.add('on'); U.toT = 2; };
+U.hurt = i => { cards[i].red = 1.1; }; U.heal = (i, v) => { const c = cards[i].c; if (c.querySelectorAll('.up').length > 2) c.querySelector('.up').remove(); const e = el('div', 'up'); e.textContent = v; c.append(e); setTimeout(() => e.remove(), 900); };
+U.pop = i => sk[i] && restart(sk[i].e, 'pop');
+U.big = (h, c, ms) => { const e = el('div', c, h); $('#big').append(e); setTimeout(() => e.remove(), ms); return e; };
+/* 魔法の一覧 */
+U.openMagic = (b, pickM) => { const m = $('#magic'), u = b.me; if (!m.hidden) return U.closeMagic(); m.innerHTML = ''; for (const k of u.d.mg) { const d = D.MAGIC[k], e = el('button', 'mi', `<u style="background:${D.EL[d.el].c};color:${D.EL[d.el].c}"><span style="color:#1a0c20">${D.EL[d.el].n}</span></u><span><b>${d.n}</b><small>${d.d}</small></span><em>MP ${d.mp}</em>`); e.disabled = u.mp < d.mp || u.mr < 1; e.addEventListener('pointerup', () => { pickM(k); U.closeMagic(); }); m.append(e); } const x = el('button', 'cx', 'とじる'); x.addEventListener('pointerup', () => { LS.snd.fx('tap'); U.closeMagic(); }); m.append(x); m.hidden = false; b.slow = D.R.magicSlow; LS.snd.duck(.4); U.mB = b; };
+U.closeMagic = () => { if (!$('#magic').hidden) { $('#magic').hidden = true; LS.snd.duck(1); } if (U.mB) { U.mB.slow = 1; U.mB = null; } };
+U.hush = () => { $('#skn').classList.remove('on'); $('#toast').classList.remove('on'); $('#pas').innerHTML = ''; };
+/* 窓 */
+U.modal = (title, body, btns) => new Promise(done => { $('#wT').textContent = title; const B = $('#wB'), F = $('#wF'); B.innerHTML = ''; typeof body === 'string' ? B.innerHTML = body : B.append(body); F.innerHTML = ''; for (const [n, c, v] of btns) { const e = el('button', 'bt ' + c, n); e.addEventListener('click', () => { LS.snd.fx(c === 'red' ? 'no' : 'ok'); $('#veil').hidden = true; done(v); }); F.append(e); } const w = $('#win'); w.style.animation = 'none'; $('#veil').hidden = false; void w.offsetWidth; w.style.animation = ''; });
+U.sleep = ms => new Promise(r => setTimeout(r, ms));
+U.fade = async on => { $('#fade').classList.toggle('on', on); await U.sleep(370); };
+/* 押した場所の光 */
+addEventListener('pointerdown', e => { const t = el('div', 'tp'); t.style.left = e.clientX + 'px'; t.style.top = e.clientY + 'px'; $('#tap').append(t); setTimeout(() => t.remove(), 430); }, { capture: true, passive: true });
+})();

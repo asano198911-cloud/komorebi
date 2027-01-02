@@ -19,3 +19,11 @@ iPhoneでは、Safariで開いて「共有」→「ホーム画面に追加」�
 - 必殺技だけの8コマの絵：`python3 -I fight/tools/special.py <画像のフォルダ>`（`<id>_special.png`。指示文は `fight/必殺技の指示文.md`。絵があるキャラだけ専用の動きになる）
 - 当たったとき・会心・盾・着地などの演出の絵：`python3 -I fight/tools/fx.py <画像のフォルダ>`（`hit_*.png`・`fx_*.png` を `fight/img/v_*.webp` にする）。大きさ・長さ・揺れ・止まる時間は `fight/fxart.js` の先頭の `FXC`、色ちがいは `TINT` と `TINTOF` で変える。試し見は URL の最後に `#vfx`、または「設定」の見出しを7回たたく
 - ゲームのファイルを変えたら、最後に `python3 fight/tools/sw.py`（アプリ用の `fight/sw.js` を作り直す。忘れると、ホーム画面に置いたアプリが古いままになる）
+
+## ラストシンフォニア（`arpg/`）
+
+4人で戦うリアルタイム戦闘RPGです。いまは段階1（戦闘のみ）。仕様は `アクションRPGの指示文.md` にあります。絵も音も、仮のものをすべてコードで作っています。
+
+- 数値は `arpg/data.js` にまとめてあり、`※推定` は仮の値
+- `battle.js`=戦闘の計算、`ai.js`=自動行動、`view.js`=描画とカメラ、`fx.js`=演出と必殺技、`ui.js`=戦闘の画面部品、`main.js`=全体の流れ、`art.js`=ドット絵、`portrait.js`=顔絵、`sound.js`=音、`save.js`=保存
+- ゲームのファイルを変えたら、最後に `python3 arpg/tools/sw.py`（忘れると、ホーム画面に置いたアプリが古いままになる）
