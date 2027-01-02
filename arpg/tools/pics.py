@@ -40,9 +40,29 @@ def sheet(n, cols, rows):
     for m in out: b = a.copy(); b[~m] = 0; x0, y0, x1, y1 = box(b); r.append(b[y0:y1, x0:x1])
     return r
 TALL = {'solfe': 68, 'dolce': 68, 'aria': 69, 'grave': 74}
+# 新しい戦闘の絵（<キャラ>-battle-v2.png、4×2）。抜く「すき間」は 2496×1664 の座標 (x, y, 広さ)
+GAP = {'solfe': [(827, 581, 20), (1482, 338, 14), (899, 1033, 8)], 'dolce': [(220, 329, 20), (181, 377, 20), (108, 322, 14), (97, 351, 14), (239, 469, 24), (379, 335, 14), (397, 491, 10), (847, 496, 30), (1642, 370, 10), (1669, 389, 14), (1585, 630, 10), (2216, 521, 16), (1478, 1381, 30), (391, 1226, 12), (926, 1318, 10), (2018, 1092, 10), (2053, 980, 10)],
+  'aria': [(843, 505, 30), (1057, 386, 14), (2243, 415, 12), (1647, 420, 10), (219, 1310, 32), (1655, 1344, 24), (2112, 1346, 12)], 'grave': [(1479, 315, 24), (2122, 1051, 30), (2088, 1130, 10)]}
+BLADE = {'dolce': [(1985, 860, 2100, 1050), (2275, 860, 2390, 1060)]}   # 輪かくに切れ目があって、中まで消えてしまう刃
+NEW = {'solfe': ['idle', 'run', 'up', 'atk', 'thrust', 'cleave', 'hit', 'win'], 'dolce': ['idle', 'run', 'up', 'atk', 'thrust', 'flip', 'hit', 'win'], 'aria': ['idle', 'run', 'up', 'atk', 'float', 'guard', 'hit', 'win'], 'grave': ['idle', 'run', 'up', 'atk', 'thrust', 'slam', 'hit', 'win']}
+NZ = {'solfe': 68 / 588, 'dolce': 72 / 700, 'aria': 69 / 606, 'grave': 74 / 595}
+def sheet2(c):
+    a = np.array(op(c + '-battle-v2').convert('RGB')); mn = a.min(-1); l, _ = nd.label(mn > 238); e = np.unique(np.r_[l[0], l[-1], l[:, 0], l[:, -1]]); bg = np.isin(l, e[e > 0])
+    for x0, y0, x1, y1 in BLADE.get(c, []): q = ~bg[y0:y1, x0:x1]; bg[y0:y1, x0:x1] = ~nd.binary_fill_holes(nd.binary_closing(np.pad(q, 20), iterations=9)[20:-20, 20:-20] | q)
+    l, k = nd.label((mn > 240) & ~bg); cm = nd.center_of_mass(np.ones_like(l), l, range(1, k + 1)); n = np.bincount(l.ravel()); bg |= np.isin(l, [i + 1 for i, (y, x) in enumerate(cm) if n[i + 1] > 20 and any(abs(x - p) < t and abs(y - q) < t for p, q, t in GAP[c])])
+    b = clean(a, ~bg, 2); l, k = nd.label(b[..., 3] > 0); n = np.bincount(l.ravel()); O = nd.find_objects(l); big = [i for i in range(k) if n[i + 1] > 9000]; assert len(big) == 8, (c, len(big)); own = {i: [i + 1] for i in big}; far = lambda p, q: max(p[0].start - q[0].stop, q[0].start - p[0].stop, 0) + max(p[1].start - q[1].stop, q[1].start - p[1].stop, 0)
+    for i in range(k):
+        if i not in own and n[i + 1] > 60: j = min(big, key=lambda j: far(O[i], O[j])); far(O[i], O[j]) < 30 and own[j].append(i + 1)
+    for i in sorted(big, key=lambda i: (O[i][0].stop > 1000, O[i][1].start + O[i][1].stop)): m = b.copy(); m[~np.isin(l, own[i])] = 0; x0, y0, x1, y1 = box(m); yield m[y0:y1, x0:x1]
+for c in U:
+    for n, a in zip(NEW[c], sheet2(c)):
+        h, w = a.shape[:2]; A = a[..., 3] > 99; z = .36; ft = np.where(A[int(h * .9):])[1]
+        ax = np.median(np.where(A[int(h * .5):])[1]) if n in ('run', 'up', 'hit', 'cleave') else np.median(np.where(A)[1]) if n == 'flip' else (ft.min() + ft.max()) / 2
+        cells[c + ':' + n] = (size(a, round(w * z), round(h * z)), ax * z, h * z - 5, NZ[c] / z)
 for c in U:
     P = sheet(c + '-battle', 4, 2); z = 212 / P[0].shape[0]
     for i, a in enumerate(P):
+        if i != 6: continue   # 倒れた絵だけは、新しい一覧にないので前のものを使う
         h, w = a.shape[:2]; A = a[..., 3] > 99; n = ['idle', 'run', 'up', 'atk', 'cast', 'hit', 'ko', 'win'][i]
         ft = np.where(A[int(h * .9):])[1] if n not in ('run', 'hit', 'ko') else np.where(A)[1]   # 足の位置をそろえる
         ax = (ft.min() + ft.max()) / 2 if n not in ('run', 'hit', 'ko') else ft.mean() if n != 'ko' else w / 2; nw, nh = round(w * z), round(h * z)
