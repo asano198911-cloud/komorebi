@@ -27,5 +27,5 @@ iPhoneでは、Safariで開いて「共有」→「ホーム画面に追加」�
 - 数値は `arpg/data.js` にまとめてあり、`※推定` は仮の値
 - `battle.js`=戦闘の計算、`ai.js`=自動行動、`view.js`=描画とカメラ、`fx.js`=演出と必殺技、`ui.js`=戦闘の画面部品、`grow.js`=育成の数値と計算、`unit.js`/`unit.css`=育成の画面、`world.js`=段階5のデータ（物語3節、イベント、ガチャの確率、交換品、ミッション）、`bank.js`=その計算、`town.js`/`town.css`=その画面、`guide.js`/`guide.css`=遊び方、冒険ナビ、負けたときの助言、画質などの設定、`sound.js`=音の部品と効果音、`songs.js`=場面ごとの曲、`duel.js`=アリーナの計算と数値（乱数と操作を記録し、リプレイで同じ試合を再現。`battle.js`/`ai.js` では `Math.random` でなく `LS.dice` を使う）、`arena.js`/`arena.css`=アリーナの画面と演出、`tut.js`=チュートリアル、`img/`=持ち主の絵（`tools/pics.py` で書き出し。描きなおさない）、`pics.js`=絵の読みこみと動き、`fig.js`/`solid.css`=メニューの立体（回せるフィギュア、地球儀、厚みのあるボタン）、`menu.js`/`menu.css`=戦闘の前後の画面、`main.js`=戦闘まわりの流れ、`art.js`=ドット絵、`portrait.js`=顔絵、`sound.js`=音、`save.js`=保存
 - あとから届いた絵（背景、タイトル、技ボタン、`foe-<敵の名前>`、`organon-fist`）は `python3 arpg/tools/add.py <PNGのフォルダ>` で足す。足りない絵の一覧は `arpg/絵の指示文.md` の上のほう
-- `python3 arpg/tools/move.py <絵のフォルダ>`：攻撃などのコマが多い絵（`<キャラ>-attack`、`-skill-move`、`-ult`、`-fx`、`-fx-ult`、`-state`）を `img/<キャラ>-move.webp`、`img/<キャラ>-ult.webp`、`move-map.js` にまとめる。コマの使い方は `pics.js` の `MORE`
+- `python3 arpg/tools/move.py <絵のフォルダ>`：攻撃などのコマが多い絵（`<キャラ>-attack`、`-skill-move`、`-ult`、`-fx`、`-fx-ult`、`-cutin`、`-state`）を `img/<キャラ>-move.webp`、`img/<キャラ>-ult.webp`、`move-map.js` にまとめる。コマの使い方は `pics.js` の `MORE`
 - ゲームのファイルを変えたら、最後に `python3 arpg/tools/sw.py`（忘れると、ホーム画面に置いたアプリが古いままになる）
