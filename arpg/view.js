@@ -48,6 +48,7 @@ function setup() {
 }
 V.init = cv => { V.cv = cv; gl = cv.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'high-performance' }); if (!gl) throw Error('WebGLが使えません'); src = { s: LS.buildSprites(), f: LS.fx.build(), n: noise() }; setup(); cv.addEventListener('webglcontextlost', e => { e.preventDefault(); ok = false; }); cv.addEventListener('webglcontextrestored', () => { setup(); ok = true; }); V.sprites = src.s; };
 /* 必殺技の i コマめ。絵がなければ alt を使う */
+/* 8コマの絵があれば n 番め、なければ前の4コマ */ V.ult8 = (id, n, alt) => SM[id + 'U' + n] ? 'U' + n : alt;
 V.ultPose = (id, i, alt) => SM[id + 'ult' + i] ? 'ult' + i : alt;
 V.size = (W, VH, H, y0, dpr) => { Object.assign(V, { W, VH, H, y0, dpr }); V.cv.width = Math.round(W * dpr); V.cv.height = Math.round(VH * dpr); };
 function flush() { if (!N) return; gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, data.subarray(0, N * 36)); gl.bindTexture(gl.TEXTURE_2D, tex.t); gl.drawElements(gl.TRIANGLES, N * 6, gl.UNSIGNED_SHORT, 0); N = 0; }
