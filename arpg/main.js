@@ -32,7 +32,7 @@ function step(dt, draw) {
   mt += dt; if (mode === 'title' || mode === 'story') return draw && backdrop(dt); if (!b) return; const cut = b.cut;
   b.update(dt); events(); if (!b) return; F.update(b.stop > 0 ? dt * .25 : dt * (b.slow < 1 ? .15 : 1)); F.tickLater(dt);
   if (!draw) return; if (b.cut) { F[b.cut.k === 'ult' ? 'cutUlt' : 'cutBoss'](b, b.cut, dt, S.fx); U.frame(b, dt); return; } if (cut) V.follow(b, dt, 1);
-  V.sky = 0; if (mode === 'intro') intro(dt); else if (mode === 'win') winCam(dt); else V.follow(b, dt); if (b.shots.length === 0 && V.sunA < 1) V.sunA = Math.min(1, V.sunA + dt);
+  V.sky = 0; if (mode === 'intro') intro(dt); else if (mode === 'win') { for (const f of b.foes) if (!f.boss) f.stT += dt; winCam(dt); } else V.follow(b, dt); if (b.shots.length === 0 && V.sunA < 1) V.sunA = Math.min(1, V.sunA + dt);
   if (!V.begin(dt)) return; V.field(b, mode === 'intro' ? { by: G.by, a: 1, noBoss: G.by > 30 } : {}); F.draw(b, dt); F.numbers(dt); V.end(); U.frame(b, dt);
 }
 function backdrop(dt) { const c = V.cam, t = mt; V.sky = 0; V.zoom = 1; if (mode === 'title') { Object.assign(c, { x: Math.sin(t * .05) * 30, y: 3, z: t * .8, p: -.12, f: .8, hc: .5 }); } else Object.assign(c, { x: t * 1.4, y: 2.4, z: t * .5, p: -.13, f: .9, hc: .52 }); if (!V.begin(dt)) return; const s = V.W / 390, y = V.y0 + V.H * .735;
