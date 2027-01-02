@@ -1,0 +1,65 @@
+"""動きを強くする絵から、img/<キャラ>-move.webp と move-map.js を作る。
+使い方: python3 arpg/tools/move.py <絵のフォルダ>   あとで python3 arpg/tools/sw.py
+  <キャラ>-attack  通常攻撃 4段×3コマ（背景は一色）   → a11 a12 a13 … a43
+  <キャラ>-state   瀕死・被弾・戦闘不能／必殺技・勝利・防御（白い背景、下に文字）→ weak hurt down ready stand guard
+絵は描きなおさない。背景と文字を消し、大きさをそろえ、左向きの絵は裏返して、1枚にならべるだけ。"""
+import json, pathlib, re, sys
+import numpy as np
+from PIL import Image
+from scipy import ndimage as nd
+S = pathlib.Path(sys.argv[1]); R = pathlib.Path(__file__).resolve().parent.parent; O = R / 'img'
+find = lambda n: next((p for e in ('png', 'jpg', 'jpeg', 'webp') if (p := S / f'{n}.{e}').exists()), None)
+# 身長（かみの先から足まで）が、絵の中で何画素か → ゲームの中の高さ
+SET = {'solfe': {'attack': (405, 66), 'state': (680, 68), 'flip': ['weak', 'hurt', 'ready'], 'gap': [(1114, 1254), (341, 1200)]}}
+def clean(rgb, m):
+    i = nd.distance_transform_edt(~m, return_distances=False, return_indices=True); return np.dstack([rgb[i[0], i[1]], m * 255]).astype(np.uint8)
+def size(a, z):
+    h, w = max(1, round(a.shape[0] * z)), max(1, round(a.shape[1] * z)); f = a.astype(np.float32); k = f[..., 3] / 255
+    c = [np.array(Image.fromarray(f[..., i] * (k if i < 3 else 1)).resize((w, h), Image.LANCZOS)) for i in range(4)]; A = np.clip(c[3], 0, 255); q = np.maximum(A, 1) / 255
+    return np.dstack([np.clip(c[i] / q, 0, 255) for i in range(3)] + [A]).astype(np.uint8)
+def parts(a, cols, rows, big):
+    """かたまりを、ます目ごとに分ける。小さすぎるかたまり（よごれ）は捨てる"""
+    l, k = nd.label(nd.binary_dilation(a[..., 3] > 40, iterations=3)); n = np.bincount(l.ravel()); H, W = l.shape; out = {}
+    for i, (y, x) in enumerate(nd.center_of_mass(np.ones_like(l), l, range(1, k + 1))):
+        if n[i + 1] > big: out.setdefault(int(y / H * rows) * cols + int(x / W * cols), []).append(i + 1)
+    for c in range(cols * rows):
+        b = a.copy(); b[~np.isin(l, out[c])] = 0; y, x = np.where(b[..., 3] > 8); yield b[y.min():y.max() + 1, x.min():x.max() + 1], y.min(), x.min()
+def anchor(a):
+    """足もとのまん中と、いちばん下"""
+    A = a[..., 3] > 120; y = np.where(A.any(1))[0].max(); return A, y
+def attack(c):
+    a = np.array(Image.open(find(c + '-attack')).convert('RGB')).astype(int); r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    key = (np.minimum(r, b) - g) > 70; m = nd.binary_erosion(~key, iterations=2); m = nd.binary_opening(m, iterations=1); px = clean(a.astype(np.uint8), m); h, H = SET[c]['attack']
+    for i, (p, _, _) in enumerate(parts(px, 3, 4, 3000)):
+        A, y = anchor(p); ft = np.where(A[int(y - h * .09):y + 1].any(0))[0]; yield f'a{i // 3 + 1}{i % 3 + 1}', p, (ft.min() + ft.max()) / 2, y, H / h
+def state(c):
+    a = np.array(Image.open(find(c + '-state')).convert('RGB')).astype(int); mn = a.min(-1); H0, W0 = mn.shape
+    txt = np.zeros_like(mn, bool)   # 下の文字の帯
+    for s in [(slice(int(H0 * .435), int(H0 * .485)), slice(0, W0)), (slice(int(H0 * .932), H0), slice(0, W0))]: txt[s] = True
+    def edge(m): l = nd.label(m)[0]; return np.isin(l, np.setdiff1d(np.unique(np.r_[l[0], l[-1], l[:, 0], l[:, -1]]), [0]))
+    pale = (a[..., 0] > 222) & (a[..., 1] > 190) & (a[..., 0] - a[..., 2] > 8); pale[:H0 // 2] = False
+    bg = edge((mn > 236) | txt); lit = edge((mn > 236) | pale | txt) & ~bg; l, k = nd.label((mn > 240) & ~bg & ~lit); n = np.bincount(l.ravel()); hole = []
+    for i, s in enumerate(nd.find_objects(l)):
+        if n[i + 1] > 60: hole.append((i + 1, int(n[i + 1]), (s[1].start + s[1].stop) // 2, (s[0].start + s[0].stop) // 2))
+    for i, _, x, y in hole:   # 腕と剣のすき間。位置は目で見て決める（刃の白い光と区別できないため）
+        if any(abs(x - p) < 5 and abs(y - q) < 5 for p, q in SET[c]['gap']): bg |= l == i
+    solid = clean(a.astype(np.uint8), nd.binary_erosion(~(bg | lit), iterations=2)); al = np.clip((252 - mn) / 120, 0, 1) * lit; f = al[..., None]; col = np.clip((a - 255 * (1 - f)) / np.maximum(f, .05), 0, 255)
+    px = np.where(solid[..., 3:] > 0, solid, np.dstack([col, al * 255])).astype(np.uint8); h, H = SET[c]['state']
+    for n, (p, _, _) in zip(['weak', 'hurt', 'down', 'ready', 'stand', 'guard'], parts(px, 3, 2, 400)):
+        if n in SET[c]['flip']: p = p[:, ::-1]
+        A, y = anchor(p); ft = np.where(A[int(y - h * .09):y + 1].any(0))[0]; x = (ft.min() + ft.max()) / 2 if n in ('ready', 'guard') else np.median(np.where(A)[1]); yield n, p, x, y - (h * .05 if n == 'down' else 0), H / h
+f = R / 'move-map.js'; MAP = json.loads(re.search(r'=(\{.*\});', f.read_text()).group(1)) if f.exists() else {}
+for c in SET:
+    cells = {}
+    for n, g in (('attack', attack), ('state', state)):
+        if find(f'{c}-{n}'):
+            for k, p, x, y, q in g(c): z = 3.114 * q; cells[k] = (size(p, z), x * z, y * z, 1 / 3.114)   # 1単位=3.114画素は、いまの戦闘の絵と同じ細かさ
+    if not cells: continue
+    W = 1024; x = y = rh = 0; im = Image.new('RGBA', (W, 2048)); M = {}
+    for n, (a, ax, ay, k) in sorted(cells.items(), key=lambda q: -q[1][0].shape[0]):
+        h, w = a.shape[:2]
+        if x + w + 4 > W: x = 0; y += rh + 4; rh = 0
+        im.paste(Image.fromarray(a), (x, y)); M[n] = [int(x), int(y), int(w), int(h), round(float(ax), 1), round(float(ay), 1), round(k, 4)]; x += w + 4; rh = max(rh, h)
+    im = im.crop((0, 0, W, y + rh)); im.save(O / f'{c}-move.webp', quality=90, method=6, alpha_quality=95); MAP[c] = M; print(c, im.size, len(M), (O / f'{c}-move.webp').stat().st_size // 1024, 'KB')
+f.write_text('/* tools/move.py が作るファイル。直接書きかえない。img/<キャラ>-move.webp の中の位置 [x,y,幅,高さ,基準x,基準y,倍率] */\nLS.MMAP=' + json.dumps(MAP, separators=(',', ':')) + ';\n')
+g = R / 'pics-map.js'; g.write_text(re.sub(r'LS\.PFILES=.*;', lambda _: 'LS.PFILES=' + json.dumps(sorted(p.stem for p in O.glob('*.webp'))) + ';', g.read_text()))

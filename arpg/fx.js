@@ -73,7 +73,9 @@ F.flash = (c, a, l) => V.flash = { c, a, a0: a, l, t: 0 };
 const top = f => f.boss ? [f.x + rnd(-2.6, 2.6), rnd(2, 6), f.z - 1.4] : [f.x + rnd(-.3, .3), rnd(.7, 1.6), f.z - .2];
 const near = (u, f) => f.boss ? [cl(u.x + u.f * 1, f.x - 3.4, f.x + 3.4) + rnd(-.5, .5), rnd(1.2, 2.6), f.z - f.rz - .1] : [f.x + rnd(-.3, .3), rnd(.7, 1.5), f.z - .2];
 const E = {
-  swing({ u, i, last, dur }) { if (u.d.reach > 4) return; const c = EC[u.el], r = [.5, 2.5, 0, .5, .3][i % 5], s = u.d.reach * (last ? 2.5 : 1.9); for (const [col, k] of [[c[0], 1], [W, .8]]) F.add({ n: 'slash', x: u.x + u.f * 1, y: 1.15, z: u.z - .1, s0: s * k * .8, s1: s * k, asp: u.f * .62 * (i % 2 ? -1 : 1), life: .2, delay: dur * .28, rot: u.f * (r - .6), c: col, a: .8, key: 1 }); },
+  swing({ u, i, last, dur }) { if (u.d.reach > 4) return; const c = EC[u.el], mv = LS.pic[u.id + '-move'], wait = mv ? u.act.c[2][0] * .82 : dur * .28, r = mv ? [.5, .7, 0, .5][i % 4] : [.5, 2.5, 0, .5, .3][i % 5], s = u.d.reach * (last ? 2.5 : 1.9); if (!mv || i !== 2) for (const [col, k] of [[c[0], 1], [W, .8]]) F.add({ n: 'slash', x: u.x + u.f * 1, y: 1.15, z: u.z - .1, s0: s * k * .8, s1: s * k, asp: u.f * .62 * (i % 2 ? -1 : 1), life: mv ? .24 : .2, delay: wait, rot: u.f * (r - .6), c: col, a: .8, key: 1 });
+    if (!mv) return; if (i === 2) for (const [col, k, y] of [[c[0], 1, 0], [W, .55, 0], [c[0], .4, .32], [c[0], .4, -.32]]) F.add({ n: 'streak', x: u.x + u.f * .9, y: 1.1 + y, z: u.z - .1, vx: u.f * 9, drag: 5, s0: 1.6 * k, s1: 3.4 * k, asp: u.f * .2, life: .2, delay: wait, c: col, a: .9, key: 1 });
+    if (last) { F.add({ n: 'star', x: u.x + u.f * .5, y: 2.3, z: u.z - .1, s0: .3, s1: 1.7, life: .2, delay: dur * .18, c: W, key: 1 }); F.add({ n: 'ring', x: u.x + u.f * 1.5, y: .25, z: u.z - .1, s0: .5, s1: 4.4, asp: .3, life: .32, delay: wait + .04, c: c[0], a: .9, key: 1 }); } },
   shot({ u, tg }) { if (!tg) return; const c = EC[u.el], y1 = tg.boss ? 3 : 1, L = .16; for (let i = 0; i < 3; i++) F.add({ n: i ? 'glow' : 'star', x: u.x + u.f * .9, y: 1.8, z: u.z, vx: (tg.x - u.x - u.f * .9) / L, vy: (y1 - 1.8) / L, vz: (tg.z - tg.rz - u.z) / L, life: L, delay: i * .02, s0: 1.3, s1: 1, c: i ? c[0] : W, key: 1 }); F.flash2?.(); ringUp(u.x + u.f * .9, 1.8, u.z, c[0], 1.4, .2); },
   fshot({ f, tg }) { const L = .22; for (let i = 0; i < 4; i++) F.add({ n: 'core', x: f.x, y: 1.4, z: f.z, vx: (tg.x - f.x) / L, vy: -.6 / L, vz: (tg.z - f.z) / L, life: L, delay: i * .02, s0: .7, s1: .4, c: [.4, .9, 1], key: 1 }); },
   hit({ u, f, v, weak, crit, el, big, normal, ult }) {
@@ -85,7 +87,7 @@ const E = {
     F.shake(u === F.me ? (big ? 7 : 3) : big ? 3 : 1);
   },
   dot({ u, v }) { const p = top(u); F.num(...p, v, 's', { sz: .8 }); flames(p[0], p[2], 1, .2); },
-  hurt({ u, v, big }) { F.num(u.x, 1.9, u.z, v, 'r', { sz: F.b.duel ? .56 : .85, sp: .4 }); flash(u.x, 1, u.z - .1, [1, .35, .25], big ? 2.6 : 1.7); spark(u.x, 1, u.z, [1, .5, .3], 4); if (u === F.me) F.shake(big ? 10 : 5); },
+  hurt({ u, v, big }) { u.gT = V.t; F.num(u.x, 1.9, u.z, v, 'r', { sz: F.b.duel ? .56 : .85, sp: .4 }); flash(u.x, 1, u.z - .1, [1, .35, .25], big ? 2.6 : 1.7); spark(u.x, 1, u.z, [1, .5, .3], 4); if (u === F.me) F.shake(big ? 10 : 5); },
   heal({ u, v }) { F.num(u.x, 2, u.z, v, 'h', { sz: .85, sp: .4, life: 1 }); for (let i = 0; i < N(5); i++) F.add({ n: 'core', x: u.x + rnd(-.6, .6), y: rnd(0, .6), z: u.z, vy: rnd(1.4, 3.4), life: rnd(.5, .9), s0: .22, s1: .05, c: [.5, 1, .5] }); ring(u.x, u.z, [.4, 1, .45], 1.5, .5); },
   revive({ u }) { pillar(u.x, u.z, [1, .95, .6], 1.6, .8); notes(u.x, 1, u.z, GOLD, 5); },
   cast({ u, m }) { const c = EC[m.el][0]; F.add({ n: 'circle', flat: 1, x: u.x, z: u.z, s0: .6, s1: 2, ease: 1, life: .95, vr: 2.4, c, key: 1 }); for (let i = 0; i < N(12); i++) { const a = rnd(0, TAU); F.add({ n: 'core', x: u.x + Math.cos(a) * 1.6, y: rnd(0, 2.4), z: u.z + Math.sin(a), vx: -Math.cos(a) * 2, vy: .6, delay: i * .045, life: .5, s0: .28, s1: .05, c }); } },
