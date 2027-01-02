@@ -1,6 +1,7 @@
 """動きを強くする絵から、img/<キャラ>-move.webp と move-map.js を作る。
 使い方: python3 arpg/tools/move.py <絵のフォルダ>   あとで python3 arpg/tools/sw.py
   <キャラ>-attack  通常攻撃 4段×3コマ（背景は一色）   → a11 a12 a13 … a43
+  <キャラ>-skill-move  特技 3つ×4コマ（背景は一色）   → s11 s12 … s34
   <キャラ>-state   瀕死・被弾・戦闘不能／必殺技・勝利・防御（白い背景、下に文字）→ weak hurt down ready stand guard
 絵は描きなおさない。背景と文字を消し、大きさをそろえ、左向きの絵は裏返して、1枚にならべるだけ。"""
 import json, pathlib, re, sys
@@ -27,11 +28,11 @@ def parts(a, cols, rows, big):
 def anchor(a):
     """足もとのまん中と、いちばん下"""
     A = a[..., 3] > 120; y = np.where(A.any(1))[0].max(); return A, y
-def attack(c):
-    a = np.array(Image.open(find(c + '-attack')).convert('RGB')).astype(int); r, g, b = a[..., 0], a[..., 1], a[..., 2]
+def attack(c, name='attack', cols=3, rows=4, mark='a'):
+    a = np.array(Image.open(find(f'{c}-{name}')).convert('RGB')).astype(int); r, g, b = a[..., 0], a[..., 1], a[..., 2]
     key = (np.minimum(r, b) - g) > 70; m = nd.binary_erosion(~key, iterations=2); m = nd.binary_opening(m, iterations=1); px = clean(a.astype(np.uint8), m); h, H = SET[c]['attack']
-    for i, (p, _, _) in enumerate(parts(px, 3, 4, 3000)):
-        A, y = anchor(p); ft = np.where(A[int(y - h * .09):y + 1].any(0))[0]; yield f'a{i // 3 + 1}{i % 3 + 1}', p, (ft.min() + ft.max()) / 2, y, H / h
+    for i, (p, _, _) in enumerate(parts(px, cols, rows, 3000)):
+        A, y = anchor(p); ft = np.where(A[int(y - h * .09):y + 1].any(0))[0]; yield f'{mark}{i // cols + 1}{i % cols + 1}', p, (ft.min() + ft.max()) / 2, y, H / h
 def state(c):
     a = np.array(Image.open(find(c + '-state')).convert('RGB')).astype(int); mn = a.min(-1); H0, W0 = mn.shape
     txt = np.zeros_like(mn, bool)   # 下の文字の帯
@@ -51,7 +52,7 @@ def state(c):
 f = R / 'move-map.js'; MAP = json.loads(re.search(r'=(\{.*\});', f.read_text()).group(1)) if f.exists() else {}
 for c in SET:
     cells = {}
-    for n, g in (('attack', attack), ('state', state)):
+    for n, g in (('attack', attack), ('skill-move', lambda c: attack(c, 'skill-move', 4, 3, 's')), ('state', state)):
         if find(f'{c}-{n}'):
             for k, p, x, y, q in g(c): z = 3.114 * q; cells[k] = (size(p, z), x * z, y * z, 1 / 3.114)   # 1単位=3.114画素は、いまの戦闘の絵と同じ細かさ
     if not cells: continue
