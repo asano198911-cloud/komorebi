@@ -15,7 +15,8 @@ from scipy import ndimage as nd
 S = pathlib.Path(sys.argv[1]); R = pathlib.Path(__file__).resolve().parent.parent; O = R / 'img'
 find = lambda n: next((p for e in ('png', 'jpg', 'jpeg', 'webp') if (p := S / f'{n}.{e}').exists()), None)
 # 身長（かみの先から足まで）が、絵の中で何画素か → ゲームの中の高さ
-SET = {'solfe': {'attack': (405, 66), 'ult': (440, 66), 'state': (680, 68), 'flip': ['weak', 'hurt', 'ready'], 'gap': [(1114, 1254), (341, 1200)]}}
+SET = {'solfe': {'attack': (405, 66), 'ult': (440, 66), 'state': (680, 68), 'flip': ['weak', 'hurt', 'ready'], 'gap': [(1114, 1254), (341, 1200)]},
+  'dolce': {'attack': (472, 74), 'skill-move': (460, 74), 'ult': (536, 74), 'state': (700, 74), 'flip': []}}
 def clean(rgb, m):
     i = nd.distance_transform_edt(~m, return_distances=False, return_indices=True); return np.dstack([rgb[i[0], i[1]], m * 255]).astype(np.uint8)
 def size(a, z):
@@ -34,10 +35,11 @@ def anchor(a):
     A = a[..., 3] > 120; y = np.where(A.any(1))[0].max(); return A, y
 def attack(c, name='attack', cols=3, rows=4, mark='a'):
     a = np.array(Image.open(find(f'{c}-{name}')).convert('RGB')).astype(int); r, g, b = a[..., 0], a[..., 1], a[..., 2]
-    key = (np.minimum(r, b) - g) > 70; m = nd.binary_erosion(~key, iterations=2); m = nd.binary_opening(m, iterations=1); px = clean(a.astype(np.uint8), m); h, H = SET[c].get(name) or SET[c]['attack']
+    k = a[4:12, 4:12].mean((0, 1)); key = (g - np.maximum(r, b) if k[1] > 180 and k[0] < 90 else np.minimum(r, b) - g) > 70; m = nd.binary_erosion(~key, iterations=2); m = nd.binary_opening(m, iterations=1); px = clean(a.astype(np.uint8), m); h, H = SET[c].get(name) or SET[c]['attack']
     for i, (p, _, _) in enumerate(parts(px, cols, rows, 3000)):
-        A, y = anchor(p); ft = np.where(A[int(y - h * .09):y + 1].any(0))[0]; yield f'u{i + 1}' if mark == 'u' else f'{mark}{i // cols + 1}{i % cols + 1}', p, (ft.min() + ft.max()) / 2, y, H / h
+        A, y = anchor(p); ft = np.where(A[int(y - h * .09):y + 1].any(0))[0]; yield ['weak', 'hurt', 'down', 'ready', 'stand', 'guard'][i] if mark == 'state' else f'u{i + 1}' if mark == 'u' else f'{mark}{i // cols + 1}{i % cols + 1}', p, (ft.min() + ft.max()) / 2, y, H / h
 def state(c):
+    if not SET[c].get('gap'): yield from attack(c, 'state', 3, 2, 'state'); return   # 一色の背景なら、動きの絵と同じ切りぬき方
     a = np.array(Image.open(find(c + '-state')).convert('RGB')).astype(int); mn = a.min(-1); H0, W0 = mn.shape
     txt = np.zeros_like(mn, bool)   # 下の文字の帯
     for s in [(slice(int(H0 * .435), int(H0 * .485)), slice(0, W0)), (slice(int(H0 * .932), H0), slice(0, W0))]: txt[s] = True
