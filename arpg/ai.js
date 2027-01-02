@@ -7,11 +7,11 @@ function ally(b, u) {
   if (d && u.ai.dodge === undefined) u.ai.dodge = Math.random() < .55 ? 1 : 0; if (!d) u.ai.dodge = undefined;
   if (d && u.ai.dodge) { const a = d.k === 'line' ? 0 : Math.sign(u.x - d.x) || 1; b.step(u, u.x + a * 3, d.k === 'line' ? (u.z > d.z ? u.z + 2 : u.z - 2) : u.z - .6); return; }
   if (u.ai.t > 0) { if (u.ai.go) b.order(u, 'atk'); return; } u.ai.t = rnd(.12, .34); u.ai.go = 1;
-  const L = b.allies, hurt = L.filter(a => a.hp > 0 && a.hp < a.mhp * .58).length, dead = L.some(a => a.hp <= 0), tg = b.target(u), has = k => u.d.mg.includes(k), boss = b.boss;
+  const L = b.allies, hurt = L.filter(a => a.hp > 0 && a.hp < a.mhp * .58).length, dead = L.some(a => a.hp <= 0), tg = b.target(u), has = k => u.mg.includes(k), boss = b.boss;
   if (me && u.ult >= 1 && boss.hp > boss.mhp * .02 && b.time > 4) return b.order(u, 'ult');
   if (u.mr >= 1) {
     if (has('cure') && (dead || hurt >= 2 || L.some(a => a.hp > 0 && a.hp < a.mhp * .36)) && b.order(u, 'magic', 'cure')) return;
-    for (const k of u.d.mg) { const m = D.MAGIC[k]; if (m.t === 'buff' && !b.buff(u, m.buff[0]) && Math.random() < .5 && b.order(u, 'magic', k)) return; if (m.t === 'debuff' && tg && !b.buff(tg, m.debuff[0]) && Math.random() < .4 && b.order(u, 'magic', k)) return; if (m.t === 'atk' && tg && u.mp > m.mp * (u.d.healer ? 3 : 1.4) && Math.random() < (u.d.healer ? .3 : .12) && b.order(u, 'magic', k)) return; }
+    for (const k of u.mg) { const m = D.MAGIC[k]; if (m.t === 'buff' && !b.buff(u, m.buff[0]) && Math.random() < .5 && b.order(u, 'magic', k)) return; if (m.t === 'debuff' && tg && !b.buff(tg, m.debuff[0]) && Math.random() < .4 && b.order(u, 'magic', k)) return; if (m.t === 'atk' && tg && u.mp > m.mp * (u.d.healer ? 3 : 1.4) && Math.random() < (u.d.healer ? .3 : .12) && b.order(u, 'magic', k)) return; }
   }
   const o = u.sk.map((s, i) => i).filter(i => u.sk[i].c > 0).filter(i => { const s = D.SK[u.d.sk[i]]; if (s.heal) return hurt >= 1; if (!s.hits) return !b.buff(u, s.buff[0]); return !!tg; });
   if (o.length && Math.random() < .5 && b.order(u, 'skill', pick(o))) return;

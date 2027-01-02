@@ -116,7 +116,7 @@ const COL = { solfe: [1, .86, .3], dolce: [1, .4, .16], aria: [1, .94, .7], grav
 const CX = () => V.W / 2, CY = k => V.y0 + V.H * k;
 F.cutUlt = (b, c, dt, sfx) => {
   const t = c.t, u = c.u, C = COL[u.id], x = CX(), y = CY(.34), S = V.W / 390, at = (s, k) => { if (!c['_' + s] && t >= s) { c['_' + s] = 1; k(); } };
-  F.cutNum = [x, CY(.27)]; V.skyA = 1; const bs = (px, py, s, o) => V.pix(b.boss.ulted ? V.art(b.boss).m : V.art(b.boss).b, px, py, s * S, { ...o, c: o.c || V.art(b.boss).tint });
+  F.cutNum = [x, CY(.27)]; V.skyA = 1; const bs = (px, py, s, o) => V.pix(b.boss.ulted ? V.art(b.boss).m : V.art(b.boss).b, px, py, s * S * (V.art(b.boss).k || 1), { ...o, c: o.c || V.art(b.boss).tint });
   if (t < 3.1) {   // ① アップになり、光が集まる
     V.sky = 2; V.skyC = C.map(v => v * (.35 + t * .22)); V.skyA = sm(0, .5, t); if (!V.begin(dt)) return; const z = 1 + t * .05;
     for (let i = 0; i < 46; i++) { const k = (t * .9 + i * .137) % 1, a = i * 2.4, r = (1 - k) * 330 * S; V.spr('core', x + Math.cos(a) * r, y + Math.sin(a) * r, (3 + k * 9) * S, (3 + k * 9) * S, { c: i % 3 ? C : W, a: k, add: 1 }); }

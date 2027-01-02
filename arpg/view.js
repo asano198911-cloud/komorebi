@@ -79,7 +79,7 @@ V.end = () => { if (V.flash) { const f = V.flash; V.rect(0, 0, V.W, V.VH, f.c, c
 const PXU = .0385, GLOW = { solfe: [1, .88, .3], dolce: [1, .38, .16], aria: [1, .95, .66], grave: [.45, .8, 1] };
 V.follow = (b, dt, snap) => { const c = V.cam, u = b.me, t = b.target(u) || b.boss, big = t && t.boss, k = snap ? 1 : 1 - Math.exp(-dt * 4.5); const tx = cl(mix(u.x, t ? t.x : u.x, big ? .3 : .3), -7.5, 7.5), tz = mix(u.z, 1.5, .4) - 13.2; c.x = mix(c.x, tx, k); c.z = mix(c.z, tz, k); c.y = mix(c.y, 5.5, k); c.p = mix(c.p, .36, k); c.f = .7; c.hc = mix(c.hc, .375, k); V.zoom = mix(V.zoom, 1, k); };
 /* ボスの絵の名前と色。data.js の art で変える */
-const ART = { b: 'boss', m: 'bossm', h: 'hand', f: 'fist', core: 74, eye: 1 }, art = V.art = f => f.d.art || ART;
+const ART = { b: 'boss', m: 'bossm', h: 'hand', f: 'fist', core: 74, eye: 1 }, art = V.art = f => f.d.art || (f.boss ? ART : { b: f.id + 'idle0', m: f.id + 'idle0', h: 'dot', f: 'dot', core: 0, eye: 0, k: 2.5 });
 const mul = (a, b) => b ? a.map((v, i) => v * b[i]) : a;
 function drawBoss(b, f, o) {
   const at = art(f), t = V.t, down = f.down > 0, dead = f.hp <= 0, by = (o.by || 0) + (down ? 2.7 : 4.7 + Math.sin(t * 1.3) * .22), a = f.act, tilt = down ? .16 : Math.sin(t * .8) * .02, c = mul(down ? [.62, .62, .74] : [1, 1, 1], at.tint), fl = f.flash > 0 ? .42 : 0, al = o.a ?? 1, sx = f.flash > 0 ? (Math.random() - .5) * .14 : 0, p = V.proj(f.x + sx, by, f.z), s = p.s * .0355;
@@ -100,10 +100,10 @@ V.unit = (b, u) => {
     V.pix(u.id + k + i, q.x, q.y, s, { flip: u.f < 0, fl: u.flash > 0 ? .8 : 0, a }); if (u.hp > 0) { const w = 46, y = p.y - p.s * 2.9 - hv * p.s; V.spr('n_' + u.id, p.x, y - 6, 62, 12, {}); V.rect(p.x - w / 2 - 1, y, w + 2, 5, [0, 0, 0], .8); V.rect(p.x - w / 2, y + 1, w * u.hp / u.mhp, 3, [.95, .2, .16]); } }
 };
 V.field = (b, o = {}) => {
-  const F = LS.fx, L = [...b.allies, ...b.foes.filter(f => !f.boss)]; if (b.boss && !o.noBoss && !(b.boss.hp <= 0 && b.boss.goneFx)) drawBoss(b, b.boss, o);
+  const F = LS.fx, L = [...b.allies, ...b.foes.filter(f => !f.boss)]; if (b.boss && b.boss.boss && !o.noBoss && !(b.boss.hp <= 0 && b.boss.goneFx)) drawBoss(b, b.boss, o);
   for (const u of L) { V.flat('glow', u.x, u.z, .62, { c: [0, 0, 0], a: .62 * (u.hp > 0 ? 1 : .5), rz: .7 }); if (u.ally && u.hp > 0) { V.flat('ring', u.x, u.z, .9 + .06 * Math.sin(V.t * 4 + u.i), { c: GLOW[u.id], a: u === b.me ? .85 : .42, add: 1, rz: .8 }); V.flat('glow', u.x, u.z, 1.25, { c: GLOW[u.id], a: .42, add: 1, rz: .8 }); } }
   F.floor(b); const tg = b.playing && !b.cut && !b.over && b.target(b.me); if (tg) V.flat('target', tg.x, tg.boss ? tg.z - tg.rz : tg.z, tg.boss ? 1.9 : 1.1, { c: b.lock === tg ? [1, .3, .2] : [1, .55, .4], a: .6, add: 1, rot: V.t * 1.2, rz: .8 });
-  const hs = b.boss && !o.noBoss && !b.boss.goneFx ? b.boss.hands : []; for (const e of [...L.map(u => ({ z: u.z, d: () => V.unit(b, u) })), ...hs.map(h => ({ z: h.fz, d: h.draw }))].sort((a, b) => b.z - a.z)) e.d();
+  const hs = b.boss && b.boss.boss && !o.noBoss && !b.boss.goneFx ? b.boss.hands : []; for (const e of [...L.map(u => ({ z: u.z, d: () => V.unit(b, u) })), ...hs.map(h => ({ z: h.fz, d: h.draw }))].sort((a, b) => b.z - a.z)) e.d();
 };
 V.GLOW = GLOW; V.boss = drawBoss; V.PXU = PXU;
 })();

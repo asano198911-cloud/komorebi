@@ -58,3 +58,5 @@ em.c{color:#ffe28a;text-shadow:0 0 3px #000,0 0 3px #000,0 0 6px #c46a00}em.n{co
 #load canvas{display:block;width:72px;height:66px;margin:0 auto -6px;image-rendering:pixelated}
 @media (max-height:700px){.ics small{display:none}.ics button{height:38px}.fac span{width:36px;height:36px}.mid{min-height:112px}.hnm{font-size:19px}.ban{height:36px}}
 @media (prefers-reduced-motion:reduce){.art canvas,.orb>i,.dt.on{animation:none}}
+.qx{flex:none;display:flex;justify-content:flex-end;gap:8px;margin:-4px 0 4px}.qx .bt{min-width:0;height:36px;line-height:34px;padding:0 14px;font-size:13px}.qx .soon{filter:saturate(.25) brightness(.65)}
+.xp{width:84%;height:5px;margin:3px 0 2px;background:#000c;border:1px solid #59627a;overflow:hidden}.xp i{display:block;height:100%;background:#7ad4ff;transform-origin:0 50%}
